@@ -300,7 +300,97 @@ main{padding:16px 13px 40px}
 <h2 style="color:var(--forest);margin:5px 0">Connecting markets. Empowering professionals. Protecting livelihoods.</h2>
 <p>AK27 brings agriculture, livestock, veterinary and environmental health into one connected platform, guided by a One Health perspective.</p>
 </section>
+<section id="farmerDashboard" class="farmer-dashboard">
 
+  <aside class="farmer-sidebar">
+    <h2>🌱 AK27 Farmer</h2>
+
+    <button type="button" onclick="showFarmerSection('overview')">Dashboard</button>
+    <button type="button" onclick="showFarmerSection('produce')">Sell Produce</button>
+    <button type="button" onclick="showFarmerSection('livestock')">Sell Livestock</button>
+    <button type="button" onclick="showFarmerSection('services')">Browse Services</button>
+    <button type="button" onclick="showFarmerSection('requests')">My Requests</button>
+    <button type="button" onclick="showFarmerSection('listings')">My Listings</button>
+    <button type="button" onclick="showFarmerSection('profile')">My Profile</button>
+    <button type="button" onclick="showFarmerSection('messages')">Messages</button>
+    <button type="button" onclick="ak27Logout()">Logout</button>
+  </aside>
+
+  <div class="farmer-content">
+
+    <section id="farmerOverview">
+      <div class="farmer-welcome">
+        <h1>Welcome to Your Farmer Dashboard</h1>
+        <p>Manage your farm, livestock, produce and service requests from one place.</p>
+      </div>
+
+      <div class="farmer-stats">
+        <div class="farmer-stat">
+          <strong id="farmerListingCount">0</strong>
+          <span>My Listings</span>
+        </div>
+        <div class="farmer-stat">
+          <strong id="farmerRequestCount">0</strong>
+          <span>My Requests</span>
+        </div>
+        <div class="farmer-stat">
+          <strong id="farmerMessageCount">0</strong>
+          <span>Messages</span>
+        </div>
+      </div>
+
+      <div class="farmer-panel">
+        <h3>Quick Actions</h3>
+        <div class="farmer-actions">
+          <button type="button" onclick="showFarmerSection('produce')">+ Sell Produce</button>
+          <button type="button" onclick="showFarmerSection('livestock')">+ Sell Livestock</button>
+          <button type="button" onclick="showFarmerSection('services')">Find Services</button>
+        </div>
+      </div>
+
+      <div class="farmer-panel">
+        <h3>Recent Activity</h3>
+        <p>Your listings and service requests will appear here.</p>
+      </div>
+    </section>
+
+    <section id="farmerProduce" hidden>
+      <h2>Sell Produce</h2>
+      <p>List your agricultural produce for potential buyers.</p>
+    </section>
+
+    <section id="farmerLivestock" hidden>
+      <h2>Sell Livestock</h2>
+      <p>List cattle, goats, sheep, poultry and other livestock.</p>
+    </section>
+
+    <section id="farmerServices" hidden>
+      <h2>Browse Services</h2>
+      <p>Find agricultural, veterinary and environmental health services.</p>
+    </section>
+
+    <section id="farmerRequests" hidden>
+      <h2>My Requests</h2>
+      <p>Track and manage your service requests.</p>
+    </section>
+
+    <section id="farmerListings" hidden>
+      <h2>My Listings</h2>
+      <p>Manage your produce and livestock advertisements.</p>
+    </section>
+
+    <section id="farmerProfile" hidden>
+      <h2>My Profile</h2>
+      <p>Your farmer account details will appear here.</p>
+    </section>
+
+    <section id="farmerMessages" hidden>
+      <h2>Messages</h2>
+      <p>Your conversations will appear here.</p>
+    </section>
+
+  </div>
+</section>
 </main>
 
 <footer class="footer">

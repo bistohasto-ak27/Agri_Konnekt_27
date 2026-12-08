@@ -1,10 +1,11 @@
 {
-  "name": "Agri Konnekt",
-  "short_name": "Agri Konnekt",
-  "description": "Connecting Farmers. Growing Opportunities.",
+  "name": "Agri_Konnekt 27 — AK27",
+  "short_name": "AK27",
+  "description": "Agriculture • Livestock • Veterinary • Environmental Health",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8f2",
+  "background_color": "#f6f8f2",
   "theme_color": "#17452f",
   "icons": []
 }

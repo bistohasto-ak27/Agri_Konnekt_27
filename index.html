@@ -1,4 +1,3 @@
-3
 <!doctype html>
 <html lang="en">
 <head>
@@ -113,6 +112,33 @@ main{max-width:1160px;margin:auto;padding:24px 18px 55px}
 .auth-form button{width:100%}
 .auth-link{background:none;color:var(--green);padding:5px;text-decoration:underline}
 .hidden{display:none!important}
+
+/* AK27 FARMER DASHBOARD */
+.farmer-dashboard{display:none;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+body.farmer-mode .farmer-dashboard{display:grid}
+body.farmer-mode main>:not(#farmerDashboard),body.farmer-mode .nav{display:none}
+.farmer-sidebar{background:var(--forest);color:white;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:7px}
+.farmer-sidebar h2{font-size:1.1rem;margin:0 0 6px}
+.farmer-sidebar button{background:#ffffff18;text-align:left;padding:11px 12px}
+.farmer-sidebar button:hover{background:#ffffff30}
+.farmer-content{min-width:0}
+.farmer-content h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px;color:var(--forest)}
+.farmer-content h2,.farmer-content h3{margin:0 0 8px;color:var(--forest)}
+.farmer-content p{margin:0;color:var(--muted)}
+.farmer-welcome{background:linear-gradient(115deg,#e4f0df,#f8f8ed);border:1px solid #d5e4d1;border-radius:18px;padding:20px}
+.farmer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.farmer-stat{background:white;border:1px solid var(--line);border-radius:15px;padding:12px 6px;text-align:center}
+.farmer-stat strong{display:block;font-size:1.6rem;color:var(--forest)}
+.farmer-stat span{font-size:.76rem;color:var(--muted)}
+.farmer-panel,.farmer-content>section:not(#farmerOverview){background:white;border:1px solid var(--line);border-radius:17px;padding:18px}
+.farmer-panel{margin-top:14px}
+.farmer-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:800px){
+.farmer-dashboard{grid-template-columns:minmax(0,1fr)}
+.farmer-sidebar{display:grid;grid-template-columns:1fr 1fr}
+.farmer-sidebar h2{grid-column:1/-1}
+.farmer-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}
+}
 @media(max-width:800px){
 .hero{grid-template-columns:1fr}
 .hero-art{min-height:120px}
@@ -154,6 +180,7 @@ main{padding:16px 13px 40px}
     <span id="userInfo" class="hidden"></span>
     <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
+    <button type="button" class="secondary hidden" id="myDashboardButton" onclick="showFarmerView(true)">My dashboard</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
   </div>
 </div>
@@ -313,6 +340,7 @@ main{padding:16px 13px 40px}
     <button type="button" onclick="showFarmerSection('listings')">My Listings</button>
     <button type="button" onclick="showFarmerSection('profile')">My Profile</button>
     <button type="button" onclick="showFarmerSection('messages')">Messages</button>
+    <button type="button" onclick="showFarmerView(false)">Marketplace home</button>
     <button type="button" onclick="ak27Logout()">Logout</button>
   </aside>
 
@@ -910,15 +938,45 @@ function showFarmerSection(section) {
   });
 }
 
-async function ak27Logout()
+async function ak27Logout() {
+  if (!window.supabaseClient) {
+    alert('Authentication is unavailable. Please refresh the page.');
+    return;
+  }
+
+  const { error } = await window.supabaseClient.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  refreshAK27FarmerDashboard(null);
+  alert('You have been logged out.');
+}
+
+/* AK27 FARMER VIEW SWITCHING */
+
+let ak27FarmerId = null;
+
+function showFarmerView(showDashboard) {
+  document.body.classList.toggle('farmer-mode', showDashboard);
+  document.getElementById('myDashboardButton')
+    .classList.toggle('hidden', showDashboard || !ak27FarmerId);
+  window.scrollTo(0, 0);
+}
+
 /* AK27 FARMER ROLE CHECK */
 
 async function refreshAK27FarmerDashboard(user) {
-  const dashboard = document.getElementById('farmerDashboard');
+  // Same farmer as before: leave the screen as it is.
+  if (user && user.id === ak27FarmerId) return;
 
-  if (!dashboard) return;
-
-  dashboard.style.display = 'none';
+  // Logged out, or a different person: close the dashboard.
+  if (ak27FarmerId) {
+    ak27FarmerId = null;
+    showFarmerView(false);
+  }
 
   if (!user || !window.supabaseClient) return;
 
@@ -934,40 +992,29 @@ async function refreshAK27FarmerDashboard(user) {
   }
 
   if (data && data.role === 'farmer') {
-    dashboard.style.display = 'grid';
+    ak27FarmerId = user.id;
+    showFarmerSection('overview');
+    showFarmerView(true);
   }
 }
 
-/* Check the current login */
-window.supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    console.error('AK27 session check failed:', error);
-    return;
-  }
+if (window.supabaseClient) {
+  /* Check the current login */
+  window.supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error('AK27 session check failed:', error);
+      return;
+    }
 
-  refreshAK27FarmerDashboard(data.session?.user || null);
-});
+    refreshAK27FarmerDashboard(data.session?.user || null);
+  });
 
-/* Monitor login and logout */
-window.supabaseClient.auth.onAuthStateChange((event, session) => {
-  setTimeout(() => {
-    refreshAK27FarmerDashboard(session?.user || null);
-  }, 0);
-});{
-  if (!window.supabaseClient) {
-    alert('Authentication is unavailable. Please refresh the page.');
-    return;
-  }
-
-  const { error } = await window.supabaseClient.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  document.getElementById('farmerDashboard').style.display = 'none';
-  alert('You have been logged out.');
+  /* Monitor login and logout */
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => {
+      refreshAK27FarmerDashboard(session?.user || null);
+    }, 0);
+  });
 }
 </script>
 

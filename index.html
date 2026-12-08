@@ -910,7 +910,50 @@ function showFarmerSection(section) {
   });
 }
 
-async function ak27Logout() {
+async function ak27Logout()
+/* AK27 FARMER ROLE CHECK */
+
+async function refreshAK27FarmerDashboard(user) {
+  const dashboard = document.getElementById('farmerDashboard');
+
+  if (!dashboard) return;
+
+  dashboard.style.display = 'none';
+
+  if (!user || !window.supabaseClient) return;
+
+  const { data, error } = await window.supabaseClient
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('AK27 role check failed:', error);
+    return;
+  }
+
+  if (data && data.role === 'farmer') {
+    dashboard.style.display = 'grid';
+  }
+}
+
+/* Check the current login */
+window.supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error('AK27 session check failed:', error);
+    return;
+  }
+
+  refreshAK27FarmerDashboard(data.session?.user || null);
+});
+
+/* Monitor login and logout */
+window.supabaseClient.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    refreshAK27FarmerDashboard(session?.user || null);
+  }, 0);
+});{
   if (!window.supabaseClient) {
     alert('Authentication is unavailable. Please refresh the page.');
     return;

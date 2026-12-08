@@ -1,4 +1,4 @@
-
+3
 <!doctype html>
 <html lang="en">
 <head>
@@ -885,6 +885,47 @@ async function initialiseAK27Auth(){
 }
 
 initialiseAK27Auth();
+  /* AK27 FARMER DASHBOARD MENU */
+
+function showFarmerSection(section) {
+  const sections = [
+    'overview',
+    'produce',
+    'livestock',
+    'services',
+    'requests',
+    'listings',
+    'profile',
+    'messages'
+  ];
+
+  sections.forEach(name => {
+    const element = document.getElementById(
+      'farmer' + name.charAt(0).toUpperCase() + name.slice(1)
+    );
+
+    if (element) {
+      element.hidden = name !== section;
+    }
+  });
+}
+
+async function ak27Logout() {
+  if (!window.supabaseClient) {
+    alert('Authentication is unavailable. Please refresh the page.');
+    return;
+  }
+
+  const { error } = await window.supabaseClient.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById('farmerDashboard').style.display = 'none';
+  alert('You have been logged out.');
+}
 </script>
 
 </body>

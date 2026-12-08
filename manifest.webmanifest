@@ -1,0 +1,10 @@
+{
+  "name": "Agri Konnekt",
+  "short_name": "Agri Konnekt",
+  "description": "Connecting Farmers. Growing Opportunities.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f2",
+  "theme_color": "#17452f",
+  "icons": []
+}

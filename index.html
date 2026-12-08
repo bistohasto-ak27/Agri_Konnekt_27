@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17452f">
+<meta name="description" content="Agri Konnekt connects farmers, buyers and agricultural service providers.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Agri Konnekt | Farmer Marketplace</title>
+<style>
+:root{--green:#17452f;--green2:#287447;--lime:#d9efc5;--cream:#f7f8f2;--ink:#17231b;--muted:#647268;--line:#e1e8df;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:18px max(18px,calc((100% - 1120px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:1.55rem;font-weight:850;letter-spacing:-.6px}.brand span{color:#cce9a9}.tag{font-size:.82rem;color:#d9e8dc}
+main{max-width:1120px;margin:auto;padding:22px 18px 48px}
+.hero{background:linear-gradient(120deg,#e5f1df,#f5f7ed);border:1px solid #d7e5d2;border-radius:20px;padding:24px;display:grid;grid-template-columns:1.4fr .6fr;gap:20px;align-items:center}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.08;margin:0 0 10px;color:var(--green)}.hero p{margin:0;color:#43554a;max-width:620px}.heroMark{font-size:5rem;text-align:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button,.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--green2);color:white}
+button.secondary,.btn.secondary{background:white;color:var(--green);border:1px solid #c9d8c8}
+button:focus,input:focus,select:focus,textarea:focus{outline:3px solid #b7d99e;outline-offset:2px}
+.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 12px}.sectionHead h2{margin:0;color:var(--green);font-size:1.35rem}.muted{color:var(--muted);font-size:.88rem}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.quick div{background:white;border:1px solid var(--line);border-radius:13px;padding:13px;font-weight:700}.quick small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.toolbar{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:12px 0}
+input,select,textarea{width:100%;border:1px solid #ccd8ce;border-radius:10px;padding:11px;background:white;color:var(--ink);font:inherit}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pill{display:inline-block;background:#edf5e9;color:#27603c;border-radius:99px;padding:4px 9px;font-size:.75rem;font-weight:750;width:max-content}
+.card h3{margin:0;font-size:1.05rem}.price{font-weight:850;color:var(--green);font-size:1.15rem}.card p{margin:0;color:var(--muted);font-size:.9rem}.card .meta{font-size:.8rem;color:#65736a;margin-top:auto;padding-top:5px}
+.card button{margin-top:5px}
+.empty{background:white;border:1px dashed #b9cbb9;padding:25px;border-radius:14px;text-align:center;color:var(--muted);grid-column:1/-1}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:22px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:.84rem;font-weight:700;color:#3b5142}.full{grid-column:1/-1}
+.note{background:#fff8df;border:1px solid #efdfaa;border-radius:10px;padding:11px;color:#665421;font-size:.84rem;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:22px}
+dialog{border:0;border-radius:16px;padding:0;max-width:520px;width:calc(100% - 28px);box-shadow:0 20px 60px #0003}dialog::backdrop{background:#10251acc}.modal{padding:22px}.modal h2{margin-top:0;color:var(--green)}.modalActions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.heroMark{display:none}.quick{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.cards{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.sectionHead{align-items:start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">Agri <span>Konnekt</span></div><div class="tag">Connecting Farmers. Growing Opportunities.</div></div><button class="secondary" id="installBtn" hidden>Install app</button></div></header>
+<main>
+<section class="hero">
+ <div><h1>One platform.<br>More farming opportunities.</h1><p>Discover agricultural products, connect with buyers and sellers, and find services to support your farm. Starting in Zimbabwe, growing across Africa.</p>
+ <div class="actions"><button onclick="document.getElementById('listingForm').scrollIntoView({behavior:'smooth'})">＋ Post a listing</button><button class="secondary" onclick="document.getElementById('marketplace').scrollIntoView({behavior:'smooth'})">Explore marketplace</button></div></div>
+ <div class="heroMark" aria-hidden="true">🌱🐄</div>
+</section>
+<div class="quick">
+ <div>🐄 Livestock<small>Cattle, goats, poultry</small></div><div>🌽 Crops<small>Grains and produce</small></div><div>🚜 Farm supplies<small>Tools and equipment</small></div><div>🩺 Services<small>Animal and farm services</small></div>
+</div>
+<section id="marketplace">
+ <div class="sectionHead"><div><h2>Marketplace listings</h2><div class="muted">Browse opportunities shared by farmers and suppliers.</div></div><span class="muted" id="listingCount"></span></div>
+ <div class="toolbar"><input id="search" placeholder="Search cattle, maize, feed, location..." aria-label="Search listings"><select id="filter" aria-label="Filter category"><option value="All">All categories</option><option>Livestock</option><option>Crops</option><option>Farm supplies</option><option>Services</option></select></div>
+ <div class="cards" id="cards"></div>
+</section>
+<section class="panel" id="listingForm">
+ <div class="sectionHead" style="margin-top:0"><div><h2>Post a listing</h2><div class="muted">Add an item or service to the demonstration marketplace.</div></div></div>
+ <form id="postForm" class="formgrid">
+  <div class="field"><label for="title">Listing title *</label><input id="title" required maxlength="70" placeholder="e.g. Healthy breeding goats"></div>
+  <div class="field"><label for="category">Category *</label><select id="category" required><option>Livestock</option><option>Crops</option><option>Farm supplies</option><option>Services</option></select></div>
+  <div class="field"><label for="price">Price (USD) *</label><input id="price" type="number" min="0" step="0.01" required placeholder="e.g. 150"></div>
+  <div class="field"><label for="location">Location *</label><input id="location" required maxlength="60" placeholder="e.g. Mutare, Manicaland"></div>
+  <div class="field"><label for="contact">Contact number *</label><input id="contact" required maxlength="25" placeholder="e.g. +263 7..."></div>
+  <div class="field"><label for="seller">Seller / business name *</label><input id="seller" required maxlength="60" placeholder="Your name or farm"></div>
+  <div class="field full"><label for="description">Description</label><textarea id="description" rows="3" maxlength="400" placeholder="Describe the product, quantity, condition or service..."></textarea></div>
+  <div class="full"><button type="submit">Publish demo listing</button></div>
+ </form>
+ <div class="note"><strong>Prototype notice:</strong> Listings are saved only in this browser on this device. They are not yet visible to other users. Do not enter sensitive personal information. We will connect secure accounts and a shared database in the next development stage.</div>
+</section>
+<section class="panel">
+ <h2 style="margin:0 0 6px;color:var(--green)">Built for farmers</h2>
+ <p class="muted">The next releases will add farmer profiles, animal health records, crop and livestock management, verified service providers, and secure communication.</p>
+</section>
+</main>
+<footer>© <span id="year"></span> Agri Konnekt · Zimbabwe first, Africa next.</footer>
+<dialog id="contactDialog"><div class="modal"><h2>Contact seller</h2><div id="contactDetails"></div><div class="modalActions"><button class="secondary" onclick="document.getElementById('contactDialog').close()">Close</button></div></div></dialog>
+<script>
+const seed=[
+ {id:1,title:"Breeding goats available",category:"Livestock",price:85,location:"Mutare, Manicaland",seller:"Demo Farm",contact:"+263 77 000 0000",description:"Healthy goats. Contact seller to confirm breed, age and availability."},
+ {id:2,title:"Maize grain for sale",category:"Crops",price:12,location:"Rusape, Manicaland",seller:"Demo Farmer",contact:"+263 77 000 0001",description:"Clean, bagged maize grain. Price shown is a demonstration listing."},
+ {id:3,title:"Cattle dipping service",category:"Services",price:25,location:"Headlands, Zimbabwe",seller:"Demo Animal Services",contact:"+263 77 000 0002",description:"Example service listing. Confirm service details and qualifications directly."}
+];
+let listings=JSON.parse(localStorage.getItem("agriKonnektListings")||"null")||seed;
+const cards=document.getElementById("cards");
+function money(v){return "$"+Number(v).toFixed(2)}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase(), f=document.getElementById("filter").value;
+ const shown=listings.filter(x=>(f==="All"||x.category===f)&&[x.title,x.category,x.location,x.description,x.seller].join(" ").toLowerCase().includes(q));
+ document.getElementById("listingCount").textContent=shown.length+" listing(s)";
+ cards.innerHTML="";
+ if(!shown.length){cards.innerHTML='<div class="empty">No matching listings. Try another search or post the first listing.</div>';return}
+ shown.forEach(x=>{const el=document.createElement("article");el.className="card";
+ el.innerHTML=`<span class="pill">${escapeHtml(x.category)}</span><h3>${escapeHtml(x.title)}</h3><div class="price">${money(x.price)}</div><p>${escapeHtml(x.description||"No description provided.")}</p><div class="meta">📍 ${escapeHtml(x.location)}<br>Seller: ${escapeHtml(x.seller)}</div><button type="button">Contact seller</button>`;
+ el.querySelector("button").addEventListener("click",()=>showContact(x));cards.appendChild(el)});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showContact(x){document.getElementById("contactDetails").innerHTML=`<p><strong>${escapeHtml(x.title)}</strong></p><p>Seller: ${escapeHtml(x.seller)}</p><p>Location: ${escapeHtml(x.location)}</p><p>Phone: <a href="tel:${encodeURIComponent(x.contact)}">${escapeHtml(x.contact)}</a></p><p class="muted">Always verify the product, seller identity and any required permits before making payment.</p>`;document.getElementById("contactDialog").showModal()}
+document.getElementById("postForm").addEventListener("submit",e=>{
+ e.preventDefault();const item={id:Date.now(),title:title.value.trim(),category:category.value,price:Number(price.value),location:location.value.trim(),contact:contact.value.trim(),seller:seller.value.trim(),description:description.value.trim()};
+ listings.unshift(item);localStorage.setItem("agriKonnektListings",JSON.stringify(listings));e.target.reset();render();document.getElementById("marketplace").scrollIntoView({behavior:"smooth"});alert("Demo listing saved on this device.");
+});
+document.getElementById("search").addEventListener("input",render);document.getElementById("filter").addEventListener("change",render);
+document.getElementById("year").textContent=new Date().getFullYear();render();
+let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const b=document.getElementById("installBtn");b.hidden=false;b.addEventListener("click",async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true},{once:true})});
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>

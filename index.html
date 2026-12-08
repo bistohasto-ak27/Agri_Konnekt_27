@@ -1,60 +1,800 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17452f"><meta name="description" content="AK27 — Agriculture • Livestock • Veterinary • Environmental Health. Connecting Zimbabwe's agricultural markets and professional services.">
-<link rel="manifest" href="manifest.webmanifest"><title>AK27 | Agri_Konnekt 27</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17452f">
+<meta name="description" content="AK27 — Agriculture, Livestock, Veterinary and Environmental Health.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AK27 | Agri_Konnekt 27</title>
+
 <style>
 :root{--forest:#17452f;--green:#287447;--lime:#d9efc5;--cream:#f6f8f2;--ink:#17231b;--muted:#647268;--line:#dfe8df;--white:#fff;--gold:#e5b95c;--shadow:0 12px 34px #173e2710}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:750;background:var(--green);color:white}button.secondary{background:white;color:var(--forest);border:1px solid #cbd9cb}button.gold{background:#f5e8c8;color:#684b12}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a9d38c;outline-offset:2px}
-header{background:var(--forest);color:white;padding:14px max(18px,calc((100% - 1160px)/2));position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #102b1b22}.top{display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:900;font-size:1.45rem;letter-spacing:-.6px}.brand span{color:#d6ecb7}.descriptor{font-size:.72rem;color:#dce9df;letter-spacing:.04em}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{text-decoration:none;color:#edf6ee;font-size:.88rem;padding:8px 10px;border-radius:9px}.nav a:hover{background:#ffffff18}
-main{max-width:1160px;margin:auto;padding:24px 18px 55px}.hero{background:linear-gradient(115deg,#e4f0df,#f8f8ed);border:1px solid #d5e4d1;border-radius:24px;padding:clamp(22px,5vw,48px);display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:center;box-shadow:var(--shadow)}.eyebrow{font-weight:800;color:var(--green);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase}.hero h1{font-size:clamp(2rem,5vw,3.55rem);line-height:1.04;letter-spacing:-1.6px;color:var(--forest);margin:10px 0 14px}.hero p{max-width:650px;color:#43554a;font-size:1.04rem;margin:0}.hero-art{min-height:190px;border-radius:20px;background:radial-gradient(circle at 70% 30%,#f9f1d8,transparent 36%),linear-gradient(145deg,#d0e4c8,#edf2df);display:grid;place-items:center;font-size:clamp(4rem,10vw,7rem)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.descriptor-line{font-size:.86rem;font-weight:750;color:#355941;margin-top:15px}
-.section{margin-top:34px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}.section-head h2{margin:0;color:var(--forest);font-size:1.55rem;letter-spacing:-.4px}.section-head p{margin:3px 0 0;color:var(--muted)}.kicker{font-size:.75rem;font-weight:850;color:var(--green);letter-spacing:.08em;text-transform:uppercase}
-.pillars{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pillar{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);min-width:0}.pillar.market{border-top:5px solid #70a95c}.pillar.services{border-top:5px solid #d6ad54}.pillar-top{display:flex;align-items:center;gap:13px}.pillar-icon{width:54px;height:54px;border-radius:15px;background:#edf5e9;display:grid;place-items:center;font-size:1.8rem}.services .pillar-icon{background:#fbf3df}.pillar h3{font-size:1.3rem;color:var(--forest);margin:0}.pillar p{color:var(--muted);margin:10px 0 15px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 17px}.chip{font-size:.78rem;background:#f1f5ef;border:1px solid #e0e9de;color:#355441;padding:6px 9px;border-radius:999px}.services .chip{background:#fbf6e9;border-color:#eee3c8;color:#6b5424}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tile{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}.tile .emoji{font-size:1.5rem}.tile strong{display:block;margin:5px 0 2px}.tile small{color:var(--muted)}
-.toolbar{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:14px 0}.toolbar input,.toolbar select,.field input,.field select,.field textarea{width:100%;border:1px solid #ccd8ce;border-radius:11px;padding:12px;background:white;color:var(--ink)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}.card h3{margin:0;font-size:1.05rem}.card p{margin:0;color:var(--muted);font-size:.9rem}.tag{display:inline-block;background:#edf5e9;color:#27603c;border-radius:99px;padding:4px 9px;font-size:.73rem;font-weight:800;width:max-content}.price{font-size:1.1rem;font-weight:900;color:var(--forest)}.meta{font-size:.8rem;color:var(--muted);margin-top:auto}.card button{margin-top:5px}.empty{background:white;border:1px dashed #b9cbb9;padding:25px;border-radius:14px;text-align:center;color:var(--muted);grid-column:1/-1}
-.service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.service{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}.service .emoji{font-size:1.7rem}.service h3{font-size:1rem;color:var(--forest);margin:7px 0}.service p{font-size:.86rem;color:var(--muted);margin:0 0 12px}.service button{font-size:.83rem;padding:9px 11px}
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.plan{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}.plan.featured{border:2px solid #8ab879;box-shadow:var(--shadow)}.plan h3{color:var(--forest);margin:0}.plan .amount{font-size:1.8rem;font-weight:900;color:var(--forest);margin:8px 0}.plan ul{padding-left:19px;color:var(--muted);font-size:.88rem;min-height:100px}.plan .note{font-size:.75rem;color:var(--muted)}
-.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-top:22px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:.84rem;font-weight:750;color:#3b5142}.full{grid-column:1/-1}.notice{background:#fff8df;border:1px solid #efdfaa;border-radius:11px;padding:12px;color:#665421;font-size:.84rem;margin-top:13px}.footer{background:#123a27;color:#e7f0e7;padding:28px 18px;text-align:center}.footer strong{font-size:1.1rem}.footer small{display:block;color:#c3d5c6;margin-top:5px}.modal{border:0;border-radius:17px;padding:22px;max-width:500px;width:calc(100% - 28px);box-shadow:0 20px 60px #0004}.modal::backdrop{background:#10251acc}.modal h2{margin-top:0;color:var(--forest)}.modal-actions{display:flex;justify-content:flex-end;margin-top:15px}
-@media(max-width:800px){.hero{grid-template-columns:1fr}.hero-art{min-height:120px}.grid4,.service-grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.nav{display:none}}@media(max-width:540px){main{padding:16px 13px 40px}.pillars,.pricing{grid-template-columns:1fr}.cards,.grid4,.service-grid{grid-template-columns:1fr}.toolbar,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.section-head{align-items:start;flex-direction:column}.hero{padding:23px}.hero-art{display:none}}
-</style></head>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:750;background:var(--green);color:white}
+button.secondary{background:white;color:var(--forest);border:1px solid #cbd9cb}
+button.gold{background:#f5e8c8;color:#684b12}
+button:disabled{opacity:.6;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a9d38c;outline-offset:2px}
+
+header{background:var(--forest);color:white;padding:14px max(18px,calc((100% - 1160px)/2));position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #102b1b22}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:1.45rem;letter-spacing:-.6px}
+.brand span{color:#d6ecb7}
+.descriptor{font-size:.72rem;color:#dce9df;letter-spacing:.04em}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{text-decoration:none;color:#edf6ee;font-size:.88rem;padding:8px 10px;border-radius:9px}
+.nav a:hover{background:#ffffff18}
+.auth-area{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auth-area button{padding:9px 13px;font-size:.84rem}
+.auth-area .register-btn{background:#e5b95c;color:#493713}
+#userInfo{font-size:.8rem;color:#e5efdf;max-width:150px;overflow-wrap:anywhere}
+
+main{max-width:1160px;margin:auto;padding:24px 18px 55px}
+.hero{background:linear-gradient(115deg,#e4f0df,#f8f8ed);border:1px solid #d5e4d1;border-radius:24px;padding:clamp(22px,5vw,48px);display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:center;box-shadow:var(--shadow)}
+.eyebrow{font-weight:800;color:var(--green);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase}
+.hero h1{font-size:clamp(2rem,5vw,3.55rem);line-height:1.04;letter-spacing:-1.6px;color:var(--forest);margin:10px 0 14px}
+.hero p{max-width:650px;color:#43554a;font-size:1.04rem;margin:0}
+.hero-art{min-height:190px;border-radius:20px;background:radial-gradient(circle at 70% 30%,#f9f1d8,transparent 36%),linear-gradient(145deg,#d0e4c8,#edf2df);display:grid;place-items:center;font-size:clamp(4rem,10vw,7rem)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.descriptor-line{font-size:.86rem;font-weight:750;color:#355941;margin-top:15px}
+.section{margin-top:34px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}
+.section-head h2{margin:0;color:var(--forest);font-size:1.55rem;letter-spacing:-.4px}
+.section-head p{margin:3px 0 0;color:var(--muted)}
+.kicker{font-size:.75rem;font-weight:850;color:var(--green);letter-spacing:.08em;text-transform:uppercase}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pillar{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.pillar.market{border-top:5px solid #70a95c}
+.pillar.services{border-top:5px solid #d6ad54}
+.pillar-top{display:flex;align-items:center;gap:13px}
+.pillar-icon{width:54px;height:54px;border-radius:15px;background:#edf5e9;display:grid;place-items:center;font-size:1.8rem}
+.services .pillar-icon{background:#fbf3df}
+.pillar h3{font-size:1.3rem;color:var(--forest);margin:0}
+.pillar p{color:var(--muted);margin:10px 0 15px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 17px}
+.chip{font-size:.78rem;background:#f1f5ef;border:1px solid #e0e9de;color:#355441;padding:6px 9px;border-radius:999px}
+.services .chip{background:#fbf6e9;border-color:#eee3c8;color:#6b5424}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}
+.tile .emoji{font-size:1.5rem}
+.tile strong{display:block;margin:5px 0 2px}
+.tile small{color:var(--muted)}
+.toolbar{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:14px 0}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{width:100%;border:1px solid #ccd8ce;border-radius:11px;padding:12px;background:white;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.card h3{margin:0;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;background:#edf5e9;color:#27603c;border-radius:99px;padding:4px 9px;font-size:.73rem;font-weight:800;width:max-content}
+.price{font-size:1.1rem;font-weight:900;color:var(--forest)}
+.meta{font-size:.8rem;color:var(--muted);margin-top:auto}
+.card button{margin-top:5px}
+.empty{background:white;border:1px dashed #b9cbb9;padding:25px;border-radius:14px;text-align:center;color:var(--muted);grid-column:1/-1}
+.service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.service{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}
+.service .emoji{font-size:1.7rem}
+.service h3{font-size:1rem;color:var(--forest);margin:7px 0}
+.service p{font-size:.86rem;color:var(--muted);margin:0 0 12px}
+.service button{font-size:.83rem;padding:9px 11px}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.plan{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}
+.plan.featured{border:2px solid #8ab879;box-shadow:var(--shadow)}
+.plan h3{color:var(--forest);margin:0}
+.plan .amount{font-size:1.8rem;font-weight:900;color:var(--forest);margin:8px 0}
+.plan ul{padding-left:19px;color:var(--muted);font-size:.88rem;min-height:100px}
+.plan .note{font-size:.75rem;color:var(--muted)}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-top:22px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.84rem;font-weight:750;color:#3b5142}
+.full{grid-column:1/-1}
+.notice{background:#fff8df;border:1px solid #efdfaa;border-radius:11px;padding:12px;color:#665421;font-size:.84rem;margin-top:13px}
+.footer{background:#123a27;color:#e7f0e7;padding:28px 18px;text-align:center}
+.footer strong{font-size:1.1rem}
+.footer small{display:block;color:#c3d5c6;margin-top:5px}
+.modal{border:0;border-radius:17px;padding:22px;max-width:500px;width:calc(100% - 28px);box-shadow:0 20px 60px #0004;max-height:90vh;overflow:auto}
+.modal::backdrop{background:#10251acc}
+.modal h2{margin-top:0;color:var(--forest)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:18px}
+.auth-tabs button{flex:1}
+.auth-tabs button.active{background:var(--forest)}
+.auth-message{padding:11px;border-radius:10px;background:#edf5e9;color:#245737;margin:12px 0;font-size:.88rem;display:none;overflow-wrap:anywhere}
+.auth-message.error{background:#fff0ed;color:#9b2c20}
+.auth-form{display:grid;gap:11px}
+.auth-form .field{min-width:0}
+.auth-form input,.auth-form select{width:100%;padding:12px;border:1px solid #ccd8ce;border-radius:10px;background:white}
+.auth-form button{width:100%}
+.auth-link{background:none;color:var(--green);padding:5px;text-decoration:underline}
+.hidden{display:none!important}
+@media(max-width:800px){
+.hero{grid-template-columns:1fr}
+.hero-art{min-height:120px}
+.grid4,.service-grid{grid-template-columns:repeat(2,1fr)}
+.cards{grid-template-columns:repeat(2,1fr)}
+.nav{display:none}
+}
+@media(max-width:540px){
+main{padding:16px 13px 40px}
+.pillars,.pricing{grid-template-columns:1fr}
+.cards,.grid4,.service-grid{grid-template-columns:1fr}
+.toolbar,.formgrid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.section-head{align-items:start;flex-direction:column}
+.hero{padding:23px}
+.hero-art{display:none}
+.top{align-items:flex-start}
+.auth-area{width:100%}
+}
+</style>
+</head>
+
 <body>
-<header><div class="top"><div><div class="brand">Agri_<span>Konnekt 27</span> <small style="font-size:.7em;color:#e7f0e7">AK27</small></div><div class="descriptor">AGRICULTURE • LIVESTOCK • VETERINARY • ENVIRONMENTAL HEALTH</div></div><nav class="nav"><a href="#marketplace">Marketplace</a><a href="#services">Professional services</a><a href="#premium">Premium</a></nav></div></header>
+
+<header>
+<div class="top">
+  <div>
+    <div class="brand">Agri_<span>Konnekt 27</span> <small style="font-size:.7em;color:#e7f0e7">AK27</small></div>
+    <div class="descriptor">AGRICULTURE • LIVESTOCK • VETERINARY • ENVIRONMENTAL HEALTH</div>
+  </div>
+
+  <nav class="nav">
+    <a href="#marketplace">Marketplace</a>
+    <a href="#services">Professional services</a>
+    <a href="#premium">Premium</a>
+  </nav>
+
+  <div class="auth-area">
+    <span id="userInfo" class="hidden"></span>
+    <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
+    <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
+    <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
+  </div>
+</div>
+</header>
+
 <main>
-<section class="hero"><div><div class="eyebrow">Zimbabwe first · Africa next</div><h1>Markets and expertise, growing together.</h1><p>Discover agricultural products, connect with buyers and sellers, and find trusted professional services for farms, livestock and environmental health.</p><div class="actions"><button onclick="document.getElementById('marketplace').scrollIntoView()">Explore marketplace</button><button class="secondary" onclick="document.getElementById('services').scrollIntoView()">Find professional services</button></div><div class="descriptor-line">Agriculture • Livestock • Veterinary • Environmental Health</div></div><div class="hero-art" aria-hidden="true">🌱🐄🚜</div></section>
-<section class="section"><div class="section-head"><div><div class="kicker">Two equal pillars</div><h2>Explore AK27</h2><p>Buy and sell, or connect with agricultural professionals.</p></div></div><div class="pillars">
-<article class="pillar market"><div class="pillar-top"><div class="pillar-icon">🛒</div><div><div class="kicker">Pillar 01</div><h3>Agricultural Marketplace</h3></div></div><p>A place to discover and promote livestock, crops, farm equipment and agricultural supplies.</p><div class="chips"><span class="chip">Livestock</span><span class="chip">Crops</span><span class="chip">Equipment</span><span class="chip">Farm supplies</span></div><button onclick="document.getElementById('marketplace').scrollIntoView()">Browse marketplace</button></article>
-<article class="pillar services"><div class="pillar-top"><div class="pillar-icon">🩺</div><div><div class="kicker">Pillar 02</div><h3>Professional Services</h3></div></div><p>Find veterinary, livestock specialist, environmental health and agricultural extension services.</p><div class="chips"><span class="chip">Veterinary</span><span class="chip">Dehorning & castration</span><span class="chip">Oxen training</span><span class="chip">Environmental health</span></div><button class="gold" onclick="document.getElementById('services').scrollIntoView()">Explore services</button></article>
-</div></section>
-<section class="section" id="marketplace"><div class="section-head"><div><div class="kicker">Buy · Sell · Connect</div><h2>Marketplace listings</h2><p>Sample listings demonstrate how the marketplace will work.</p></div><span class="muted" id="listingCount"></span></div><div class="toolbar"><input id="search" placeholder="Search cattle, maize, feed, location…" aria-label="Search listings"><select id="filter" aria-label="Filter category"><option value="All">All categories</option><option>Livestock</option><option>Crops</option><option>Farm equipment</option><option>Farm supplies</option></select></div><div class="cards" id="cards"></div>
-<div class="panel"><h3 style="margin-top:0;color:var(--forest)">Post a marketplace listing</h3><form id="postForm" class="formgrid"><div class="field"><label for="title">Product title *</label><input id="title" required maxlength="70" placeholder="e.g. Breeding goats"></div><div class="field"><label for="category">Category *</label><select id="category"><option>Livestock</option><option>Crops</option><option>Farm equipment</option><option>Farm supplies</option></select></div><div class="field"><label for="price">Indicative price (USD) *</label><input id="price" type="number" min="0" step="0.01" required></div><div class="field"><label for="location">Location *</label><input id="location" required placeholder="e.g. Mutare, Manicaland"></div><div class="field"><label for="contact">Contact number *</label><input id="contact" required placeholder="Your business contact"></div><div class="field"><label for="seller">Seller / farm name *</label><input id="seller" required></div><div class="field full"><label for="description">Description</label><textarea id="description" rows="3" maxlength="400" placeholder="Quantity, breed, condition or other details"></textarea></div><div class="full"><button type="submit">Save demo listing</button></div></form><div class="notice">Prototype: listings are stored only in this browser on this device. They are not yet shared with other users. Do not enter sensitive information.</div></div></section>
-<section class="section" id="services"><div class="section-head"><div><div class="kicker">Expertise · Animal welfare · One Health</div><h2>Professional agricultural services</h2><p>Explore the service areas AK27 is being built to support.</p></div></div><div class="service-grid">
+
+<section class="hero">
+<div>
+<div class="eyebrow">Zimbabwe first · Africa next</div>
+<h1>Markets and expertise, growing together.</h1>
+<p>Discover agricultural products, connect with buyers and sellers, and find trusted professional services for farms, livestock and environmental health.</p>
+<div class="actions">
+<button onclick="document.getElementById('marketplace').scrollIntoView()">Explore marketplace</button>
+<button class="secondary" onclick="document.getElementById('services').scrollIntoView()">Find professional services</button>
+</div>
+<div class="descriptor-line">Agriculture • Livestock • Veterinary • Environmental Health</div>
+</div>
+<div class="hero-art" aria-hidden="true">🌱🐄🚜</div>
+</section>
+
+<section class="section">
+<div class="section-head">
+<div>
+<div class="kicker">Two equal pillars</div>
+<h2>Explore AK27</h2>
+<p>Buy and sell, or connect with agricultural professionals.</p>
+</div>
+</div>
+
+<div class="pillars">
+<article class="pillar market">
+<div class="pillar-top">
+<div class="pillar-icon">🛒</div>
+<div><div class="kicker">Pillar 01</div><h3>Agricultural Marketplace</h3></div>
+</div>
+<p>A place to discover and promote livestock, crops, farm equipment and agricultural supplies.</p>
+<div class="chips">
+<span class="chip">Livestock</span><span class="chip">Crops</span><span class="chip">Equipment</span><span class="chip">Farm supplies</span>
+</div>
+<button onclick="document.getElementById('marketplace').scrollIntoView()">Browse marketplace</button>
+</article>
+
+<article class="pillar services">
+<div class="pillar-top">
+<div class="pillar-icon">🩺</div>
+<div><div class="kicker">Pillar 02</div><h3>Professional Services</h3></div>
+</div>
+<p>Find veterinary, livestock specialist, environmental health and agricultural extension services.</p>
+<div class="chips">
+<span class="chip">Veterinary</span><span class="chip">Dehorning & castration</span><span class="chip">Oxen training</span><span class="chip">Environmental health</span>
+</div>
+<button class="gold" onclick="document.getElementById('services').scrollIntoView()">Explore services</button>
+</article>
+</div>
+</section>
+
+<section class="section" id="marketplace">
+<div class="section-head">
+<div>
+<div class="kicker">Buy · Sell · Connect</div>
+<h2>Marketplace listings</h2>
+<p>Sample listings demonstrate how the marketplace will work.</p>
+</div>
+<span id="listingCount"></span>
+</div>
+
+<div class="toolbar">
+<input id="search" placeholder="Search cattle, maize, feed, location…" aria-label="Search listings">
+<select id="filter" aria-label="Filter category">
+<option value="All">All categories</option>
+<option>Livestock</option><option>Crops</option><option>Farm equipment</option><option>Farm supplies</option>
+</select>
+</div>
+<div class="cards" id="cards"></div>
+
+<div class="panel">
+<h3 style="margin-top:0;color:var(--forest)">Post a marketplace listing</h3>
+<form id="postForm" class="formgrid">
+<div class="field"><label for="title">Product title *</label><input id="title" required maxlength="70" placeholder="e.g. Breeding goats"></div>
+<div class="field"><label for="category">Category *</label><select id="category"><option>Livestock</option><option>Crops</option><option>Farm equipment</option><option>Farm supplies</option></select></div>
+<div class="field"><label for="price">Indicative price (USD) *</label><input id="price" type="number" min="0" step="0.01" required></div>
+<div class="field"><label for="location">Location *</label><input id="location" required placeholder="e.g. Mutare, Manicaland"></div>
+<div class="field"><label for="contact">Contact number *</label><input id="contact" required placeholder="Your business contact"></div>
+<div class="field"><label for="seller">Seller / farm name *</label><input id="seller" required></div>
+<div class="field full"><label for="description">Description</label><textarea id="description" rows="3" maxlength="400" placeholder="Quantity, breed, condition or other details"></textarea></div>
+<div class="full"><button type="submit">Save demo listing</button></div>
+</form>
+<div class="notice">Prototype: listings are stored only in this browser on this device. They are not yet shared with other users. Do not enter sensitive information.</div>
+</div>
+</section>
+
+<section class="section" id="services">
+<div class="section-head">
+<div>
+<div class="kicker">Expertise · Animal welfare · One Health</div>
+<h2>Professional agricultural services</h2>
+<p>Explore the service areas AK27 is being built to support.</p>
+</div>
+</div>
+
+<div class="service-grid">
 <article class="service"><div class="emoji">🐄</div><h3>Veterinary services</h3><p>Animal health consultations, vaccination, disease management, parasite control and reproductive health.</p><button onclick="enquire('Veterinary services')">Make an enquiry</button></article>
 <article class="service"><div class="emoji">🐂</div><h3>Livestock specialist services</h3><p>Dehorning, oxen taming and training, castration, animal handling and husbandry.</p><button onclick="enquire('Livestock specialist services')">Make an enquiry</button></article>
 <article class="service"><div class="emoji">🛡️</div><h3>Environmental Health Practitioners</h3><p>Water quality, farm sanitation, waste management, food hygiene, vector control and zoonotic disease prevention.</p><button onclick="enquire('Environmental Health services')">Make an enquiry</button></article>
 <article class="service"><div class="emoji">🌾</div><h3>Agricultural extension</h3><p>Crop production, soil and water management, climate-smart farming and farmer training.</p><button onclick="enquire('Agricultural extension services')">Make an enquiry</button></article>
-</div><div class="notice">Professional directory and enquiry buttons are demonstration interfaces. Provider registration, credential verification, booking and messaging require the future secure backend. Animal procedures must be performed by appropriately qualified and authorised personnel.</div></section>
-<section class="section" id="premium"><div class="section-head"><div><div class="kicker">Sustainable platform</div><h2>AK27 membership plans</h2><p>Proposed pricing for market testing; subscriptions are not yet active.</p></div></div><div class="pricing">
-<article class="plan"><h3>Basic</h3><div class="amount">Free</div><ul><li>Browse marketplace</li><li>Basic product listings</li><li>Discover service categories</li></ul><button class="secondary" onclick="planInfo('Basic')">View plan</button></article>
-<article class="plan featured"><div class="kicker">For active farmers</div><h3>Premium Farmer</h3><div class="amount">$3 <small style="font-size:.8rem">/ month</small></div><ul><li>More product listings</li><li>Enhanced listing visibility</li><li>Farm and livestock record tools</li><li>Sales insights</li></ul><button onclick="planInfo('Premium Farmer')">Register interest</button></article>
-<article class="plan"><h3>Professional Plus</h3><div class="amount">$5 <small style="font-size:.8rem">/ month</small></div><ul><li>Enhanced professional profile</li><li>Service promotion</li><li>Enquiry management tools</li><li>Business insights</li></ul><button class="secondary" onclick="planInfo('Professional Plus')">Register interest</button></article>
-</div><p class="note">Illustrative USD prices only. No payment is collected by this prototype. Final prices, taxes, payment providers and subscription terms will be decided before launch.</p></section>
-<section class="panel"><div class="kicker">AK27 mission</div><h2 style="color:var(--forest);margin:5px 0">Connecting markets. Empowering professionals. Protecting livelihoods.</h2><p class="muted">AK27 brings agriculture, livestock, veterinary and environmental health into one connected platform, guided by a One Health perspective.</p></section>
-</main><footer class="footer"><strong>Agri_Konnekt 27 · AK27</strong><small>Agriculture • Livestock • Veterinary • Environmental Health</small><small>Connecting Zimbabwe first, growing across Africa · © <span id="year"></span> AK27</small></footer>
-<dialog id="infoDialog" class="modal"><h2 id="dialogTitle">AK27</h2><div id="dialogText"></div><div class="modal-actions"><button class="secondary" onclick="document.getElementById('infoDialog').close()">Close</button></div></dialog>
+</div>
+
+<div class="notice">Professional directory and enquiry buttons are demonstration interfaces. Provider registration, credential verification, booking and messaging require the future secure backend. Animal procedures must be performed by appropriately qualified and authorised personnel.</div>
+</section>
+
+<section class="section" id="premium">
+<div class="section-head">
+<div>
+<div class="kicker">Sustainable platform</div>
+<h2>AK27 membership plans</h2>
+<p>Proposed pricing for market testing; subscriptions are not yet active.</p>
+</div>
+</div>
+
+<div class="pricing">
+<article class="plan">
+<h3>Basic</h3><div class="amount">Free</div>
+<ul><li>Browse marketplace</li><li>Basic product listings</li><li>Discover service categories</li></ul>
+<button class="secondary" onclick="planInfo('Basic')">View plan</button>
+</article>
+<article class="plan featured">
+<div class="kicker">For active farmers</div>
+<h3>Premium Farmer</h3><div class="amount">$3 <small style="font-size:.8rem">/ month</small></div>
+<ul><li>More product listings</li><li>Enhanced listing visibility</li><li>Farm and livestock record tools</li><li>Sales insights</li></ul>
+<button onclick="planInfo('Premium Farmer')">Register interest</button>
+</article>
+<article class="plan">
+<h3>Professional Plus</h3><div class="amount">$5 <small style="font-size:.8rem">/ month</small></div>
+<ul><li>Enhanced professional profile</li><li>Service promotion</li><li>Enquiry management tools</li><li>Business insights</li></ul>
+<button class="secondary" onclick="planInfo('Professional Plus')">Register interest</button>
+</article>
+</div>
+<p class="note">Illustrative USD prices only. No payment is collected by this prototype. Final prices, taxes, payment providers and subscription terms will be decided before launch.</p>
+</section>
+
+<section class="panel">
+<div class="kicker">AK27 mission</div>
+<h2 style="color:var(--forest);margin:5px 0">Connecting markets. Empowering professionals. Protecting livelihoods.</h2>
+<p>AK27 brings agriculture, livestock, veterinary and environmental health into one connected platform, guided by a One Health perspective.</p>
+</section>
+
+</main>
+
+<footer class="footer">
+<strong>Agri_Konnekt 27 · AK27</strong>
+<small>Agriculture • Livestock • Veterinary • Environmental Health</small>
+<small>Connecting Zimbabwe first, growing across Africa · © <span id="year"></span> AK27</small>
+</footer>
+
+<!-- General information dialog -->
+<dialog id="infoDialog" class="modal">
+<h2 id="dialogTitle">AK27</h2>
+<div id="dialogText"></div>
+<div class="modal-actions"><button class="secondary" onclick="document.getElementById('infoDialog').close()">Close</button></div>
+</dialog>
+
+<!-- Authentication dialog -->
+<dialog id="authDialog" class="modal">
+<h2>AK27 Account</h2>
+
+<div class="auth-tabs">
+<button type="button" id="loginTab" class="active" onclick="showAuthMode('login')">Login</button>
+<button type="button" id="registerTab" class="secondary" onclick="showAuthMode('register')">Register</button>
+</div>
+
+<div id="authMessage" class="auth-message" role="status"></div>
+
+<form id="loginForm" class="auth-form">
+<div class="field">
+<label for="loginEmail">Email address</label>
+<input id="loginEmail" type="email" autocomplete="email" required placeholder="Enter your email">
+</div>
+<div class="field">
+<label for="loginPassword">Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+</div>
+<button type="submit" id="loginSubmit">Login to AK27</button>
+<button type="button" class="auth-link" onclick="showAuthMode('reset')">Forgot your password?</button>
+</form>
+
+<form id="registerForm" class="auth-form hidden">
+<div class="field">
+<label for="regName">Full name</label>
+<input id="regName" type="text" autocomplete="name" required maxlength="100" placeholder="Your full name">
+</div>
+<div class="field">
+<label for="regEmail">Email address</label>
+<input id="regEmail" type="email" autocomplete="email" required placeholder="Your email address">
+</div>
+<div class="field">
+<label for="regPhone">Phone number</label>
+<input id="regPhone" type="tel" autocomplete="tel" required placeholder="e.g. +263...">
+</div>
+<div class="field">
+<label for="accountType">Choose account type</label>
+<select id="accountType" required>
+<option value="">Select account type</option>
+<option value="farmer">Farmer</option>
+<option value="buyer">Buyer</option>
+<option value="agricultural_professional">Agricultural Professional</option>
+<option value="veterinary_professional">Veterinary Professional</option>
+<option value="environmental_health_practitioner">Environmental Health Practitioner</option>
+<option value="livestock_specialist">Livestock Specialist</option>
+</select>
+</div>
+<div class="field">
+<label for="regCountry">Country</label>
+<input id="regCountry" type="text" value="Zimbabwe" required>
+</div>
+<div class="field">
+<label for="regProvince">Province</label>
+<input id="regProvince" type="text" required placeholder="e.g. Manicaland">
+</div>
+<div class="field">
+<label for="regDistrict">District</label>
+<input id="regDistrict" type="text" required placeholder="Your district">
+</div>
+<div class="field">
+<label for="regPassword">Create password</label>
+<input id="regPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+</div>
+<div class="field">
+<label for="regConfirm">Confirm password</label>
+<input id="regConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter password again">
+</div>
+<button type="submit" id="registerSubmit">Create AK27 account</button>
+</form>
+
+<form id="resetForm" class="auth-form hidden">
+<p>Enter your registered email address. If password recovery is available, Supabase will send you a recovery email.</p>
+<div class="field">
+<label for="resetEmail">Email address</label>
+<input id="resetEmail" type="email" required placeholder="Your registered email">
+</div>
+<button type="submit" id="resetSubmit">Send password reset email</button>
+<button type="button" class="auth-link" onclick="showAuthMode('login')">Back to login</button>
+</form>
+
+<form id="updatePasswordForm" class="auth-form hidden">
+<p>Enter your new password below.</p>
+<div class="field">
+<label for="newPassword">New password</label>
+<input id="newPassword" type="password" minlength="8" required placeholder="At least 8 characters">
+</div>
+<button type="submit">Update password</button>
+</form>
+
+<div class="modal-actions">
+<button type="button" class="secondary" onclick="document.getElementById('authDialog').close()">Close</button>
+</div>
+</dialog>
+
+<!-- Existing marketplace demonstration functionality -->
 <script>
-const seed=[{id:1,title:'Breeding goats available',category:'Livestock',price:85,location:'Mutare, Manicaland',seller:'Demo Farm',contact:'Demo contact',description:'Sample listing. Confirm breed, age, health status and availability with the seller.'},{id:2,title:'Maize grain for sale',category:'Crops',price:12,location:'Rusape, Manicaland',seller:'Demo Farmer',contact:'Demo contact',description:'Sample listing. Confirm quantity, quality, unit and price with the seller.'},{id:3,title:'Farm irrigation pump',category:'Farm equipment',price:150,location:'Mutare, Manicaland',seller:'Demo Supplies',contact:'Demo contact',description:'Sample equipment listing. Confirm condition, specifications and availability.'}];
-let listings=JSON.parse(localStorage.getItem('ak27Listings')||'null')||seed;const cards=document.getElementById('cards');function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function render(){const q=document.getElementById('search').value.toLowerCase(),f=document.getElementById('filter').value;const shown=listings.filter(x=>(f==='All'||x.category===f)&&[x.title,x.category,x.location,x.description,x.seller].join(' ').toLowerCase().includes(q));document.getElementById('listingCount').textContent=shown.length+' listing(s)';cards.innerHTML='';if(!shown.length){cards.innerHTML='<div class="empty">No matching listings. Try another search.</div>';return}shown.forEach(x=>{const el=document.createElement('article');el.className='card';el.innerHTML=`<span class="tag">${esc(x.category)}</span><h3>${esc(x.title)}</h3><div class="price">$${Number(x.price).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location)}<br>Seller: ${esc(x.seller)}</div><button type="button">View demo contact</button>`;el.querySelector('button').addEventListener('click',()=>showInfo('Seller enquiry',`<p><strong>${esc(x.title)}</strong></p><p>Seller: ${esc(x.seller)}</p><p>Location: ${esc(x.location)}</p><p>This prototype does not yet provide live seller messaging. Secure contact tools will be added with user accounts.</p>`));cards.appendChild(el)})}function showInfo(title,html){document.getElementById('dialogTitle').textContent=title;document.getElementById('dialogText').innerHTML=html;document.getElementById('infoDialog').showModal()}function enquire(service){showInfo('Enquiry: '+service,'<p>This is a preview of the AK27 service enquiry journey.</p><p>Provider profiles, credential checks, booking requests and secure messaging will be connected after the shared database is implemented.</p>')}function planInfo(plan){showInfo(plan,'<p>Thank you for your interest in AK27 '+esc(plan)+'.</p><p>Membership is not active in this prototype. We will add secure registration, subscription management and payment processing after the backend is ready. No payment is being requested now.</p>')}
-document.getElementById('postForm').addEventListener('submit',e=>{e.preventDefault();const item={id:Date.now(),title:document.getElementById('title').value.trim(),category:document.getElementById('category').value,price:Number(document.getElementById('price').value),location:document.getElementById('location').value.trim(),contact:document.getElementById('contact').value.trim(),seller:document.getElementById('seller').value.trim(),description:document.getElementById('description').value.trim()};listings.unshift(item);localStorage.setItem('ak27Listings',JSON.stringify(listings));e.target.reset();render();showInfo('Demo listing saved','<p>Your listing has been saved on this device only. It is not yet visible to other AK27 users.</p>')});document.getElementById('search').addEventListener('input',render);document.getElementById('filter').addEventListener('change',render);document.getElementById('year').textContent=new Date().getFullYear();render();
+const seed=[
+{id:1,title:'Breeding goats available',category:'Livestock',price:85,location:'Mutare, Manicaland',seller:'Demo Farm',contact:'Demo contact',description:'Sample listing. Confirm breed, age, health status and availability with the seller.'},
+{id:2,title:'Maize grain for sale',category:'Crops',price:12,location:'Rusape, Manicaland',seller:'Demo Farmer',contact:'Demo contact',description:'Sample listing. Confirm quantity, quality, unit and price with the seller.'},
+{id:3,title:'Farm irrigation pump',category:'Farm equipment',price:150,location:'Mutare, Manicaland',seller:'Demo Supplies',contact:'Demo contact',description:'Sample equipment listing. Confirm condition, specifications and availability.'}
+];
+
+let listings;
+try{
+  listings=JSON.parse(localStorage.getItem('ak27Listings')||'null')||seed;
+}catch(e){
+  listings=seed;
+}
+
+const cards=document.getElementById('cards');
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const f=document.getElementById('filter').value;
+  const shown=listings.filter(x=>(f==='All'||x.category===f)&&[x.title,x.category,x.location,x.description,x.seller].join(' ').toLowerCase().includes(q));
+  document.getElementById('listingCount').textContent=shown.length+' listing(s)';
+  cards.innerHTML='';
+
+  if(!shown.length){
+    cards.innerHTML='<div class="empty">No matching listings. Try another search.</div>';
+    return;
+  }
+
+  shown.forEach(x=>{
+    const el=document.createElement('article');
+    el.className='card';
+    el.innerHTML=`<span class="tag">${esc(x.category)}</span><h3>${esc(x.title)}</h3><div class="price">$${Number(x.price).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location)}<br>Seller: ${esc(x.seller)}</div><button type="button">View demo contact</button>`;
+    el.querySelector('button').addEventListener('click',()=>{
+      showInfo('Seller enquiry',`<p><strong>${esc(x.title)}</strong></p><p>Seller: ${esc(x.seller)}</p><p>Location: ${esc(x.location)}</p><p>This prototype does not yet provide live seller messaging. Secure contact tools will be added with user accounts.</p>`);
+    });
+    cards.appendChild(el);
+  });
+}
+
+function showInfo(title,html){
+  document.getElementById('dialogTitle').textContent=title;
+  document.getElementById('dialogText').innerHTML=html;
+  document.getElementById('infoDialog').showModal();
+}
+
+function enquire(service){
+  showInfo('Enquiry: '+service,'<p>This is a preview of the AK27 service enquiry journey.</p><p>Provider profiles, credential checks, booking requests and secure messaging will be connected after the shared database is implemented.</p>');
+}
+
+function planInfo(plan){
+  showInfo(plan,'<p>Thank you for your interest in AK27 '+esc(plan)+'.</p><p>Membership is not active in this prototype. We will add subscription management and payment processing after the backend is ready. No payment is being requested now.</p>');
+}
+
+document.getElementById('postForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const item={
+    id:Date.now(),
+    title:document.getElementById('title').value.trim(),
+    category:document.getElementById('category').value,
+    price:Number(document.getElementById('price').value),
+    location:document.getElementById('location').value.trim(),
+    contact:document.getElementById('contact').value.trim(),
+    seller:document.getElementById('seller').value.trim(),
+    description:document.getElementById('description').value.trim()
+  };
+  listings.unshift(item);
+  localStorage.setItem('ak27Listings',JSON.stringify(listings));
+  e.target.reset();
+  render();
+  showInfo('Demo listing saved','<p>Your listing has been saved on this device only. It is not yet visible to other AK27 users.</p>');
+});
+
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('filter').addEventListener('change',render);
+document.getElementById('year').textContent=new Date().getFullYear();
+render();
 </script>
 
+<!-- Supabase library must load before your existing configuration file -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script src="./superbase-config.js"></script>
 
+<!-- AK27 authentication -->
 <script>
-console.log("Supabase library:", window.supabase);
-console.log("Supabase client:", window.supabaseClient);
+const authDialog=document.getElementById('authDialog');
+const authMessage=document.getElementById('authMessage');
+
+let sb=null;
+let recoveryMode=false;
+
+function showAuthMessage(message,isError=false){
+  authMessage.textContent=message;
+  authMessage.className='auth-message'+(isError?' error':'');
+  authMessage.style.display='block';
+}
+
+function clearAuthMessage(){
+  authMessage.textContent='';
+  authMessage.style.display='none';
+  authMessage.className='auth-message';
+}
+
+function showAuthMode(mode){
+  clearAuthMessage();
+
+  document.getElementById('loginForm').classList.toggle('hidden',mode!=='login');
+  document.getElementById('registerForm').classList.toggle('hidden',mode!=='register');
+  document.getElementById('resetForm').classList.toggle('hidden',mode!=='reset');
+  document.getElementById('updatePasswordForm').classList.toggle('hidden',mode!=='update');
+
+  document.getElementById('loginTab').classList.toggle('active',mode==='login');
+  document.getElementById('registerTab').classList.toggle('active',mode==='register');
+
+  document.getElementById('loginTab').classList.toggle('secondary',mode!=='login');
+  document.getElementById('registerTab').classList.toggle('secondary',mode!=='register');
+}
+
+function openAuth(mode){
+  if(!sb){
+    alert('The AK27 authentication service has not loaded. Please check your Supabase configuration file.');
+    return;
+  }
+
+  showAuthMode(mode||'login');
+
+  if(!authDialog.open){
+    authDialog.showModal();
+  }
+}
+
+function setLoading(buttonId,loading,text){
+  const button=document.getElementById(buttonId);
+  if(!button)return;
+  if(loading){
+    button.dataset.originalText=button.textContent;
+    button.textContent='Please wait...';
+    button.disabled=true;
+  }else{
+    button.textContent=button.dataset.originalText||text;
+    button.disabled=false;
+  }
+}
+
+function updateAccountDisplay(user){
+  const userInfo=document.getElementById('userInfo');
+  const loginButton=document.getElementById('loginButton');
+  const registerButton=document.getElementById('registerButton');
+  const logoutButton=document.getElementById('logoutButton');
+
+  if(user){
+    userInfo.textContent=user.email||'AK27 member';
+    userInfo.classList.remove('hidden');
+    loginButton.classList.add('hidden');
+    registerButton.classList.add('hidden');
+    logoutButton.classList.remove('hidden');
+  }else{
+    userInfo.textContent='';
+    userInfo.classList.add('hidden');
+    loginButton.classList.remove('hidden');
+    registerButton.classList.remove('hidden');
+    logoutButton.classList.add('hidden');
+  }
+}
+
+function readableError(error){
+  const message=error?.message||'An unexpected error occurred.';
+  return message;
+}
+
+// LOGIN
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearAuthMessage();
+
+  if(!sb){
+    showAuthMessage('Supabase is not connected. Check superbase-config.js.',true);
+    return;
+  }
+
+  const email=document.getElementById('loginEmail').value.trim();
+  const password=document.getElementById('loginPassword').value;
+
+  setLoading('loginSubmit',true);
+
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+
+    updateAccountDisplay(data.user);
+    showAuthMessage('Login successful. Welcome to AK27.');
+    setTimeout(()=>authDialog.close(),1200);
+  }catch(error){
+    showAuthMessage(readableError(error),true);
+  }finally{
+    setLoading('loginSubmit',false);
+  }
+});
+
+// REGISTRATION
+document.getElementById('registerForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearAuthMessage();
+
+  if(!sb){
+    showAuthMessage('Supabase is not connected. Check superbase-config.js.',true);
+    return;
+  }
+
+  const fullName=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const phone=document.getElementById('regPhone').value.trim();
+  const accountType=document.getElementById('accountType').value;
+  const country=document.getElementById('regCountry').value.trim();
+  const province=document.getElementById('regProvince').value.trim();
+  const district=document.getElementById('regDistrict').value.trim();
+  const password=document.getElementById('regPassword').value;
+  const confirmPassword=document.getElementById('regConfirm').value;
+
+  if(password.length<8){
+    showAuthMessage('Your password must contain at least 8 characters.',true);
+    return;
+  }
+
+  if(password!==confirmPassword){
+    showAuthMessage('The passwords do not match.',true);
+    return;
+  }
+
+  if(!accountType){
+    showAuthMessage('Please select an account type.',true);
+    return;
+  }
+
+  setLoading('registerSubmit',true);
+
+  try{
+    const {data,error}=await sb.auth.signUp({
+      email:email,
+      password:password,
+      options:{
+        data:{
+          full_name:fullName,
+          phone:phone,
+          account_type:accountType,
+          country:country,
+          province:province,
+          district:district
+        }
+      }
+    });
+
+    if(error)throw error;
+
+    if(data.session){
+      updateAccountDisplay(data.user);
+      showAuthMessage('Your AK27 account has been created successfully.');
+      setTimeout(()=>authDialog.close(),1800);
+    }else{
+      showAuthMessage('Registration submitted. Please check your email inbox and spam folder for the Supabase confirmation email. Open the confirmation link before logging in.');
+    }
+
+  }catch(error){
+    showAuthMessage(readableError(error),true);
+  }finally{
+    setLoading('registerSubmit',false);
+  }
+});
+
+// PASSWORD RESET REQUEST
+document.getElementById('resetForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearAuthMessage();
+
+  if(!sb){
+    showAuthMessage('Supabase is not connected.',true);
+    return;
+  }
+
+  const email=document.getElementById('resetEmail').value.trim();
+  setLoading('resetSubmit',true);
+
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.origin+window.location.pathname
+    });
+
+    if(error)throw error;
+
+    showAuthMessage('If the email is registered, a password recovery email will be sent. Check your inbox and spam folder.');
+  }catch(error){
+    showAuthMessage(readableError(error),true);
+  }finally{
+    setLoading('resetSubmit',false);
+  }
+});
+
+// UPDATE PASSWORD AFTER RECOVERY
+document.getElementById('updatePasswordForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearAuthMessage();
+
+  const password=document.getElementById('newPassword').value;
+
+  if(password.length<8){
+    showAuthMessage('Use at least 8 characters for your new password.',true);
+    return;
+  }
+
+  try{
+    const {error}=await sb.auth.updateUser({password});
+    if(error)throw error;
+
+    recoveryMode=false;
+    showAuthMessage('Your password has been updated. You can now log in.');
+    showAuthMode('login');
+  }catch(error){
+    showAuthMessage(readableError(error),true);
+  }
+});
+
+// LOGOUT
+async function logoutUser(){
+  if(!sb)return;
+
+  const {error}=await sb.auth.signOut();
+
+  if(error){
+    alert('Logout error: '+readableError(error));
+    return;
+  }
+
+  updateAccountDisplay(null);
+  alert('You have logged out of AK27.');
+}
+
+// INITIALISE SUPABASE AND CHECK SESSION
+async function initialiseAK27Auth(){
+  try{
+    if(!window.supabase){
+      throw new Error('Supabase library did not load. Check your internet connection.');
+    }
+
+    if(typeof window.supabase.createClient!=='function'){
+      throw new Error('Supabase createClient function is unavailable.');
+    }
+
+    if(!window.supabaseClient){
+      throw new Error('Supabase client was not created. Check superbase-config.js.');
+    }
+
+    sb=window.supabaseClient;
+
+    const {data,error}=await sb.auth.getSession();
+
+    if(error)throw error;
+
+    updateAccountDisplay(data.session?.user||null);
+
+    sb.auth.onAuthStateChange((event,session)=>{
+      updateAccountDisplay(session?.user||null);
+
+      if(event==='PASSWORD_RECOVERY'){
+        recoveryMode=true;
+        if(!authDialog.open)authDialog.showModal();
+        showAuthMode('update');
+        showAuthMessage('Enter your new password.');
+      }
+    });
+
+    console.log('AK27 Supabase authentication initialised.');
+
+  }catch(error){
+    console.error('AK27 authentication initialisation error:',error);
+    sb=null;
+  }
+}
+
+initialiseAK27Auth();
 </script>
 
 </body>

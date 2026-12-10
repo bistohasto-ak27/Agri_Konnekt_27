@@ -181,6 +181,7 @@ main{padding:16px 13px 40px}
     <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
     <button type="button" class="secondary hidden" id="myDashboardButton" onclick="showFarmerView(true)">My dashboard</button>
+    <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()">Messages</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
   </div>
 </div>
@@ -464,6 +465,25 @@ main{padding:16px 13px 40px}
 </dialog>
 
 <!-- Authentication dialog -->
+<dialog id="messagesDialog" class="modal" style="max-width:760px">
+  <h2>AK27 Messages</h2>
+  <p id="messagesStatus" role="status" style="margin-bottom:12px;color:var(--muted)">Your private buyer and seller conversations.</p>
+  <div id="conversationList" style="display:grid;gap:8px;margin-bottom:16px"></div>
+  <section id="conversationPanel" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <strong id="conversationHeading">Conversation</strong>
+      <button type="button" class="secondary" id="backToConversations">Back</button>
+    </div>
+    <div id="conversationThread" style="display:grid;gap:9px;max-height:42vh;overflow:auto;padding:8px;background:#f6f8f2;border-radius:12px"></div>
+    <form id="messageSendForm" style="display:grid;gap:8px;margin-top:12px">
+      <label for="messageDraft">Your message</label>
+      <textarea id="messageDraft" rows="3" maxlength="2000" required placeholder="Write your enquiry or reply..." style="width:100%;border:1px solid #ccd8ce;border-radius:11px;padding:12px"></textarea>
+      <button type="submit" id="messageSendButton">Send message</button>
+    </form>
+  </section>
+  <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('messagesDialog').close()">Close</button></div>
+</dialog>
+
 <dialog id="authDialog" class="modal">
 <h2>AK27 Account</h2>
 
@@ -583,7 +603,7 @@ function render(){
   shown.forEach(x=>{
     const el=document.createElement('article');el.className='card';
     el.innerHTML=`<span class="tag">${esc(x.category)}</span> <span class="tag">${x.isLive?'Active listing':'Sample listing'}</span><h3>${esc(x.title)}</h3><div class="price">${esc(x.currency||'USD')} ${Number(x.price||0).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location||'Location not provided')}<br>Seller: ${esc(x.seller||'AK27 seller')}</div><button type="button">Seller enquiry</button>`;
-    el.querySelector('button').addEventListener('click',()=>showInfo('Seller enquiry',`<p><strong>${esc(x.title)}</strong></p><p>Seller: ${esc(x.seller||'AK27 seller')}</p><p>Location: ${esc(x.location||'Not provided')}</p><p>Seller phone numbers are not displayed publicly. Secure buyer-to-seller contact will be added in a later AK27 update.</p>`));
+    el.querySelector('button').addEventListener('click',()=>startListingEnquiry(x));
     cards.appendChild(el);
   });
 }
@@ -591,11 +611,11 @@ async function loadPublicListings(){
   const client=window.supabaseClient;if(!client){console.warn('AK27 Supabase client is not available yet.');return;}
   const count=document.getElementById('listingCount');if(count)count.textContent='Loading live listings...';
   try{
-    const {data,error}=await client.from('listings').select('id,title,description,category,variety,quantity,unit,price,currency,location,seller_name,status,created_at').eq('status','active').order('created_at',{ascending:false});
+    const {data,error}=await client.from('listings').select('id,seller_id,title,description,category,variety,quantity,unit,price,currency,location,seller_name,status,created_at').eq('status','active').order('created_at',{ascending:false});
     if(error)throw error;
     const live=(data||[]).map(item=>{
       const description=[item.variety?'Type: '+item.variety:null,item.quantity!=null?'Quantity: '+item.quantity+(item.unit?' '+item.unit:''):null,item.description||null].filter(Boolean).join(' · ');
-      return {id:item.id,title:item.title,category:marketplaceCategory(item.category),price:item.price,currency:item.currency||'USD',location:item.location,seller:item.seller_name||'AK27 seller',description,isLive:true};
+      return {id:item.id,sellerId:item.seller_id,title:item.title,category:marketplaceCategory(item.category),price:item.price,currency:item.currency||'USD',location:item.location,seller:item.seller_name||'AK27 seller',description,isLive:true};
     });
     listings=[...live,...demoListings.map(x=>({...x,isDemo:true}))];render();
   }catch(error){
@@ -606,6 +626,141 @@ async function loadPublicListings(){
 }
 window.loadPublicListings=loadPublicListings;
 function showInfo(title,html){document.getElementById('dialogTitle').textContent=title;document.getElementById('dialogText').innerHTML=html;document.getElementById('infoDialog').showModal();}
+
+/* AK27 PRIVATE LISTING ENQUIRIES */
+let ak27CurrentConversationId = null;
+let ak27CurrentUser = null;
+
+function ak27MessageNode(tag, text, className) {
+  const node=document.createElement(tag);
+  if(className)node.className=className;
+  node.textContent=text;
+  return node;
+}
+
+async function startListingEnquiry(listing) {
+  const client=window.supabaseClient;
+  if(!client){showInfo('Enquiry unavailable','<p>AK27 messaging is not connected. Please refresh and try again.</p>');return;}
+  const {data:{user},error}=await client.auth.getUser();
+  if(error||!user){showInfo('Login required','<p>Please log in to your AK27 account before contacting a seller.</p><p>Your phone number will not be shown publicly.</p>');openAuth('login');return;}
+  if(!listing?.isLive||!listing.id||!listing.sellerId){showInfo('Sample listing','<p>This is a demonstration listing and has no connected seller account. Enquiries are available on active AK27 seller listings.</p>');return;}
+  if(user.id===listing.sellerId){showInfo('Your listing','<p>You cannot send an enquiry to your own listing. Open Messages to view buyer enquiries.</p>');return;}
+  ak27CurrentUser=user;
+  const dialog=document.getElementById('messagesDialog');
+  dialog.showModal();
+  document.getElementById('messagesStatus').textContent='Opening your private conversation...';
+  try{
+    let {data:conversation,error:findError}=await client.from('listing_conversations').select('id').eq('listing_id',listing.id).eq('buyer_id',user.id).maybeSingle();
+    if(findError)throw findError;
+    if(!conversation){
+      const {data,error:createError}=await client.from('listing_conversations').insert({listing_id:listing.id,buyer_id:user.id,seller_id:listing.sellerId}).select('id').single();
+      if(createError)throw createError;
+      conversation=data;
+    }
+    await openAK27Conversation(conversation.id,listing.title);
+  }catch(error){
+    document.getElementById('messagesStatus').textContent='Could not open enquiry: '+(error.message||'Please try again.');
+  }
+}
+
+async function openAK27Messages() {
+  const client=window.supabaseClient;
+  if(!client){openAuth('login');return;}
+  const {data:{user},error}=await client.auth.getUser();
+  if(error||!user){openAuth('login');return;}
+  ak27CurrentUser=user;
+  ak27CurrentConversationId=null;
+  document.getElementById('conversationPanel').hidden=true;
+  document.getElementById('conversationList').hidden=false;
+  document.getElementById('messagesStatus').textContent='Loading your conversations...';
+  document.getElementById('messagesDialog').showModal();
+  await loadAK27Conversations();
+}
+
+async function loadAK27Conversations(){
+  const client=window.supabaseClient;
+  const list=document.getElementById('conversationList');
+  list.replaceChildren();
+  try{
+    const {data,error}=await client.from('listing_conversations')
+      .select('id,listing_id,buyer_id,seller_id,created_at,listings(title)')
+      .order('created_at',{ascending:false});
+    if(error)throw error;
+    if(!data?.length){
+      document.getElementById('messagesStatus').textContent='No conversations yet. Use Seller enquiry on an active listing to start one.';
+      return;
+    }
+    document.getElementById('messagesStatus').textContent=data.length+' conversation(s). Only the buyer and seller can access these messages.';
+    data.forEach(item=>{
+      const isBuyer=item.buyer_id===ak27CurrentUser.id;
+      const title=item.listings?.title||'Marketplace listing';
+      const button=document.createElement('button');
+      button.type='button';button.className='secondary';button.style.textAlign='left';
+      button.textContent=title+' · '+(isBuyer?'Seller conversation':'Buyer enquiry');
+      button.addEventListener('click',()=>openAK27Conversation(item.id,title));
+      list.appendChild(button);
+    });
+  }catch(error){
+    document.getElementById('messagesStatus').textContent='Could not load conversations: '+(error.message||'Please try again.');
+  }
+}
+
+async function openAK27Conversation(conversationId,title){
+  const client=window.supabaseClient;
+  ak27CurrentConversationId=conversationId;
+  document.getElementById('conversationHeading').textContent=title||'Marketplace conversation';
+  document.getElementById('conversationList').hidden=true;
+  document.getElementById('conversationPanel').hidden=false;
+  document.getElementById('messagesStatus').textContent='Private conversation';
+  await loadAK27Thread();
+}
+
+async function loadAK27Thread(){
+  const client=window.supabaseClient;
+  const thread=document.getElementById('conversationThread');
+  thread.replaceChildren();
+  const {data,error}=await client.from('listing_messages')
+    .select('id,sender_id,body,created_at')
+    .eq('conversation_id',ak27CurrentConversationId)
+    .order('created_at',{ascending:true});
+  if(error){thread.appendChild(ak27MessageNode('p','Could not load messages: '+error.message));return;}
+  if(!data?.length){thread.appendChild(ak27MessageNode('p','No messages yet. Send the first enquiry below.'));return;}
+  data.forEach(item=>{
+    const mine=item.sender_id===ak27CurrentUser.id;
+    const bubble=document.createElement('div');
+    bubble.style.cssText='max-width:88%;justify-self:'+(mine?'end':'start')+';background:'+(mine?'#e2f0dc':'white')+';border:1px solid #dfe8df;border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere';
+    bubble.appendChild(ak27MessageNode('strong',mine?'You':'Other participant'));
+    bubble.appendChild(ak27MessageNode('div',item.body));
+    const stamp=new Date(item.created_at);
+    bubble.appendChild(ak27MessageNode('small',Number.isNaN(stamp.getTime())?'':stamp.toLocaleString()));
+    thread.appendChild(bubble);
+  });
+  thread.scrollTop=thread.scrollHeight;
+}
+
+document.getElementById('messageSendForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const client=window.supabaseClient;
+  const draft=document.getElementById('messageDraft');
+  const button=document.getElementById('messageSendButton');
+  const body=draft.value.trim();
+  if(!body||!ak27CurrentConversationId||!ak27CurrentUser)return;
+  button.disabled=true;
+  try{
+    const {error}=await client.from('listing_messages').insert({conversation_id:ak27CurrentConversationId,sender_id:ak27CurrentUser.id,body});
+    if(error)throw error;
+    draft.value='';
+    await loadAK27Thread();
+  }catch(error){
+    document.getElementById('messagesStatus').textContent='Message not sent: '+(error.message||'Please try again.');
+  }finally{button.disabled=false;}
+});
+document.getElementById('backToConversations').addEventListener('click',async()=>{
+  document.getElementById('conversationPanel').hidden=true;
+  document.getElementById('conversationList').hidden=false;
+  await loadAK27Conversations();
+});
+
 function enquire(service){showInfo('Enquiry: '+service,'<p>This is a preview of the AK27 service enquiry journey.</p><p>Provider profiles, credential checks, booking requests and secure messaging will be connected after the shared database is implemented.</p>');}
 function planInfo(plan){showInfo(plan,'<p>Thank you for your interest in AK27 '+esc(plan)+'.</p><p>Membership is not active in this prototype. We will add subscription management and payment processing after the backend is ready. No payment is being requested now.</p>');}
 document.getElementById('postForm').addEventListener('submit',e=>{
@@ -687,6 +842,8 @@ function updateAccountDisplay(user){
   const loginButton=document.getElementById('loginButton');
   const registerButton=document.getElementById('registerButton');
   const logoutButton=document.getElementById('logoutButton');
+  const messagesButton=document.getElementById('messagesButton');
+  if(messagesButton)messagesButton.classList.toggle('hidden',!user);
 
   if(user){
     userInfo.textContent=user.email||'AK27 member';
@@ -700,6 +857,9 @@ function updateAccountDisplay(user){
     loginButton.classList.remove('hidden');
     registerButton.classList.remove('hidden');
     logoutButton.classList.add('hidden');
+    if(messagesButton)messagesButton.classList.add('hidden');
+    const dialog=document.getElementById('messagesDialog');
+    if(dialog?.open)dialog.close();
   }
 }
 

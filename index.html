@@ -213,7 +213,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
 .professional-content button:not(.secondary){background:#293c58;color:#fff}
 @media(max-width:800px){.professional-dashboard{grid-template-columns:1fr}.professional-sidebar{display:grid;grid-template-columns:1fr 1fr}.professional-sidebar h2{grid-column:1/-1}.professional-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}}
 
-</style>
+.admin-dashboard{display:none;grid-template-columns:220px minmax(0,1fr);gap:16px}body.admin-mode .admin-dashboard{display:grid}body.admin-mode main>:not(#adminDashboard),body.admin-mode .nav{display:none}.admin-sidebar{background:#173f35;color:white;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}.admin-sidebar button{background:#ffffff18;color:white;text-align:left}.admin-row{background:white;border:1px solid #d8e4df;border-radius:12px;padding:12px;margin:10px 0}.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.admin-stat{background:#f1f7f3;padding:14px;border-radius:12px}.admin-stat strong{display:block;font-size:1.5rem}@media(max-width:800px){.admin-dashboard{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:1fr 1fr}}</style>
 </head>
 
 <body>
@@ -235,7 +235,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <span id="userInfo" class="hidden"></span>
     <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
-    <button type="button" class="secondary hidden" id="myDashboardButton" onclick="ak27CurrentRole==='buyer'?showBuyerView(true):(ak27CurrentRole==='professional'?showProfessionalView(true):showFarmerView(true))">My dashboard</button>
+    <button type="button" class="secondary hidden" id="myDashboardButton" onclick="ak27CurrentRole==='admin'?showAdminView(true):(ak27CurrentRole==='buyer'?showBuyerView(true):(ak27CurrentRole==='professional'?showProfessionalView(true):showFarmerView(true)))">My dashboard</button>
     <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()" aria-label="Messages">Messages <span id="messagesBadge" hidden style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1">0</span></button>
     <button type="button" class="secondary hidden" id="myPurchaseRequestsButton" onclick="openMyPurchaseRequests()">My Purchases</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
@@ -601,8 +601,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
    <div id="professionalRequestsMessage" role="status" style="margin:12px 0"></div><div id="professionalRequestsList" class="cards"></div>
   </section>
  </div>
-</section>
-
+</section><section id="adminDashboard" class="admin-dashboard"><aside class="admin-sidebar"><h2>AK27 Administrator</h2><button onclick="showAdminSection('overview')">Overview</button><button onclick="showAdminSection('professionals')">Professional verification</button><button onclick="showAdminSection('services')">Service moderation</button><button onclick="showAdminView(false)">Marketplace home</button><button onclick="ak27Logout()">Logout</button></aside><div><section id="adminOverview"><h1>Administrator Dashboard</h1><p>Professional verification and service publication controls.</p><div class="admin-stats"><div class="admin-stat"><strong id="adminTotalProfessionals">—</strong>Professionals</div><div class="admin-stat"><strong id="adminPendingProfessionals">—</strong>Pending</div><div class="admin-stat"><strong id="adminVerifiedProfessionals">—</strong>Verified</div><div class="admin-stat"><strong id="adminTotalServices">—</strong>Services</div></div><p id="adminStatus"></p></section><section id="adminProfessionals" hidden><h2>Professional verification</h2><div id="adminProfessionalsList"></div></section><section id="adminServices" hidden><h2>Service moderation</h2><div id="adminServicesList"></div></section></div></section>
 </main>
 
 <footer class="footer">
@@ -1456,6 +1455,7 @@ let ak27FarmerId = null;
 let ak27BuyerId = null;
 let ak27CurrentRole = null;
 let ak27ProfessionalId = null;
+let ak27AdminId = null;
 let ak27ProviderProfile = null;
 
 function showFarmerView(showDashboard) {
@@ -1467,7 +1467,7 @@ function showFarmerView(showDashboard) {
 
 function showBuyerView(showDashboard) {
   document.body.classList.toggle('buyer-mode', showDashboard);
-  document.body.classList.remove('farmer-mode','professional-mode');
+  document.body.classList.remove('farmer-mode','professional-mode','admin-mode');
   document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId && !ak27ProfessionalId));
   window.scrollTo(0, 0);
 }
@@ -1478,10 +1478,15 @@ function showBuyerSection(section) {
 }
 function showProfessionalView(showDashboard) {
   document.body.classList.toggle('professional-mode',showDashboard);
-  document.body.classList.remove('farmer-mode','buyer-mode');
+  document.body.classList.remove('farmer-mode','buyer-mode','admin-mode');
   document.getElementById('myDashboardButton').classList.toggle('hidden',showDashboard||(!ak27FarmerId&&!ak27BuyerId&&!ak27ProfessionalId));
   window.scrollTo(0,0);
 }
+function showAdminView(show){document.body.classList.toggle('admin-mode',show);document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');window.scrollTo(0,0);}
+function showAdminSection(s){['overview','professionals','services'].forEach(n=>{const e=document.getElementById('admin'+n[0].toUpperCase()+n.slice(1));if(e)e.hidden=n!==s;});if(s==='overview')loadAdminOverview();if(s==='professionals')loadAdminProfessionals();if(s==='services')loadAdminServices();}
+async function loadAdminOverview(){const [p,s]=await Promise.all([sb.from('service_providers').select('id,verification_status'),sb.from('service_offerings').select('id')]);if(p.error||s.error){adminStatus.textContent=(p.error||s.error).message;return;}adminTotalProfessionals.textContent=p.data.length;adminPendingProfessionals.textContent=p.data.filter(x=>x.verification_status==='pending').length;adminVerifiedProfessionals.textContent=p.data.filter(x=>x.verification_status==='verified').length;adminTotalServices.textContent=s.data.length;}
+async function loadAdminProfessionals(){const box=adminProfessionalsList;box.textContent='Loading...';const {data,error}=await sb.from('service_providers').select('id,business_name,provider_type,qualifications,service_area,verification_status').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No professional accounts.';return;}data.forEach(p=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(p.business_name||'AK27 professional')+'</b><p>'+esc(p.provider_type||'')+' · '+esc(p.qualifications||'Qualifications not supplied')+'</p><p>'+esc(p.service_area||'')+' · '+esc(p.verification_status)+'</p>';['verified','rejected','pending'].forEach(st=>{if(st===p.verification_status)return;const b=document.createElement('button');b.textContent=st==='verified'?'Verify':st==='rejected'?'Reject':'Return to pending';b.onclick=async()=>{const r=await sb.from('service_providers').update({verification_status:st}).eq('id',p.id);if(r.error)alert(r.error.message);else{loadAdminProfessionals();loadAdminOverview();}};el.appendChild(b);});box.appendChild(el);});}
+async function loadAdminServices(){const box=adminServicesList;box.textContent='Loading...';const {data,error}=await sb.from('service_offerings').select('id,title,is_active,service_providers!inner(business_name,verification_status)').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No service listings.';return;}data.forEach(s=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(s.title)+'</b><p>'+esc(s.service_providers?.business_name||'Professional')+' · '+esc(s.service_providers?.verification_status||'')+'</p><p>'+(s.is_active?'Active':'Inactive')+'</p>';const b=document.createElement('button');b.textContent=s.is_active?'Deactivate':'Activate';b.disabled=s.service_providers?.verification_status!=='verified'&&!s.is_active;b.onclick=async()=>{const r=await sb.from('service_offerings').update({is_active:!s.is_active}).eq('id',s.id);if(r.error)alert(r.error.message);else{loadAdminServices();loadAdminOverview();}};el.appendChild(b);box.appendChild(el);});}
 function showProfessionalSection(section) {
   ['overview','profile','services','requests'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
   if(section==='profile')loadProfessionalProfile();
@@ -1560,10 +1565,13 @@ async function refreshAK27FarmerDashboard(user) {
  if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
  if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
  if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
- ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
- document.body.classList.remove('farmer-mode','buyer-mode','professional-mode');
+ ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
+ document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
  document.getElementById('myDashboardButton').classList.add('hidden');document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
  if(!user||!window.supabaseClient)return;
+ const {data:adminRecord,error:adminError}=await window.supabaseClient.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(adminError){console.error('AK27 admin check failed:',adminError);return;}
+ if(adminRecord){ak27AdminId=user.id;ak27CurrentRole='admin';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='Admin dashboard';showAdminSection('overview');showAdminView(true);return;}
  const {data,error}=await window.supabaseClient.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
  if(error){console.error('AK27 role check failed:',error);return;}
  if(data?.role==='farmer'){

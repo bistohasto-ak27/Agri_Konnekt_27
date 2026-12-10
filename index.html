@@ -1894,15 +1894,11 @@ if (window.supabaseClient) {
   const [plans,subs]=await Promise.all([client.from('ak27_plans').select('id,name,monthly_price,currency,features').eq('active',true),client.from('ak27_subscriptions').select('id,plan_id,status,price,currency,current_period_end,created_at').eq('user_id',user.id).order('created_at',{ascending:false})]);
   if(plans.error||subs.error){box.textContent=(plans.error||subs.error).message;return;}
   let html='<h3>Available plans</h3><div class="billing-grid">';
-  (plans.data||[]).forEach(p=>{html+='<div class="billing-row"><b>'+esc(p.name)+'</b><p>
-</html>
-+Number(p.monthly_price).toFixed(2)+' / month</p><ul>'+(p.features||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><button type="button" onclick="startAK27Plan(\''+esc(p.id)+'\')">Request plan</button></div>';});
+  (plans.data||[]).forEach(p=>{html+='<div class="billing-row"><b>'+esc(p.name)+'</b><p>USD '+Number(p.monthly_price).toFixed(2)+' / month</p><ul>'+(p.features||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><button type="button" onclick="startAK27Plan(\''+esc(p.id)+'\')">Request plan</button></div>';});
   html+='</div><h3>Your subscriptions</h3>';
   if(!subs.data?.length)html+='<p>No subscription requests yet.</p>';
   (subs.data||[]).forEach(s=>{
-   html+='<div class="billing-row"><b>'+esc(s.plan_id.replaceAll('_',' '))+'</b><p>Status: <strong>'+esc(s.status)+'</strong> · 
-</html>
-+Number(s.price).toFixed(2)+' / month</p>';
+   html+='<div class="billing-row"><b>'+esc(s.plan_id.replaceAll('_',' '))+'</b><p>Status: <strong>'+esc(s.status)+'</strong> · USD '+Number(s.price).toFixed(2)+' / month</p>';
    if(s.current_period_end)html+='<p>Current period ends: '+esc(new Date(s.current_period_end).toLocaleDateString())+'</p>';
    if(['pending_payment','rejected'].includes(s.status))html+='<form class="billing-form" onsubmit="submitAK27Payment(event,\''+s.id+'\')"><label>Payment method<select name="method" required><option value="mobile_money">Mobile money</option><option value="bank_transfer">Bank transfer</option><option value="cash">Cash (authorised collection only)</option><option value="other">Other</option></select></label><label>Payment reference<input name="reference" required maxlength="120" placeholder="Transaction / receipt reference"></label><label>Additional note (optional)<textarea name="note" maxlength="500"></textarea></label><button type="submit">Submit payment reference</button></form>';
    html+='</div>';

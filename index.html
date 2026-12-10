@@ -397,7 +397,7 @@ main{padding:16px 13px 40px}
         <div class="field full"><label for="produceDescription">Additional details</label><textarea id="produceDescription" rows="4" maxlength="1500" placeholder="Quality, harvest date, packaging, collection or delivery arrangements..."></textarea></div>
         <div class="full"><button type="submit" id="produceSubmit">Publish produce listing</button><p id="produceFormMessage" role="status" aria-live="polite" style="margin-top:10px"></p></div>
       </form>
-      <div class="notice">Your listing will be saved to AK27. Quantity, unit and variety are included in its description. Contact details are stored separately from the public listing.</div>
+      <div class="notice">Your listing will be saved to AK27. Quantity, unit and variety are stored as structured listing details. Contact details are stored separately from the public listing.</div>
     </section>
 
     <section id="farmerLivestock" hidden>
@@ -1060,17 +1060,16 @@ if (window.supabaseClient) {
       if(userError)throw userError;
       if(!user)throw new Error('Please log in again before publishing a listing.');
       const quantity=value('produceQuantity');
+      const quantityNumber=Number(quantity.replace(/,/g,''));
       const unit=value('produceUnit');
       const variety=value('produceVariety');
-      const details=[
-        'Quantity: '+quantity+' '+unit,
-        variety?'Variety / type: '+variety:'',
-        value('produceDescription')
-      ].filter(Boolean).join('\\n');
+      if(!Number.isFinite(quantityNumber)||quantityNumber<=0)throw new Error('Enter a valid quantity greater than zero.');
+      const details=value('produceDescription');
       const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
       const {data:listing,error}=await client.from('listings').insert({
         seller_id:user.id,title:value('produceTitle'),category:value('produceCategory'),
-        description:details,price:Number(value('producePrice')),currency:'USD',
+        description:details||null,variety:variety||null,quantity:quantityNumber,unit,
+        price:Number(value('producePrice')),currency:'USD',
         location:value('produceLocation'),seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
       }).select('id').single();
       if(error)throw error;
@@ -1093,7 +1092,7 @@ if (window.supabaseClient) {
       const {data:{user},error:userError}=await client.auth.getUser();
       if(userError)throw userError;
       if(!user)throw new Error('Please log in to view your listings.');
-      const {data,error}=await client.from('listings').select('id,title,description,category,price,currency,location,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false});
+      const {data,error}=await client.from('listings').select('id,title,description,category,variety,quantity,unit,price,currency,location,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false});
       if(error)throw error;
       if(!data?.length){status.textContent='You have not published any listings yet.';return;}
       status.textContent=data.length+' listing(s)';
@@ -1102,7 +1101,13 @@ if (window.supabaseClient) {
         const title=document.createElement('h3');title.textContent=item.title;
         const tag=document.createElement('span');tag.className='tag';tag.textContent=item.category;
         const price=document.createElement('div');price.className='price';price.textContent=item.price==null?'Price on request':Number(item.price).toFixed(2)+' '+(item.currency||'USD');
-        const desc=document.createElement('p');desc.textContent=item.description||'No additional details.';
+        if(item.quantity!=null){
+          const qty=document.createElement('p');qty.className='meta';qty.textContent='Quantity: '+Number(item.quantity).toLocaleString()+' '+(item.unit||'');card.appendChild(qty);
+        }
+        if(item.variety){
+          const variety=document.createElement('p');variety.className='meta';variety.textContent='Variety / type: '+item.variety;card.appendChild(variety);
+        }
+        const desc=document.createElement('p');desc.textContent=item.description||'No additional details.';desc.style.whiteSpace='pre-line';
         const loc=document.createElement('div');loc.className='meta';loc.textContent='Location: '+(item.location||'Not specified')+' · Status: '+item.status;
         card.append(tag,title,price,desc,loc);
         if(item.status==='active'){

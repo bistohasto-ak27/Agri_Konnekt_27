@@ -33,6 +33,7 @@ header{background:var(--forest);color:white;padding:14px max(18px,calc((100% - 1
 .auth-area button{padding:9px 13px;font-size:.84rem}
 .auth-area .register-btn{background:#e5b95c;color:#493713}
 #userInfo{font-size:.8rem;color:#e5efdf;max-width:150px;overflow-wrap:anywhere}
+.purchase-request-actions{display:flex;gap:8px;flex-wrap:wrap}
 
 main{max-width:1160px;margin:auto;padding:24px 18px 55px}
 .hero{background:linear-gradient(115deg,#e4f0df,#f8f8ed);border:1px solid #d5e4d1;border-radius:24px;padding:clamp(22px,5vw,48px);display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:center;box-shadow:var(--shadow)}
@@ -182,6 +183,7 @@ main{padding:16px 13px 40px}
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
     <button type="button" class="secondary hidden" id="myDashboardButton" onclick="showFarmerView(true)">My dashboard</button>
     <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()" aria-label="Messages">Messages <span id="messagesBadge" hidden style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1">0</span></button>
+    <button type="button" class="secondary hidden" id="myPurchaseRequestsButton" onclick="openMyPurchaseRequests()">My Purchases</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
   </div>
 </div>
@@ -338,6 +340,7 @@ main{padding:16px 13px 40px}
     <button type="button" onclick="showFarmerSection('livestock')">Sell Livestock</button>
     <button type="button" onclick="showFarmerSection('services')">Browse Services</button>
     <button type="button" onclick="showFarmerSection('requests')">My Requests</button>
+    <button type="button" onclick="showFarmerSection('purchaseRequests')">Purchase Requests</button>
     <button type="button" onclick="showFarmerSection('listings')">My Listings</button>
     <button type="button" onclick="showFarmerSection('profile')">My Profile</button>
     <button type="button" onclick="showFarmerSection('messages')">Messages</button>
@@ -430,6 +433,10 @@ main{padding:16px 13px 40px}
       <p>Track and manage your service requests.</p>
     </section>
 
+    <section id="farmerPurchaseRequests" hidden>
+      <h2>Purchase Requests</h2><p>Review buyer requests for your active marketplace listings. Accept, reject or mark accepted requests as completed.</p>
+      <div id="farmerPurchaseRequestsMessage" role="status" aria-live="polite" style="margin:12px 0"></div><div id="farmerPurchaseRequestsContainer" class="cards"></div>
+    </section>
     <section id="farmerListings" hidden>
       <h2>My Listings</h2>
       <p>View and update your advertisements.</p>
@@ -482,6 +489,21 @@ main{padding:16px 13px 40px}
     </form>
   </section>
   <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('messagesDialog').close()">Close</button></div>
+</dialog>
+
+<dialog id="purchaseRequestDialog" class="modal">
+  <h2>Request to buy</h2><p id="purchaseListingSummary" style="color:var(--muted);margin-bottom:12px"></p>
+  <form id="purchaseRequestForm" class="auth-form">
+    <div class="field"><label for="purchaseQuantity">Quantity requested *</label><input id="purchaseQuantity" type="number" min="0.01" step="0.01" required></div>
+    <div class="field"><label for="purchaseNote">Message to seller (optional)</label><textarea id="purchaseNote" rows="3" maxlength="1000" placeholder="Collection or delivery arrangements, timing, or other details"></textarea></div>
+    <p id="purchaseRequestMessage" role="status" aria-live="polite" style="color:var(--muted)"></p><button type="submit" id="purchaseRequestSubmit">Send purchase request</button>
+  </form>
+  <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('purchaseRequestDialog').close()">Cancel</button></div>
+</dialog>
+<dialog id="purchaseRequestsDialog" class="modal" style="max-width:760px">
+  <h2>My Purchase Requests</h2><p id="myPurchaseRequestsMessage" role="status" style="color:var(--muted);margin-bottom:12px">Requests you have sent to sellers.</p>
+  <div id="myPurchaseRequestsContainer" class="cards"></div>
+  <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('purchaseRequestsDialog').close()">Close</button></div>
 </dialog>
 
 <dialog id="authDialog" class="modal">
@@ -602,8 +624,9 @@ function render(){
   if(!shown.length){cards.innerHTML='<div class="empty">No matching listings. Try another search.</div>';return;}
   shown.forEach(x=>{
     const el=document.createElement('article');el.className='card';
-    el.innerHTML=`<span class="tag">${esc(x.category)}</span> <span class="tag">${x.isLive?'Active listing':'Sample listing'}</span><h3>${esc(x.title)}</h3><div class="price">${esc(x.currency||'USD')} ${Number(x.price||0).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location||'Location not provided')}<br>Seller: ${esc(x.seller||'AK27 seller')}</div><button type="button">Seller enquiry</button>`;
-    el.querySelector('button').addEventListener('click',()=>startListingEnquiry(x));
+     el.innerHTML=`<span class="tag">${esc(x.category)}</span> <span class="tag">${x.isLive?'Active listing':'Sample listing'}</span><h3>${esc(x.title)}</h3><div class="price">${esc(x.currency||'USD')} ${Number(x.price||0).toFixed(2)}${x.unit?' / '+esc(x.unit):''}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location||'Location not provided')}<br>Seller: ${esc(x.seller||'AK27 seller')}</div><div class="purchase-request-actions"><button type="button" class="secondary enquiry-button">Seller enquiry</button>${x.isLive?'<button type="button" class="buy-request-button">Request to buy</button>':''}</div>`;
+     el.querySelector('.enquiry-button').addEventListener('click',()=>startListingEnquiry(x));
+     const buyButton=el.querySelector('.buy-request-button');if(buyButton)buyButton.addEventListener('click',()=>startPurchaseRequest(x));
     cards.appendChild(el);
   });
 }
@@ -615,7 +638,7 @@ async function loadPublicListings(){
     if(error)throw error;
     const live=(data||[]).map(item=>{
       const description=[item.variety?'Type: '+item.variety:null,item.quantity!=null?'Quantity: '+item.quantity+(item.unit?' '+item.unit:''):null,item.description||null].filter(Boolean).join(' · ');
-      return {id:item.id,sellerId:item.seller_id,title:item.title,category:marketplaceCategory(item.category),price:item.price,currency:item.currency||'USD',location:item.location,seller:item.seller_name||'AK27 seller',description,isLive:true};
+      return {id:item.id,sellerId:item.seller_id,title:item.title,category:marketplaceCategory(item.category),price:item.price,currency:item.currency||'USD',quantity:item.quantity,unit:item.unit||'units',location:item.location,seller:item.seller_name||'AK27 seller',description,isLive:true};
     });
     listings=[...live,...demoListings.map(x=>({...x,isDemo:true}))];render();
   }catch(error){
@@ -727,6 +750,56 @@ async function startListingEnquiry(listing) {
   }
 }
 
+
+let ak27SelectedPurchaseListing=null;
+async function startPurchaseRequest(listing){
+ const client=window.supabaseClient,{data:{user},error}=await client.auth.getUser();
+ if(error||!user){showInfo('Login required','<p>Log in with your Buyer account to request a purchase.</p>');openAuth('login');return;}
+ const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(roleError){showInfo('Account check failed','<p>'+esc(roleError.message)+'</p>');return;}
+ if(role?.role!=='buyer'){showInfo('Buyer account required','<p>Purchase requests are available to Buyer accounts. You can still contact the seller using Messages.</p>');return;}
+ if(!listing?.isLive||!listing.id||!listing.sellerId){showInfo('Active listing required','<p>Purchase requests are available only for active AK27 listings.</p>');return;}
+ if(user.id===listing.sellerId){showInfo('Your listing','<p>You cannot request to buy your own listing.</p>');return;}
+ ak27SelectedPurchaseListing=listing;const unit=listing.unit||'units',qty=document.getElementById('purchaseQuantity');
+ qty.value='';qty.max=listing.quantity!=null?String(listing.quantity):'';qty.step=unit==='animals'?'1':'0.01';qty.min=unit==='animals'?'1':'0.01';
+ document.getElementById('purchaseListingSummary').textContent=listing.title+' · '+Number(listing.price||0).toFixed(2)+' '+(listing.currency||'USD')+' per '+unit+(listing.quantity!=null?' · '+listing.quantity+' '+unit+' available':'');
+ document.getElementById('purchaseRequestMessage').textContent='This is a purchase request, not a confirmed order. The seller must accept it first. No payment is collected by AK27.';
+ document.getElementById('purchaseRequestDialog').showModal();
+}
+async function openMyPurchaseRequests(){
+ const client=window.supabaseClient,{data:{user},error}=await client.auth.getUser();
+ if(error||!user){openAuth('login');return;}
+ const {data:role}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(role?.role!=='buyer'){showInfo('Buyer account required','<p>My Purchases is available to Buyer accounts.</p>');return;}
+ document.getElementById('purchaseRequestsDialog').showModal();await loadMyPurchaseRequests(user);
+}
+async function loadMyPurchaseRequests(user){
+ const box=document.getElementById('myPurchaseRequestsContainer'),status=document.getElementById('myPurchaseRequestsMessage');box.replaceChildren();status.textContent='Loading your purchase requests...';
+ const {data,error}=await window.supabaseClient.from('purchase_requests').select('id,quantity_requested,unit,unit_price,buyer_note,status,created_at,listings(title)').eq('buyer_id',user.id).order('created_at',{ascending:false});
+ if(error){status.textContent='Could not load requests: '+error.message;return;}
+ if(!data?.length){status.textContent='You have not submitted any purchase requests yet.';return;}
+ status.textContent=data.length+' request(s). A request becomes an order only after the seller accepts it.';
+ data.forEach(item=>{const card=document.createElement('article');card.className='card';card.append(ak27MessageNode('h3',item.listings?.title||'Marketplace listing'));const badge=ak27MessageNode('span',item.status.toUpperCase());badge.className='tag';card.appendChild(badge);card.appendChild(ak27MessageNode('p',item.quantity_requested+' '+item.unit+' · '+Number(item.unit_price).toFixed(2)+' USD per '+item.unit+' · Estimated total '+(Number(item.quantity_requested)*Number(item.unit_price)).toFixed(2)+' USD'));if(item.buyer_note)card.appendChild(ak27MessageNode('p','Note: '+item.buyer_note));if(item.status==='pending'){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Cancel request';b.addEventListener('click',()=>cancelMyPurchaseRequest(item.id));card.appendChild(b);}box.appendChild(card);});
+}
+async function cancelMyPurchaseRequest(id){
+ const {data:{user}}=await window.supabaseClient.auth.getUser();
+ const {error}=await window.supabaseClient.from('purchase_requests').update({status:'cancelled'}).eq('id',id).eq('buyer_id',user.id).eq('status','pending');
+ if(error){document.getElementById('myPurchaseRequestsMessage').textContent='Could not cancel request: '+error.message;return;}await loadMyPurchaseRequests(user);
+}
+async function loadFarmerPurchaseRequests(){
+ const client=window.supabaseClient,message=document.getElementById('farmerPurchaseRequestsMessage'),box=document.getElementById('farmerPurchaseRequestsContainer');if(!client||!box)return;
+ box.replaceChildren();message.textContent='Loading purchase requests...';const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user){message.textContent='Please sign in again.';return;}
+ const {data,error}=await client.from('purchase_requests').select('id,quantity_requested,unit,unit_price,buyer_note,status,created_at,listings(title)').eq('seller_id',user.id).order('created_at',{ascending:false});
+ if(error){message.textContent='Could not load purchase requests: '+error.message;return;}if(!data?.length){message.textContent='No purchase requests received yet.';return;}
+ message.textContent=data.length+' request(s) received. Buyer contact details remain private; use Messages to communicate.';
+ data.forEach(item=>{const card=document.createElement('article');card.className='card';card.append(ak27MessageNode('h3',item.listings?.title||'Marketplace listing'));const badge=ak27MessageNode('span',item.status.toUpperCase());badge.className='tag';card.appendChild(badge);card.appendChild(ak27MessageNode('p','Buyer requested: '+item.quantity_requested+' '+item.unit));card.appendChild(ak27MessageNode('p','Listed price: '+Number(item.unit_price).toFixed(2)+' USD per '+item.unit+' · Estimated total '+(Number(item.quantity_requested)*Number(item.unit_price)).toFixed(2)+' USD'));if(item.buyer_note)card.appendChild(ak27MessageNode('p','Buyer note: '+item.buyer_note));if(item.status==='pending'){const actions=document.createElement('div');actions.className='purchase-request-actions';[['Accept','accepted'],['Reject','rejected']].forEach(([label,next])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>updateFarmerPurchaseRequest(item.id,next));actions.appendChild(b);});card.appendChild(actions);}else if(item.status==='accepted'){const b=document.createElement('button');b.type='button';b.textContent='Mark completed';b.addEventListener('click',()=>updateFarmerPurchaseRequest(item.id,'completed'));card.appendChild(b);}box.appendChild(card);});
+}
+async function updateFarmerPurchaseRequest(id,status){
+ const {data:{user}}=await window.supabaseClient.auth.getUser(),allowed=status==='completed'?['accepted']:['pending'];
+ const {error}=await window.supabaseClient.from('purchase_requests').update({status}).eq('id',id).eq('seller_id',user.id).in('status',allowed);
+ if(error){document.getElementById('farmerPurchaseRequestsMessage').textContent='Could not update request: '+error.message;return;}await loadFarmerPurchaseRequests();
+}
+
 async function openAK27Messages() {
   const client=window.supabaseClient;
   if(!client){openAuth('login');return;}
@@ -835,6 +908,17 @@ document.getElementById('backToConversations').addEventListener('click',async()=
   await loadAK27Conversations();
 });
 
+
+document.getElementById('purchaseRequestForm').addEventListener('submit',async event=>{
+ event.preventDefault();const client=window.supabaseClient,button=document.getElementById('purchaseRequestSubmit'),message=document.getElementById('purchaseRequestMessage'),quantity=Number(document.getElementById('purchaseQuantity').value),note=document.getElementById('purchaseNote').value.trim();
+ if(!ak27SelectedPurchaseListing||!Number.isFinite(quantity)||quantity<=0)return;button.disabled=true;button.textContent='Sending request...';
+ try{const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw userError||new Error('Please sign in again.');const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(roleError)throw roleError;if(role?.role!=='buyer')throw new Error('A Buyer account is required.');
+ const listing=ak27SelectedPurchaseListing,{error}=await client.from('purchase_requests').insert({listing_id:listing.id,buyer_id:user.id,seller_id:listing.sellerId,quantity_requested:quantity,unit:listing.unit||'units',unit_price:Number(listing.price||0),buyer_note:note||null});
+ if(error){if(error.code==='23505')throw new Error('You already have an open request for this listing. Check My Purchases.');throw error;}
+ document.getElementById('purchaseRequestDialog').close();document.getElementById('purchaseRequestForm').reset();showInfo('Purchase request sent','<p>Your request has been sent to the seller and is pending their response.</p><p>No payment has been collected and this is not yet a confirmed sale.</p>');
+ }catch(error){message.textContent='Could not send request: '+(error.message||'Please try again.');}finally{button.disabled=false;button.textContent='Send purchase request';}
+});
+
 function enquire(service){showInfo('Enquiry: '+service,'<p>This is a preview of the AK27 service enquiry journey.</p><p>Provider profiles, credential checks, booking requests and secure messaging will be connected after the shared database is implemented.</p>');}
 function planInfo(plan){showInfo(plan,'<p>Thank you for your interest in AK27 '+esc(plan)+'.</p><p>Membership is not active in this prototype. We will add subscription management and payment processing after the backend is ready. No payment is being requested now.</p>');}
 document.getElementById('postForm').addEventListener('submit',e=>{
@@ -917,7 +1001,9 @@ function updateAccountDisplay(user){
   const registerButton=document.getElementById('registerButton');
   const logoutButton=document.getElementById('logoutButton');
   const messagesButton=document.getElementById('messagesButton');
+  const purchasesButton=document.getElementById('myPurchaseRequestsButton');
   if(messagesButton)messagesButton.classList.toggle('hidden',!user);
+  if(purchasesButton)purchasesButton.classList.toggle('hidden',!user);
   startAK27UnreadNotifications(user);
 
   if(user){
@@ -1163,6 +1249,7 @@ function showFarmerSection(section) {
     'livestock',
     'services',
     'requests',
+    'purchaseRequests',
     'listings',
     'profile',
     'messages'
@@ -1177,6 +1264,7 @@ function showFarmerSection(section) {
       element.hidden = name !== section;
     }
   });
+  if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
 }
 
 async function ak27Logout() {

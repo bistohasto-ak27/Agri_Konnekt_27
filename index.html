@@ -645,6 +645,7 @@ async function startListingEnquiry(listing) {
   if(error||!user){showInfo('Login required','<p>Please log in to your AK27 account before contacting a seller.</p><p>Your phone number will not be shown publicly.</p>');openAuth('login');return;}
   if(!listing?.isLive||!listing.id||!listing.sellerId){showInfo('Sample listing','<p>This is a demonstration listing and has no connected seller account. Enquiries are available on active AK27 seller listings.</p>');return;}
   if(user.id===listing.sellerId){showInfo('Your listing','<p>You cannot send an enquiry to your own listing. Open Messages to view buyer enquiries.</p>');return;}
+  ak27CurrentUser=user;
   const dialog=document.getElementById('messagesDialog');
   dialog.showModal();
   document.getElementById('messagesStatus').textContent='Opening your private conversation...';

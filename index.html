@@ -1923,9 +1923,7 @@ if (window.supabaseClient) {
   box.innerHTML='';if(!pays.data?.length){box.textContent='No payment submissions yet.';return;}
   pays.data.forEach(p=>{
    const sub=subs.data.find(x=>x.id===p.subscription_id),el=document.createElement('article');el.className='billing-row';
-   const title=document.createElement('b');title.textContent=(sub?.plan_id||'AK27 plan').replaceAll('_',' ')+' · 
-</html>
-+Number(p.amount).toFixed(2);el.appendChild(title);
+   const title=document.createElement('b');title.textContent=(sub?.plan_id||'AK27 plan').replaceAll('_',' ')+' · USD '+Number(p.amount).toFixed(2);el.appendChild(title);
    const info=document.createElement('p');info.textContent='Method: '+p.payment_method+' · Reference: '+p.payment_reference+' · Status: '+p.status;el.appendChild(info);
    if(p.payer_note){const note=document.createElement('p');note.textContent='Member note: '+p.payer_note;el.appendChild(note);}
    if(p.status==='submitted'){const actions=document.createElement('div');actions.className='credential-actions';['confirmed','rejected'].forEach(status=>{const b=document.createElement('button');b.type='button';b.textContent=status==='confirmed'?'Confirm payment':'Reject payment';b.onclick=async()=>{const note=prompt(status==='rejected'?'Enter rejection reason:':'Optional reconciliation note:');if(status==='rejected'&&(!note||!note.trim())){alert('A rejection reason is required.');return;}const {error}=await client.rpc('ak27_admin_review_payment',{p_payment_id:p.id,p_status:status,p_note:note||null});if(error){alert(error.message);return;}await loadAdminFinance();};actions.appendChild(b);});el.appendChild(actions);}

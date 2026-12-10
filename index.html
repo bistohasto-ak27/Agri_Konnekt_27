@@ -213,7 +213,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
 .professional-content button:not(.secondary){background:#293c58;color:#fff}
 @media(max-width:800px){.professional-dashboard{grid-template-columns:1fr}.professional-sidebar{display:grid;grid-template-columns:1fr 1fr}.professional-sidebar h2{grid-column:1/-1}.professional-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}}
 
-.admin-dashboard{display:none;grid-template-columns:220px minmax(0,1fr);gap:16px}body.admin-mode .admin-dashboard{display:grid}body.admin-mode main>:not(#adminDashboard),body.admin-mode .nav{display:none}.admin-sidebar{background:#173f35;color:white;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}.admin-sidebar button{background:#ffffff18;color:white;text-align:left}.admin-row{background:white;border:1px solid #d8e4df;border-radius:12px;padding:12px;margin:10px 0}.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.admin-stat{background:#f1f7f3;padding:14px;border-radius:12px}.admin-stat strong{display:block;font-size:1.5rem}@media(max-width:800px){.admin-dashboard{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:1fr 1fr}} .credential-box{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:14px;margin-top:14px}.credential-list{display:grid;gap:8px;margin-top:10px}.credential-item{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:10px}.credential-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.credential-actions button{padding:8px 10px;font-size:.82rem}.status-note{font-size:.83rem;color:var(--muted);margin-top:6px}</style>
+.admin-dashboard{display:none;grid-template-columns:220px minmax(0,1fr);gap:16px}body.admin-mode .admin-dashboard{display:grid}body.admin-mode main>:not(#adminDashboard),body.admin-mode .nav{display:none}.admin-sidebar{background:#173f35;color:white;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}.admin-sidebar button{background:#ffffff18;color:white;text-align:left}.admin-row{background:white;border:1px solid #d8e4df;border-radius:12px;padding:12px;margin:10px 0}.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.admin-stat{background:#f1f7f3;padding:14px;border-radius:12px}.admin-stat strong{display:block;font-size:1.5rem}@media(max-width:800px){.admin-dashboard{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:1fr 1fr}} .credential-box{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:14px;margin-top:14px}.credential-list{display:grid;gap:8px;margin-top:10px}.credential-item{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:10px}.credential-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.credential-actions button{padding:8px 10px;font-size:.82rem}.status-note{font-size:.83rem;color:var(--muted);margin-top:6px}.billing-panel{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:16px;margin:14px 0}.billing-row{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:12px;margin:9px 0}.billing-row p{margin:5px 0}.billing-form{display:grid;gap:9px;max-width:560px}.billing-form input,.billing-form select,.billing-form textarea{width:100%;padding:10px;border:1px solid #ccd8cc;border-radius:8px}.billing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}</style>
 </head>
 
 <body>
@@ -354,7 +354,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
 <div>
 <div class="kicker">Sustainable platform</div>
 <h2>AK27 membership plans</h2>
-<p>Proposed pricing for market testing; subscriptions are not yet active.</p>
+<p>Membership plans are available for subscription requests. Payment confirmation is required before premium access is activated.</p>
 </div>
 </div>
 
@@ -368,15 +368,15 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
 <div class="kicker">For active farmers</div>
 <h3>Premium Farmer</h3><div class="amount">$3 <small style="font-size:.8rem">/ month</small></div>
 <ul><li>More product listings</li><li>Enhanced listing visibility</li><li>Farm and livestock record tools</li><li>Sales insights</li></ul>
-<button onclick="planInfo('Premium Farmer')">Register interest</button>
+<button onclick="startAK27Plan('premium_farmer')">Choose Premium Farmer</button>
 </article>
 <article class="plan">
 <h3>Professional Plus</h3><div class="amount">$5 <small style="font-size:.8rem">/ month</small></div>
 <ul><li>Enhanced professional profile</li><li>Service promotion</li><li>Enquiry management tools</li><li>Business insights</li></ul>
-<button class="secondary" onclick="planInfo('Professional Plus')">Register interest</button>
+<button class="secondary" onclick="startAK27Plan('professional_plus')">Choose Professional Plus</button>
 </article>
 </div>
-<p class="note">Illustrative USD prices only. No payment is collected by this prototype. Final prices, taxes, payment providers and subscription terms will be decided before launch.</p>
+<p class="note">Prices are currently $3/month for Premium Farmer and $5/month for Professional Plus. Payment gateway integration and automated recurring billing are not yet enabled. Payment references are manually reconciled by an administrator.</p>
 </section>
 
 <section class="panel">
@@ -397,6 +397,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <button type="button" onclick="showFarmerSection('purchaseRequests')">Purchase Requests</button>
     <button type="button" onclick="showFarmerSection('listings')">My Listings</button>
     <button type="button" onclick="showFarmerSection('profile')">My Profile</button>
+    <button type="button" onclick="showFarmerSection('premium')">Premium membership</button>
     <button type="button" onclick="showFarmerSection('messages')">Messages</button>
     <button type="button" onclick="showFarmerView(false)">Marketplace home</button>
     <button type="button" onclick="ak27Logout()">Logout</button>
@@ -507,6 +508,8 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
       <p>Your farmer account details will appear here.</p>
     </section>
 
+    <section id="farmerPremium" hidden><h2>Premium membership</h2><div id="farmerBillingPanel" class="billing-panel">Loading your membership...</div></section>
+
     <section id="farmerMessages" hidden>
       <h2>Messages</h2>
       <p>Your conversations will appear here.</p>
@@ -566,6 +569,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
   <button type="button" onclick="showProfessionalSection('profile')">Professional Profile</button>
   <button type="button" onclick="showProfessionalSection('services')">My Services</button>
   <button type="button" onclick="showProfessionalSection('requests')">Service Requests</button>
+  <button type="button" onclick="showProfessionalSection('premium')">Professional Plus</button>
   <button type="button" onclick="openAK27Messages()">Messages</button>
   <button type="button" onclick="showProfessionalView(false)">Marketplace home</button>
   <button type="button" onclick="ak27Logout()">Logout</button>
@@ -607,12 +611,13 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
    </form>
    <div id="professionalServicesList" class="cards" style="margin-top:14px"></div>
   </section>
+  <section id="professionalPremium" hidden><h2>Professional Plus membership</h2><div id="professionalBillingPanel" class="billing-panel">Loading your membership...</div></section>
   <section id="professionalRequests" hidden>
    <h2>Service Requests</h2><p>Review requests from farmers and other AK27 members.</p>
    <div id="professionalRequestsMessage" role="status" style="margin:12px 0"></div><div id="professionalRequestsList" class="cards"></div>
   </section>
  </div>
-</section><section id="adminDashboard" class="admin-dashboard"><aside class="admin-sidebar"><h2>AK27 Administrator</h2><button onclick="showAdminSection('overview')">Overview</button><button onclick="showAdminSection('professionals')">Professional verification</button><button onclick="showAdminSection('services')">Service moderation</button><button onclick="showAdminView(false)">Marketplace home</button><button onclick="ak27Logout()">Logout</button></aside><div><section id="adminOverview"><h1>Administrator Dashboard</h1><p>Professional verification and service publication controls.</p><div class="admin-stats"><div class="admin-stat"><strong id="adminTotalProfessionals">—</strong>Professionals</div><div class="admin-stat"><strong id="adminPendingProfessionals">—</strong>Pending</div><div class="admin-stat"><strong id="adminVerifiedProfessionals">—</strong>Verified</div><div class="admin-stat"><strong id="adminTotalServices">—</strong>Services</div></div><p id="adminStatus"></p></section><section id="adminProfessionals" hidden><h2>Professional verification</h2><div id="adminProfessionalsList"></div></section><section id="adminServices" hidden><h2>Service moderation</h2><div id="adminServicesList"></div></section></div></section>
+</section><section id="adminDashboard" class="admin-dashboard"><aside class="admin-sidebar"><h2>AK27 Administrator</h2><button onclick="showAdminSection('overview')">Overview</button><button onclick="showAdminSection('professionals')">Professional verification</button><button onclick="showAdminSection('services')">Service moderation</button><button onclick="showAdminSection('finance')">Subscriptions & payments</button><button onclick="showAdminView(false)">Marketplace home</button><button onclick="ak27Logout()">Logout</button></aside><div><section id="adminOverview"><h1>Administrator Dashboard</h1><p>Professional verification and service publication controls.</p><div class="admin-stats"><div class="admin-stat"><strong id="adminTotalProfessionals">—</strong>Professionals</div><div class="admin-stat"><strong id="adminPendingProfessionals">—</strong>Pending</div><div class="admin-stat"><strong id="adminVerifiedProfessionals">—</strong>Verified</div><div class="admin-stat"><strong id="adminTotalServices">—</strong>Services</div></div><p id="adminStatus"></p></section><section id="adminProfessionals" hidden><h2>Professional verification</h2><div id="adminProfessionalsList"></div></section><section id="adminServices" hidden><h2>Service moderation</h2><div id="adminServicesList"></div></section><section id="adminFinance" hidden><h2>Subscriptions & payments</h2><div class="billing-grid"><div class="admin-stat"><strong id="financeActiveCount">—</strong>Active subscriptions</div><div class="admin-stat"><strong id="financePendingCount">—</strong>Payments awaiting review</div><div class="admin-stat"><strong id="financeConfirmedTotal">—</strong>Confirmed payments (USD)</div></div><div id="adminPaymentsList" style="margin-top:14px">Loading payment records...</div></section></div></section>
 </main>
 
 <footer class="footer">
@@ -1455,6 +1460,7 @@ function showFarmerSection(section) {
     'purchaseRequests',
     'listings',
     'profile',
+    'premium',
     'messages'
   ];
 
@@ -1468,6 +1474,7 @@ function showFarmerSection(section) {
     }
   });
   if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
+  if(section==='premium')loadAK27Billing('farmerBillingPanel');
 }
 
 async function ak27Logout() {
@@ -1521,8 +1528,1096 @@ function showProfessionalView(showDashboard) {
   window.scrollTo(0,0);
 }
 function showAdminView(show){document.body.classList.remove('farmer-mode','buyer-mode','professional-mode');document.body.classList.toggle('admin-mode',show);window.scrollTo(0,0);}
-function showAdminSection(s){['overview','professionals','services'].forEach(n=>{const e=document.getElementById('admin'+n[0].toUpperCase()+n.slice(1));if(e)e.hidden=n!==s;});if(s==='overview')loadAdminOverview();if(s==='professionals')loadAdminProfessionals();if(s==='services')loadAdminServices();}
+function showAdminSection(s){['overview','professionals','services','finance'].forEach(n=>{const e=document.getElementById('admin'+n[0].toUpperCase()+n.slice(1));if(e)e.hidden=n!==s;});if(s==='overview')loadAdminOverview();if(s==='professionals')loadAdminProfessionals();if(s==='services')loadAdminServices();if(s==='finance')loadAK27AdminFinance();}
 async function loadAdminOverview(){const client=window.supabaseClient;const status=document.getElementById('adminStatus');if(!client){status.textContent='Supabase connection unavailable.';return;}const [p,s]=await Promise.all([client.from('service_providers').select('id,verification_status'),client.from('service_offerings').select('id')]);if(p.error||s.error){status.textContent=(p.error||s.error).message;return;}document.getElementById('adminTotalProfessionals').textContent=p.data.length;document.getElementById('adminPendingProfessionals').textContent=p.data.filter(x=>x.verification_status==='pending').length;document.getElementById('adminVerifiedProfessionals').textContent=p.data.filter(x=>x.verification_status==='verified').length;document.getElementById('adminTotalServices').textContent=s.data.length;}
+
+async function startAK27Plan(planId){
+ const client=window.supabaseClient;if(!client){alert('Please refresh AK27 and sign in.');return;}
+ const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user){alert('Please sign in with your Farmer or Professional account before requesting a paid plan.');return;}
+ const {data,error}=await client.rpc('ak27_request_subscription',{p_plan_id:planId});
+ if(error){alert(error.message);return;}
+ alert('Your subscription request has been created. Submit your payment reference in the Premium membership section.');if(ak27CurrentRole==='farmer')showFarmerSection('premium');else if(ak27CurrentRole==='professional')showProfessionalSection('premium');
+}
+async function loadAK27Billing(panelId){
+ const box=document.getElementById(panelId);if(!box||!window.supabaseClient)return;
+ const client=window.supabaseClient;box.textContent='Loading membership details...';
+ const {data:{user}}=await client.auth.getUser();if(!user){box.textContent='Sign in to manage membership.';return;}
+ const [plans,subs]=await Promise.all([client.from('ak27_plans').select('id,name,monthly_price,currency,features').eq('active',true),client.from('ak27_subscriptions').select('id,plan_id,status,price,currency,current_period_end,created_at').eq('user_id',user.id).order('created_at',{ascending:false})]);
+ if(plans.error||subs.error){box.textContent=(plans.error||subs.error).message;return;}
+ const escText=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ let html='<h3>Available membership</h3><div class="billing-grid">';
+ plans.data.forEach(p=>{html+='<div class="billing-row"><b>'+escText(p.name)+'</b><p>{const tab=window.open('about:blank','_blank');const {data,error}=await window.supabaseClient.storage.from('professional-credentials').createSignedUrl(path,300);if(error){if(tab)tab.close();alert('Could not open document: '+error.message);return;}if(tab){tab.opener=null;tab.location.href=data.signedUrl;}else{alert('Your browser blocked the preview tab. Allow pop-ups for AK27 and try again.');}}
+async function loadAdminProfessionals(){
+ const client=window.supabaseClient,box=document.getElementById('adminProfessionalsList');box.textContent='Loading professionals and credentials...';
+ if(!client){box.textContent='Supabase connection unavailable.';return;}
+ const {data,error}=await client.from('service_providers').select('id,business_name,provider_type,qualifications,service_area,verification_status').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}box.innerHTML='';
+ if(!data?.length){box.textContent='No professional accounts.';return;}
+ for(const p of data){
+  const el=document.createElement('article');el.className='admin-row';
+  const heading=document.createElement('b');heading.textContent=p.business_name||'AK27 professional';el.appendChild(heading);
+  const info=document.createElement('p');info.textContent=(p.provider_type||'')+' · '+(p.qualifications||'Qualifications not supplied');el.appendChild(info);
+  const state=document.createElement('p');state.textContent=(p.service_area||'Area not supplied')+' · Status: '+p.verification_status;el.appendChild(state);
+  const docs=document.createElement('div');docs.className='credential-box';docs.innerHTML='<b>Submitted credentials</b><div class="credential-list">Loading documents...</div>';el.appendChild(docs);
+  const docBox=docs.querySelector('.credential-list');
+  const {data:files,error:fileError}=await client.from('professional_documents').select('id,document_type,original_filename,storage_path,review_status,review_note,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  docBox.innerHTML='';
+  if(fileError){docBox.textContent='Could not load documents: '+fileError.message;}
+  else if(!files?.length){docBox.textContent='No documents submitted yet.';}
+  else files.forEach(d=>{
+   const item=document.createElement('div');item.className='credential-item';
+   const label=document.createElement('b');label.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;item.appendChild(label);
+   const status=document.createElement('p');status.textContent='Review status: '+d.review_status+(d.review_note?' · '+d.review_note:'');item.appendChild(status);
+   const actions=document.createElement('div');actions.className='credential-actions';
+   const view=document.createElement('button');view.type='button';view.className='secondary';view.textContent='View document';view.onclick=()=>openCredentialDocument(d.storage_path);actions.appendChild(view);
+   if(d.review_status==='pending'){
+    for(const decision of ['accepted','rejected']){
+     const b=document.createElement('button');b.type='button';b.textContent=decision==='accepted'?'Accept document':'Reject document';b.className=decision==='rejected'?'secondary':'';
+     b.onclick=async()=>{
+      const reason=decision==='rejected'?prompt('Enter the reason for rejecting this document:'):prompt('Optional review note:');
+      if(decision==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+      const {error:reviewError}=await client.rpc('ak27_admin_review_professional_document',{p_document_id:d.id,p_status:decision,p_reason:reason?.trim()||null});
+      if(reviewError){alert(reviewError.message);return;}
+      await loadAdminProfessionals();
+     };actions.appendChild(b);
+    }
+   }
+   item.appendChild(actions);docBox.appendChild(item);
+  });
+  const history=document.createElement('div');history.className='credential-list';history.textContent='Loading verification history...';el.appendChild(history);
+  const {data:reviews,error:reviewError}=await client.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  history.innerHTML='';
+  if(reviewError)history.textContent='Review history unavailable: '+reviewError.message;
+  else if(!reviews?.length)history.textContent='No administrator decisions recorded yet.';
+  else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+  const actions=document.createElement('div');actions.className='credential-actions';
+  for(const st of ['verified','rejected','pending']){
+   if(st===p.verification_status)continue;
+   const b=document.createElement('button');b.type='button';b.textContent=st==='verified'?'Verify professional':st==='rejected'?'Reject application':'Return to pending';
+   b.onclick=async()=>{
+    const reason=st==='rejected'?prompt('Enter the reason for rejecting this professional application:'):prompt(st==='pending'?'Optional note for returning this application to pending:':'Optional verification note:');
+    if(st==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+    const {error:rpcError}=await client.rpc('ak27_admin_set_provider_verification',{p_provider_id:p.id,p_status:st,p_reason:reason?.trim()||null});
+    if(rpcError){alert(rpcError.message);return;}
+    await loadAdminProfessionals();await loadAdminOverview();
+   };actions.appendChild(b);
+  }
+  el.appendChild(actions);box.appendChild(el);
+ }
+}
+async function loadAdminServices(){const client=window.supabaseClient;const box=document.getElementById('adminServicesList');box.textContent='Loading...';if(!client){box.textContent='Supabase connection unavailable.';return;}const {data,error}=await client.from('service_offerings').select('id,title,is_active,service_providers!inner(business_name,verification_status)').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No service listings.';return;}data.forEach(s=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(s.title)+'</b><p>'+esc(s.service_providers?.business_name||'Professional')+' · '+esc(s.service_providers?.verification_status||'')+'</p><p>'+(s.is_active?'Active':'Inactive')+'</p>';const b=document.createElement('button');b.textContent=s.is_active?'Deactivate':'Activate';b.disabled=s.service_providers?.verification_status!=='verified'&&!s.is_active;b.onclick=async()=>{const r=await client.from('service_offerings').update({is_active:!s.is_active}).eq('id',s.id);if(r.error)alert(r.error.message);else{loadAdminServices();loadAdminOverview();}};el.appendChild(b);box.appendChild(el);});}
+function showProfessionalSection(section) {
+  ['overview','profile','services','requests','premium'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='premium')loadAK27Billing('professionalBillingPanel');
+  if(section==='profile'){loadProfessionalProfile();loadMyCredentialDocuments();}
+  if(section==='services')loadProfessionalServices();
+  if(section==='requests')loadProfessionalRequests();
+}
+async function loadProfessionalProfile(){
+ const box=document.getElementById('professionalProfileMessage');
+ const {data,error}=await window.supabaseClient.from('service_providers').select('*').eq('id',ak27ProviderProfile?.id||'').maybeSingle();
+ if(error){box.textContent=error.message;return;}
+ if(!data)return;
+ ak27ProviderProfile=data;
+ document.getElementById('professionalBusinessName').value=data.business_name||'';
+ document.getElementById('professionalQualifications').value=data.qualifications||'';
+ document.getElementById('professionalServiceArea').value=data.service_area||'';
+ document.getElementById('professionalBio').value=data.bio||'';
+}
+async function loadProfessionalServices(){
+ const box=document.getElementById('professionalServicesList');box.innerHTML='<div class="empty">Loading your services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('*').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not added any services yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+(item.is_active?'Published':'Awaiting verification')+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'No description provided')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div>';box.appendChild(el);});
+}
+async function loadProfessionalRequests(){
+ const box=document.getElementById('professionalRequestsList'),msg=document.getElementById('professionalRequestsMessage');
+ box.innerHTML='<div class="empty">Loading requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,requester_id,offering_id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s) received.';
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">No service requests yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'No additional details')+'</p><p>Location: '+esc(item.location||'Not specified')+'</p><p>Preferred date: '+esc(item.preferred_date||'Flexible')+'</p><div class="purchase-request-actions"></div>';const actions=el.querySelector('.purchase-request-actions');if(item.status==='pending'){const b=document.createElement('button');b.textContent='Accept';b.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(b);}if(item.status==='accepted'){const b=document.createElement('button');b.textContent='Mark completed';b.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(b);}box.appendChild(el);});
+}
+async function updateServiceRequest(id,status){
+ const {error}=await window.supabaseClient.from('service_requests').update({status}).eq('id',id);
+ const msg=document.getElementById('professionalRequestsMessage');msg.textContent=error?error.message:'Request updated: '+status+'.';if(!error)loadProfessionalRequests();
+}
+async function loadServiceDirectory(){
+ const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
+ box.innerHTML='<div class="empty">Loading verified services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,service_providers!inner(id,business_name,provider_type,service_area,verification_status)').eq('is_active',true).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ box.innerHTML='';
+ const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
+ msg.textContent=services.length+' verified service(s) available.';
+ if(!services.length){box.innerHTML='<div class="empty">No verified professional services are published yet. Please check again later.</div>';return;}
+ services.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p>Provider: '+esc(item.service_providers.business_name||'AK27 professional')+'</p><p>Area: '+esc(item.service_providers.service_area||'Not specified')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);});
+}
+async function requestAK27Service(item){
+ if(!ak27CurrentUser){alert('Please log in to request a professional service.');document.getElementById('authDialog').showModal();return;}
+ const description=prompt('Describe the help you need:');if(!description||!description.trim())return;
+ const location=prompt('Where is the service required?')||'';
+ const {error}=await window.supabaseClient.from('service_requests').insert({requester_id:ak27CurrentUser.id,provider_id:item.provider_id,offering_id:item.id,description:description.trim(),location:location.trim()||null});
+ if(error)alert('Could not send request: '+error.message);else alert('Service request sent to the verified professional.');
+}
+async function loadMyServiceRequests(){
+ const box=document.getElementById('myServiceRequests'),msg=document.getElementById('myServiceRequestsMessage');
+ box.innerHTML='<div class="empty">Loading your requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('requester_id',ak27CurrentUser.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s).';box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not requested a professional service yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'')+'</p><p>'+esc(item.location||'Location not specified')+'</p>';if(item.status==='pending'||item.status==='accepted'){const b=document.createElement('button');b.className='secondary';b.textContent='Cancel request';b.onclick=async()=>{const {error}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id);if(error)alert(error.message);else loadMyServiceRequests();};el.appendChild(b);}box.appendChild(el);});
+}
+async function showFarmerSection(section) {
+  const sections=['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages'];
+  sections.forEach(name=>{const el=document.getElementById('farmer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
+  if(section==='services')loadServiceDirectory();
+  if(section==='requests')loadMyServiceRequests();
+}
+async function ak27Logout(){if(!window.supabaseClient){alert('Authentication is unavailable. Please refresh the page.');return;}const {error}=await window.supabaseClient.auth.signOut();if(error){alert(error.message);return;}refreshAK27FarmerDashboard(null);alert('You have been logged out.');}
+async function refreshAK27FarmerDashboard(user) {
+ if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
+ if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
+ if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
+ ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
+ document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
+ document.getElementById('myDashboardButton').classList.add('hidden');document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
+ if(!user||!window.supabaseClient)return;
+ const {data:adminRecord,error:adminError}=await window.supabaseClient.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(adminError){console.error('AK27 admin check failed:',adminError);return;}
+ if(adminRecord){ak27AdminId=user.id;ak27CurrentRole='admin';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='Admin dashboard';showAdminSection('overview');showAdminView(true);return;}
+ const {data,error}=await window.supabaseClient.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(error){console.error('AK27 role check failed:',error);return;}
+ if(data?.role==='farmer'){
+  ak27FarmerId=user.id;ak27CurrentRole='farmer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showFarmerSection('overview');showFarmerView(true);
+ }else if(data?.role==='buyer'){
+  document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');ak27BuyerId=user.id;ak27CurrentRole='buyer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';document.getElementById('buyerProfileEmail').textContent=user.email||'Email not available';showBuyerSection('overview');showBuyerView(true);
+ }else if(data?.role==='professional'){
+  ak27ProfessionalId=user.id;ak27CurrentRole='professional';
+  const {data:provider,error:providerError}=await window.supabaseClient.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
+  if(providerError||!provider){console.error('AK27 professional profile unavailable:',providerError);return;}
+  ak27ProviderProfile=provider;document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
+  document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showProfessionalSection('overview');showProfessionalView(true);
+ }
+}
+
+if (window.supabaseClient) {
+  /* Check the current login */
+  window.supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error('AK27 session check failed:', error);
+      return;
+    }
+
+    refreshAK27FarmerDashboard(data.session?.user || null);
+  });
+
+  /* Monitor login and logout */
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => {
+      refreshAK27FarmerDashboard(session?.user || null);
+    }, 0);
+  });
+}
+</script>
+
+
+<script>
+/* AK27 FARMER PRODUCE LISTINGS */
+(function(){
+  const form=document.getElementById('farmerProduceForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('produceFormMessage');
+  const submit=document.getElementById('produceSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadProduceProfile(){
+    if(!client)return;
+    const {data:{user}}=await client.auth.getUser();
+    if(!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('producePhone').value)document.getElementById('producePhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=value('produceQuantity');
+      const quantityNumber=Number(quantity.replace(/,/g,''));
+      const unit=value('produceUnit');
+      const variety=value('produceVariety');
+      if(!Number.isFinite(quantityNumber)||quantityNumber<=0)throw new Error('Enter a valid quantity greater than zero.');
+      const details=value('produceDescription');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title:value('produceTitle'),category:value('produceCategory'),
+        description:details||null,variety:variety||null,quantity:quantityNumber,unit,
+        price:Number(value('producePrice')),currency:'USD',
+        location:value('produceLocation'),seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('producePhone')});
+      form.reset();
+      message.textContent=contactError?'Listing published, but the contact number could not be saved. Open My Listings and contact support.':'Your produce listing has been published successfully.';
+      if(typeof loadFarmerListings==='function')await loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish produce listing';
+    }
+  });
+  window.loadFarmerListings=async function(){
+    const container=document.getElementById('farmerListingsContainer');
+    const status=document.getElementById('farmerListingsMessage');
+    if(!container||!status||!client)return;
+    status.textContent='Loading your listings...';container.innerHTML='';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in to view your listings.');
+      const {data,error}=await client.from('listings').select('id,title,description,category,variety,quantity,unit,price,currency,location,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false});
+      if(error)throw error;
+      if(!data?.length){status.textContent='You have not published any listings yet.';return;}
+      status.textContent=data.length+' listing(s)';
+      data.forEach(item=>{
+        const card=document.createElement('article');card.className='card';
+        const title=document.createElement('h3');title.textContent=item.title;
+        const tag=document.createElement('span');tag.className='tag';tag.textContent=item.category;
+        const price=document.createElement('div');price.className='price';price.textContent=item.price==null?'Price on request':Number(item.price).toFixed(2)+' '+(item.currency||'USD');
+        if(item.quantity!=null){
+          const qty=document.createElement('p');qty.className='meta';qty.textContent='Quantity: '+Number(item.quantity).toLocaleString()+' '+(item.unit||'');card.appendChild(qty);
+        }
+        if(item.variety){
+          const variety=document.createElement('p');variety.className='meta';variety.textContent='Variety / type: '+item.variety;card.appendChild(variety);
+        }
+        const desc=document.createElement('p');desc.textContent=item.description||'No additional details.';desc.style.whiteSpace='pre-line';
+        const loc=document.createElement('div');loc.className='meta';loc.textContent='Location: '+(item.location||'Not specified')+' · Status: '+item.status;
+        card.append(tag,title,price,desc,loc);
+        if(item.status==='active'){
+          const sold=document.createElement('button');sold.type='button';sold.className='secondary';sold.textContent='Mark as sold';
+          sold.addEventListener('click',async()=>{
+            sold.disabled=true;
+            const {error:updateError}=await client.from('listings').update({status:'sold'}).eq('id',item.id).eq('seller_id',user.id);
+            if(updateError){status.textContent='Could not update listing: '+updateError.message;sold.disabled=false;return;}
+            await window.loadFarmerListings();
+          });card.appendChild(sold);
+        }
+        container.appendChild(card);
+      });
+    }catch(error){status.textContent='Could not load listings: '+(error.message||'Please try again.');}
+  };
+  loadProduceProfile();
+  const originalShow=window.showFarmerSection;
+  if(typeof originalShow==='function'){
+    window.showFarmerSection=function(section){
+      originalShow(section);
+      if(section==='listings')window.loadFarmerListings();
+    };
+  }
+})();
+</script>
+
+
+<script>
+/* AK27 FARMER LIVESTOCK LISTINGS */
+(function(){
+  const form=document.getElementById('farmerLivestockForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('livestockFormMessage');
+  const submit=document.getElementById('livestockSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadLivestockProfile(){
+    if(!client)return;
+    const {data:{user},error}=await client.auth.getUser();
+    if(error||!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('livestockPhone').value)document.getElementById('livestockPhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=Number(value('livestockQuantity'));
+      const price=Number(value('livestockPrice'));
+      if(!Number.isInteger(quantity)||quantity<1)throw new Error('Enter a whole number of animals greater than zero.');
+      if(!Number.isFinite(price)||price<=0)throw new Error('Enter a valid price greater than zero.');
+      const animal=value('livestockType');
+      const breed=value('livestockBreed');
+      const details=[
+        'Age: '+value('livestockAge'),
+        'Sex: '+value('livestockSex'),
+        'Price basis: per animal',
+        'Health / vaccination: '+value('livestockHealth'),
+        value('livestockDescription')
+      ].filter(Boolean).join('\n');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const title=(animal+(breed?' - '+breed:'' )+' for sale').slice(0,120);
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title,category:'livestock',description:details,variety:breed||null,
+        quantity,unit:'animals',price,currency:'USD',location:value('livestockLocation'),
+        seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('livestockPhone')});
+      form.reset();
+      message.textContent=contactError?'Livestock listing published, but the contact number could not be saved. Please contact support.':'Your livestock listing has been published successfully.';
+      if(typeof window.loadFarmerListings==='function')await window.loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish livestock listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish livestock listing';
+    }
+  });
+  loadLivestockProfile();
+})();
+</script>
+</body>
+</html>
++Number(p.monthly_price).toFixed(2)+' / month</p><ul>'+p.features.map(x=>'<li>'+escText(x)+'</li>').join('')+'</ul><button type="button" onclick="startAK27Plan(\''+p.id+'\')">Request '+escText(p.name)+'</button></div>';});
+ html+='</div><h3>Your subscriptions</h3>';
+ if(!subs.data.length)html+='<p>No subscription requests yet.</p>';
+ for(const s of subs.data){
+  html+='<div class="billing-row"><b>'+escText(s.plan_id.replaceAll('_',' '))+'</b><p>Status: <strong>'+escText(s.status)+'</strong> · {const tab=window.open('about:blank','_blank');const {data,error}=await window.supabaseClient.storage.from('professional-credentials').createSignedUrl(path,300);if(error){if(tab)tab.close();alert('Could not open document: '+error.message);return;}if(tab){tab.opener=null;tab.location.href=data.signedUrl;}else{alert('Your browser blocked the preview tab. Allow pop-ups for AK27 and try again.');}}
+async function loadAdminProfessionals(){
+ const client=window.supabaseClient,box=document.getElementById('adminProfessionalsList');box.textContent='Loading professionals and credentials...';
+ if(!client){box.textContent='Supabase connection unavailable.';return;}
+ const {data,error}=await client.from('service_providers').select('id,business_name,provider_type,qualifications,service_area,verification_status').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}box.innerHTML='';
+ if(!data?.length){box.textContent='No professional accounts.';return;}
+ for(const p of data){
+  const el=document.createElement('article');el.className='admin-row';
+  const heading=document.createElement('b');heading.textContent=p.business_name||'AK27 professional';el.appendChild(heading);
+  const info=document.createElement('p');info.textContent=(p.provider_type||'')+' · '+(p.qualifications||'Qualifications not supplied');el.appendChild(info);
+  const state=document.createElement('p');state.textContent=(p.service_area||'Area not supplied')+' · Status: '+p.verification_status;el.appendChild(state);
+  const docs=document.createElement('div');docs.className='credential-box';docs.innerHTML='<b>Submitted credentials</b><div class="credential-list">Loading documents...</div>';el.appendChild(docs);
+  const docBox=docs.querySelector('.credential-list');
+  const {data:files,error:fileError}=await client.from('professional_documents').select('id,document_type,original_filename,storage_path,review_status,review_note,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  docBox.innerHTML='';
+  if(fileError){docBox.textContent='Could not load documents: '+fileError.message;}
+  else if(!files?.length){docBox.textContent='No documents submitted yet.';}
+  else files.forEach(d=>{
+   const item=document.createElement('div');item.className='credential-item';
+   const label=document.createElement('b');label.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;item.appendChild(label);
+   const status=document.createElement('p');status.textContent='Review status: '+d.review_status+(d.review_note?' · '+d.review_note:'');item.appendChild(status);
+   const actions=document.createElement('div');actions.className='credential-actions';
+   const view=document.createElement('button');view.type='button';view.className='secondary';view.textContent='View document';view.onclick=()=>openCredentialDocument(d.storage_path);actions.appendChild(view);
+   if(d.review_status==='pending'){
+    for(const decision of ['accepted','rejected']){
+     const b=document.createElement('button');b.type='button';b.textContent=decision==='accepted'?'Accept document':'Reject document';b.className=decision==='rejected'?'secondary':'';
+     b.onclick=async()=>{
+      const reason=decision==='rejected'?prompt('Enter the reason for rejecting this document:'):prompt('Optional review note:');
+      if(decision==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+      const {error:reviewError}=await client.rpc('ak27_admin_review_professional_document',{p_document_id:d.id,p_status:decision,p_reason:reason?.trim()||null});
+      if(reviewError){alert(reviewError.message);return;}
+      await loadAdminProfessionals();
+     };actions.appendChild(b);
+    }
+   }
+   item.appendChild(actions);docBox.appendChild(item);
+  });
+  const history=document.createElement('div');history.className='credential-list';history.textContent='Loading verification history...';el.appendChild(history);
+  const {data:reviews,error:reviewError}=await client.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  history.innerHTML='';
+  if(reviewError)history.textContent='Review history unavailable: '+reviewError.message;
+  else if(!reviews?.length)history.textContent='No administrator decisions recorded yet.';
+  else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+  const actions=document.createElement('div');actions.className='credential-actions';
+  for(const st of ['verified','rejected','pending']){
+   if(st===p.verification_status)continue;
+   const b=document.createElement('button');b.type='button';b.textContent=st==='verified'?'Verify professional':st==='rejected'?'Reject application':'Return to pending';
+   b.onclick=async()=>{
+    const reason=st==='rejected'?prompt('Enter the reason for rejecting this professional application:'):prompt(st==='pending'?'Optional note for returning this application to pending:':'Optional verification note:');
+    if(st==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+    const {error:rpcError}=await client.rpc('ak27_admin_set_provider_verification',{p_provider_id:p.id,p_status:st,p_reason:reason?.trim()||null});
+    if(rpcError){alert(rpcError.message);return;}
+    await loadAdminProfessionals();await loadAdminOverview();
+   };actions.appendChild(b);
+  }
+  el.appendChild(actions);box.appendChild(el);
+ }
+}
+async function loadAdminServices(){const client=window.supabaseClient;const box=document.getElementById('adminServicesList');box.textContent='Loading...';if(!client){box.textContent='Supabase connection unavailable.';return;}const {data,error}=await client.from('service_offerings').select('id,title,is_active,service_providers!inner(business_name,verification_status)').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No service listings.';return;}data.forEach(s=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(s.title)+'</b><p>'+esc(s.service_providers?.business_name||'Professional')+' · '+esc(s.service_providers?.verification_status||'')+'</p><p>'+(s.is_active?'Active':'Inactive')+'</p>';const b=document.createElement('button');b.textContent=s.is_active?'Deactivate':'Activate';b.disabled=s.service_providers?.verification_status!=='verified'&&!s.is_active;b.onclick=async()=>{const r=await client.from('service_offerings').update({is_active:!s.is_active}).eq('id',s.id);if(r.error)alert(r.error.message);else{loadAdminServices();loadAdminOverview();}};el.appendChild(b);box.appendChild(el);});}
+function showProfessionalSection(section) {
+  ['overview','profile','services','requests'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='profile'){loadProfessionalProfile();loadMyCredentialDocuments();}
+  if(section==='services')loadProfessionalServices();
+  if(section==='requests')loadProfessionalRequests();
+}
+async function loadProfessionalProfile(){
+ const box=document.getElementById('professionalProfileMessage');
+ const {data,error}=await window.supabaseClient.from('service_providers').select('*').eq('id',ak27ProviderProfile?.id||'').maybeSingle();
+ if(error){box.textContent=error.message;return;}
+ if(!data)return;
+ ak27ProviderProfile=data;
+ document.getElementById('professionalBusinessName').value=data.business_name||'';
+ document.getElementById('professionalQualifications').value=data.qualifications||'';
+ document.getElementById('professionalServiceArea').value=data.service_area||'';
+ document.getElementById('professionalBio').value=data.bio||'';
+}
+async function loadProfessionalServices(){
+ const box=document.getElementById('professionalServicesList');box.innerHTML='<div class="empty">Loading your services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('*').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not added any services yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+(item.is_active?'Published':'Awaiting verification')+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'No description provided')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div>';box.appendChild(el);});
+}
+async function loadProfessionalRequests(){
+ const box=document.getElementById('professionalRequestsList'),msg=document.getElementById('professionalRequestsMessage');
+ box.innerHTML='<div class="empty">Loading requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,requester_id,offering_id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s) received.';
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">No service requests yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'No additional details')+'</p><p>Location: '+esc(item.location||'Not specified')+'</p><p>Preferred date: '+esc(item.preferred_date||'Flexible')+'</p><div class="purchase-request-actions"></div>';const actions=el.querySelector('.purchase-request-actions');if(item.status==='pending'){const b=document.createElement('button');b.textContent='Accept';b.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(b);}if(item.status==='accepted'){const b=document.createElement('button');b.textContent='Mark completed';b.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(b);}box.appendChild(el);});
+}
+async function updateServiceRequest(id,status){
+ const {error}=await window.supabaseClient.from('service_requests').update({status}).eq('id',id);
+ const msg=document.getElementById('professionalRequestsMessage');msg.textContent=error?error.message:'Request updated: '+status+'.';if(!error)loadProfessionalRequests();
+}
+async function loadServiceDirectory(){
+ const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
+ box.innerHTML='<div class="empty">Loading verified services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,service_providers!inner(id,business_name,provider_type,service_area,verification_status)').eq('is_active',true).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ box.innerHTML='';
+ const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
+ msg.textContent=services.length+' verified service(s) available.';
+ if(!services.length){box.innerHTML='<div class="empty">No verified professional services are published yet. Please check again later.</div>';return;}
+ services.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p>Provider: '+esc(item.service_providers.business_name||'AK27 professional')+'</p><p>Area: '+esc(item.service_providers.service_area||'Not specified')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);});
+}
+async function requestAK27Service(item){
+ if(!ak27CurrentUser){alert('Please log in to request a professional service.');document.getElementById('authDialog').showModal();return;}
+ const description=prompt('Describe the help you need:');if(!description||!description.trim())return;
+ const location=prompt('Where is the service required?')||'';
+ const {error}=await window.supabaseClient.from('service_requests').insert({requester_id:ak27CurrentUser.id,provider_id:item.provider_id,offering_id:item.id,description:description.trim(),location:location.trim()||null});
+ if(error)alert('Could not send request: '+error.message);else alert('Service request sent to the verified professional.');
+}
+async function loadMyServiceRequests(){
+ const box=document.getElementById('myServiceRequests'),msg=document.getElementById('myServiceRequestsMessage');
+ box.innerHTML='<div class="empty">Loading your requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('requester_id',ak27CurrentUser.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s).';box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not requested a professional service yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'')+'</p><p>'+esc(item.location||'Location not specified')+'</p>';if(item.status==='pending'||item.status==='accepted'){const b=document.createElement('button');b.className='secondary';b.textContent='Cancel request';b.onclick=async()=>{const {error}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id);if(error)alert(error.message);else loadMyServiceRequests();};el.appendChild(b);}box.appendChild(el);});
+}
+async function showFarmerSection(section) {
+  const sections=['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages'];
+  sections.forEach(name=>{const el=document.getElementById('farmer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
+  if(section==='services')loadServiceDirectory();
+  if(section==='requests')loadMyServiceRequests();
+}
+async function ak27Logout(){if(!window.supabaseClient){alert('Authentication is unavailable. Please refresh the page.');return;}const {error}=await window.supabaseClient.auth.signOut();if(error){alert(error.message);return;}refreshAK27FarmerDashboard(null);alert('You have been logged out.');}
+async function refreshAK27FarmerDashboard(user) {
+ if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
+ if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
+ if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
+ ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
+ document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
+ document.getElementById('myDashboardButton').classList.add('hidden');document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
+ if(!user||!window.supabaseClient)return;
+ const {data:adminRecord,error:adminError}=await window.supabaseClient.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(adminError){console.error('AK27 admin check failed:',adminError);return;}
+ if(adminRecord){ak27AdminId=user.id;ak27CurrentRole='admin';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='Admin dashboard';showAdminSection('overview');showAdminView(true);return;}
+ const {data,error}=await window.supabaseClient.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(error){console.error('AK27 role check failed:',error);return;}
+ if(data?.role==='farmer'){
+  ak27FarmerId=user.id;ak27CurrentRole='farmer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showFarmerSection('overview');showFarmerView(true);
+ }else if(data?.role==='buyer'){
+  document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');ak27BuyerId=user.id;ak27CurrentRole='buyer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';document.getElementById('buyerProfileEmail').textContent=user.email||'Email not available';showBuyerSection('overview');showBuyerView(true);
+ }else if(data?.role==='professional'){
+  ak27ProfessionalId=user.id;ak27CurrentRole='professional';
+  const {data:provider,error:providerError}=await window.supabaseClient.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
+  if(providerError||!provider){console.error('AK27 professional profile unavailable:',providerError);return;}
+  ak27ProviderProfile=provider;document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
+  document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showProfessionalSection('overview');showProfessionalView(true);
+ }
+}
+
+if (window.supabaseClient) {
+  /* Check the current login */
+  window.supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error('AK27 session check failed:', error);
+      return;
+    }
+
+    refreshAK27FarmerDashboard(data.session?.user || null);
+  });
+
+  /* Monitor login and logout */
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => {
+      refreshAK27FarmerDashboard(session?.user || null);
+    }, 0);
+  });
+}
+</script>
+
+
+<script>
+/* AK27 FARMER PRODUCE LISTINGS */
+(function(){
+  const form=document.getElementById('farmerProduceForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('produceFormMessage');
+  const submit=document.getElementById('produceSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadProduceProfile(){
+    if(!client)return;
+    const {data:{user}}=await client.auth.getUser();
+    if(!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('producePhone').value)document.getElementById('producePhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=value('produceQuantity');
+      const quantityNumber=Number(quantity.replace(/,/g,''));
+      const unit=value('produceUnit');
+      const variety=value('produceVariety');
+      if(!Number.isFinite(quantityNumber)||quantityNumber<=0)throw new Error('Enter a valid quantity greater than zero.');
+      const details=value('produceDescription');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title:value('produceTitle'),category:value('produceCategory'),
+        description:details||null,variety:variety||null,quantity:quantityNumber,unit,
+        price:Number(value('producePrice')),currency:'USD',
+        location:value('produceLocation'),seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('producePhone')});
+      form.reset();
+      message.textContent=contactError?'Listing published, but the contact number could not be saved. Open My Listings and contact support.':'Your produce listing has been published successfully.';
+      if(typeof loadFarmerListings==='function')await loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish produce listing';
+    }
+  });
+  window.loadFarmerListings=async function(){
+    const container=document.getElementById('farmerListingsContainer');
+    const status=document.getElementById('farmerListingsMessage');
+    if(!container||!status||!client)return;
+    status.textContent='Loading your listings...';container.innerHTML='';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in to view your listings.');
+      const {data,error}=await client.from('listings').select('id,title,description,category,variety,quantity,unit,price,currency,location,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false});
+      if(error)throw error;
+      if(!data?.length){status.textContent='You have not published any listings yet.';return;}
+      status.textContent=data.length+' listing(s)';
+      data.forEach(item=>{
+        const card=document.createElement('article');card.className='card';
+        const title=document.createElement('h3');title.textContent=item.title;
+        const tag=document.createElement('span');tag.className='tag';tag.textContent=item.category;
+        const price=document.createElement('div');price.className='price';price.textContent=item.price==null?'Price on request':Number(item.price).toFixed(2)+' '+(item.currency||'USD');
+        if(item.quantity!=null){
+          const qty=document.createElement('p');qty.className='meta';qty.textContent='Quantity: '+Number(item.quantity).toLocaleString()+' '+(item.unit||'');card.appendChild(qty);
+        }
+        if(item.variety){
+          const variety=document.createElement('p');variety.className='meta';variety.textContent='Variety / type: '+item.variety;card.appendChild(variety);
+        }
+        const desc=document.createElement('p');desc.textContent=item.description||'No additional details.';desc.style.whiteSpace='pre-line';
+        const loc=document.createElement('div');loc.className='meta';loc.textContent='Location: '+(item.location||'Not specified')+' · Status: '+item.status;
+        card.append(tag,title,price,desc,loc);
+        if(item.status==='active'){
+          const sold=document.createElement('button');sold.type='button';sold.className='secondary';sold.textContent='Mark as sold';
+          sold.addEventListener('click',async()=>{
+            sold.disabled=true;
+            const {error:updateError}=await client.from('listings').update({status:'sold'}).eq('id',item.id).eq('seller_id',user.id);
+            if(updateError){status.textContent='Could not update listing: '+updateError.message;sold.disabled=false;return;}
+            await window.loadFarmerListings();
+          });card.appendChild(sold);
+        }
+        container.appendChild(card);
+      });
+    }catch(error){status.textContent='Could not load listings: '+(error.message||'Please try again.');}
+  };
+  loadProduceProfile();
+  const originalShow=window.showFarmerSection;
+  if(typeof originalShow==='function'){
+    window.showFarmerSection=function(section){
+      originalShow(section);
+      if(section==='listings')window.loadFarmerListings();
+    };
+  }
+})();
+</script>
+
+
+<script>
+/* AK27 FARMER LIVESTOCK LISTINGS */
+(function(){
+  const form=document.getElementById('farmerLivestockForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('livestockFormMessage');
+  const submit=document.getElementById('livestockSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadLivestockProfile(){
+    if(!client)return;
+    const {data:{user},error}=await client.auth.getUser();
+    if(error||!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('livestockPhone').value)document.getElementById('livestockPhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=Number(value('livestockQuantity'));
+      const price=Number(value('livestockPrice'));
+      if(!Number.isInteger(quantity)||quantity<1)throw new Error('Enter a whole number of animals greater than zero.');
+      if(!Number.isFinite(price)||price<=0)throw new Error('Enter a valid price greater than zero.');
+      const animal=value('livestockType');
+      const breed=value('livestockBreed');
+      const details=[
+        'Age: '+value('livestockAge'),
+        'Sex: '+value('livestockSex'),
+        'Price basis: per animal',
+        'Health / vaccination: '+value('livestockHealth'),
+        value('livestockDescription')
+      ].filter(Boolean).join('\n');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const title=(animal+(breed?' - '+breed:'' )+' for sale').slice(0,120);
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title,category:'livestock',description:details,variety:breed||null,
+        quantity,unit:'animals',price,currency:'USD',location:value('livestockLocation'),
+        seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('livestockPhone')});
+      form.reset();
+      message.textContent=contactError?'Livestock listing published, but the contact number could not be saved. Please contact support.':'Your livestock listing has been published successfully.';
+      if(typeof window.loadFarmerListings==='function')await window.loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish livestock listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish livestock listing';
+    }
+  });
+  loadLivestockProfile();
+})();
+</script>
+</body>
+</html>
++Number(s.price).toFixed(2)+' / month</p>';
+  if(s.current_period_end)html+='<p>Current period ends: '+escText(new Date(s.current_period_end).toLocaleDateString())+'</p>';
+  if(['pending_payment','rejected'].includes(s.status)){
+   html+='<form class="billing-form" onsubmit="submitAK27Payment(event,\''+s.id+'\')"><label>Payment method<select name="method" required><option value="mobile_money">Mobile money</option><option value="bank_transfer">Bank transfer</option><option value="cash">Cash (authorised AK27 collection only)</option><option value="other">Other</option></select></label><label>Payment reference<input name="reference" required maxlength="120" placeholder="Enter transaction / receipt reference"></label><label>Additional note (optional)<textarea name="note" maxlength="500"></textarea></label><button type="submit">Submit payment for review</button></form>';
+  }
+  html+='</div>';
+ }
+ html+='<p class="status-note">A subscription becomes active only after an administrator verifies the payment. Submitting a reference does not itself confirm payment.</p>';box.innerHTML=html;
+}
+async function submitAK27Payment(event,subscriptionId){
+ event.preventDefault();const form=event.currentTarget,fd=new FormData(form);
+ const {error}=await window.supabaseClient.rpc('ak27_submit_payment',{p_subscription_id:subscriptionId,p_method:fd.get('method'),p_reference:fd.get('reference'),p_note:fd.get('note')});
+ if(error){alert(error.message);return;}alert('Payment reference submitted for administrator review.');loadAK27Billing(ak27CurrentRole==='farmer'?'farmerBillingPanel':'professionalBillingPanel');
+}
+async function loadAK27AdminFinance(){
+ const box=document.getElementById('adminPaymentsList');if(!box)return;box.textContent='Loading subscriptions and payment records...';
+ const client=window.supabaseClient;
+ const [subs,pays]=await Promise.all([client.from('ak27_subscriptions').select('id,user_id,plan_id,status,price,currency,created_at,current_period_end').order('created_at',{ascending:false}),client.from('ak27_payment_records').select('id,subscription_id,user_id,amount,currency,payment_method,payment_reference,status,payer_note,created_at').order('created_at',{ascending:false})]);
+ if(subs.error||pays.error){box.textContent=(subs.error||pays.error).message;return;}
+ document.getElementById('financeActiveCount').textContent=subs.data.filter(x=>x.status==='active').length;
+ document.getElementById('financePendingCount').textContent=pays.data.filter(x=>x.status==='submitted').length;
+ document.getElementById('financeConfirmedTotal').textContent=pays.data.filter(x=>x.status==='confirmed').reduce((n,x)=>n+Number(x.amount),0).toFixed(2);
+ box.innerHTML='';
+ if(!pays.data.length){box.textContent='No payment submissions yet.';return;}
+ pays.data.forEach(p=>{
+  const sub=subs.data.find(x=>x.id===p.subscription_id);const el=document.createElement('article');el.className='billing-row';
+  const h=document.createElement('b');h.textContent=(sub?.plan_id||'AK27 plan').replaceAll('_',' ')+' · {const tab=window.open('about:blank','_blank');const {data,error}=await window.supabaseClient.storage.from('professional-credentials').createSignedUrl(path,300);if(error){if(tab)tab.close();alert('Could not open document: '+error.message);return;}if(tab){tab.opener=null;tab.location.href=data.signedUrl;}else{alert('Your browser blocked the preview tab. Allow pop-ups for AK27 and try again.');}}
+async function loadAdminProfessionals(){
+ const client=window.supabaseClient,box=document.getElementById('adminProfessionalsList');box.textContent='Loading professionals and credentials...';
+ if(!client){box.textContent='Supabase connection unavailable.';return;}
+ const {data,error}=await client.from('service_providers').select('id,business_name,provider_type,qualifications,service_area,verification_status').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}box.innerHTML='';
+ if(!data?.length){box.textContent='No professional accounts.';return;}
+ for(const p of data){
+  const el=document.createElement('article');el.className='admin-row';
+  const heading=document.createElement('b');heading.textContent=p.business_name||'AK27 professional';el.appendChild(heading);
+  const info=document.createElement('p');info.textContent=(p.provider_type||'')+' · '+(p.qualifications||'Qualifications not supplied');el.appendChild(info);
+  const state=document.createElement('p');state.textContent=(p.service_area||'Area not supplied')+' · Status: '+p.verification_status;el.appendChild(state);
+  const docs=document.createElement('div');docs.className='credential-box';docs.innerHTML='<b>Submitted credentials</b><div class="credential-list">Loading documents...</div>';el.appendChild(docs);
+  const docBox=docs.querySelector('.credential-list');
+  const {data:files,error:fileError}=await client.from('professional_documents').select('id,document_type,original_filename,storage_path,review_status,review_note,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  docBox.innerHTML='';
+  if(fileError){docBox.textContent='Could not load documents: '+fileError.message;}
+  else if(!files?.length){docBox.textContent='No documents submitted yet.';}
+  else files.forEach(d=>{
+   const item=document.createElement('div');item.className='credential-item';
+   const label=document.createElement('b');label.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;item.appendChild(label);
+   const status=document.createElement('p');status.textContent='Review status: '+d.review_status+(d.review_note?' · '+d.review_note:'');item.appendChild(status);
+   const actions=document.createElement('div');actions.className='credential-actions';
+   const view=document.createElement('button');view.type='button';view.className='secondary';view.textContent='View document';view.onclick=()=>openCredentialDocument(d.storage_path);actions.appendChild(view);
+   if(d.review_status==='pending'){
+    for(const decision of ['accepted','rejected']){
+     const b=document.createElement('button');b.type='button';b.textContent=decision==='accepted'?'Accept document':'Reject document';b.className=decision==='rejected'?'secondary':'';
+     b.onclick=async()=>{
+      const reason=decision==='rejected'?prompt('Enter the reason for rejecting this document:'):prompt('Optional review note:');
+      if(decision==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+      const {error:reviewError}=await client.rpc('ak27_admin_review_professional_document',{p_document_id:d.id,p_status:decision,p_reason:reason?.trim()||null});
+      if(reviewError){alert(reviewError.message);return;}
+      await loadAdminProfessionals();
+     };actions.appendChild(b);
+    }
+   }
+   item.appendChild(actions);docBox.appendChild(item);
+  });
+  const history=document.createElement('div');history.className='credential-list';history.textContent='Loading verification history...';el.appendChild(history);
+  const {data:reviews,error:reviewError}=await client.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  history.innerHTML='';
+  if(reviewError)history.textContent='Review history unavailable: '+reviewError.message;
+  else if(!reviews?.length)history.textContent='No administrator decisions recorded yet.';
+  else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+  const actions=document.createElement('div');actions.className='credential-actions';
+  for(const st of ['verified','rejected','pending']){
+   if(st===p.verification_status)continue;
+   const b=document.createElement('button');b.type='button';b.textContent=st==='verified'?'Verify professional':st==='rejected'?'Reject application':'Return to pending';
+   b.onclick=async()=>{
+    const reason=st==='rejected'?prompt('Enter the reason for rejecting this professional application:'):prompt(st==='pending'?'Optional note for returning this application to pending:':'Optional verification note:');
+    if(st==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+    const {error:rpcError}=await client.rpc('ak27_admin_set_provider_verification',{p_provider_id:p.id,p_status:st,p_reason:reason?.trim()||null});
+    if(rpcError){alert(rpcError.message);return;}
+    await loadAdminProfessionals();await loadAdminOverview();
+   };actions.appendChild(b);
+  }
+  el.appendChild(actions);box.appendChild(el);
+ }
+}
+async function loadAdminServices(){const client=window.supabaseClient;const box=document.getElementById('adminServicesList');box.textContent='Loading...';if(!client){box.textContent='Supabase connection unavailable.';return;}const {data,error}=await client.from('service_offerings').select('id,title,is_active,service_providers!inner(business_name,verification_status)').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No service listings.';return;}data.forEach(s=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(s.title)+'</b><p>'+esc(s.service_providers?.business_name||'Professional')+' · '+esc(s.service_providers?.verification_status||'')+'</p><p>'+(s.is_active?'Active':'Inactive')+'</p>';const b=document.createElement('button');b.textContent=s.is_active?'Deactivate':'Activate';b.disabled=s.service_providers?.verification_status!=='verified'&&!s.is_active;b.onclick=async()=>{const r=await client.from('service_offerings').update({is_active:!s.is_active}).eq('id',s.id);if(r.error)alert(r.error.message);else{loadAdminServices();loadAdminOverview();}};el.appendChild(b);box.appendChild(el);});}
+function showProfessionalSection(section) {
+  ['overview','profile','services','requests'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='profile'){loadProfessionalProfile();loadMyCredentialDocuments();}
+  if(section==='services')loadProfessionalServices();
+  if(section==='requests')loadProfessionalRequests();
+}
+async function loadProfessionalProfile(){
+ const box=document.getElementById('professionalProfileMessage');
+ const {data,error}=await window.supabaseClient.from('service_providers').select('*').eq('id',ak27ProviderProfile?.id||'').maybeSingle();
+ if(error){box.textContent=error.message;return;}
+ if(!data)return;
+ ak27ProviderProfile=data;
+ document.getElementById('professionalBusinessName').value=data.business_name||'';
+ document.getElementById('professionalQualifications').value=data.qualifications||'';
+ document.getElementById('professionalServiceArea').value=data.service_area||'';
+ document.getElementById('professionalBio').value=data.bio||'';
+}
+async function loadProfessionalServices(){
+ const box=document.getElementById('professionalServicesList');box.innerHTML='<div class="empty">Loading your services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('*').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not added any services yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+(item.is_active?'Published':'Awaiting verification')+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'No description provided')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div>';box.appendChild(el);});
+}
+async function loadProfessionalRequests(){
+ const box=document.getElementById('professionalRequestsList'),msg=document.getElementById('professionalRequestsMessage');
+ box.innerHTML='<div class="empty">Loading requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,requester_id,offering_id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s) received.';
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">No service requests yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'No additional details')+'</p><p>Location: '+esc(item.location||'Not specified')+'</p><p>Preferred date: '+esc(item.preferred_date||'Flexible')+'</p><div class="purchase-request-actions"></div>';const actions=el.querySelector('.purchase-request-actions');if(item.status==='pending'){const b=document.createElement('button');b.textContent='Accept';b.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(b);}if(item.status==='accepted'){const b=document.createElement('button');b.textContent='Mark completed';b.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(b);}box.appendChild(el);});
+}
+async function updateServiceRequest(id,status){
+ const {error}=await window.supabaseClient.from('service_requests').update({status}).eq('id',id);
+ const msg=document.getElementById('professionalRequestsMessage');msg.textContent=error?error.message:'Request updated: '+status+'.';if(!error)loadProfessionalRequests();
+}
+async function loadServiceDirectory(){
+ const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
+ box.innerHTML='<div class="empty">Loading verified services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,service_providers!inner(id,business_name,provider_type,service_area,verification_status)').eq('is_active',true).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ box.innerHTML='';
+ const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
+ msg.textContent=services.length+' verified service(s) available.';
+ if(!services.length){box.innerHTML='<div class="empty">No verified professional services are published yet. Please check again later.</div>';return;}
+ services.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p>Provider: '+esc(item.service_providers.business_name||'AK27 professional')+'</p><p>Area: '+esc(item.service_providers.service_area||'Not specified')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);});
+}
+async function requestAK27Service(item){
+ if(!ak27CurrentUser){alert('Please log in to request a professional service.');document.getElementById('authDialog').showModal();return;}
+ const description=prompt('Describe the help you need:');if(!description||!description.trim())return;
+ const location=prompt('Where is the service required?')||'';
+ const {error}=await window.supabaseClient.from('service_requests').insert({requester_id:ak27CurrentUser.id,provider_id:item.provider_id,offering_id:item.id,description:description.trim(),location:location.trim()||null});
+ if(error)alert('Could not send request: '+error.message);else alert('Service request sent to the verified professional.');
+}
+async function loadMyServiceRequests(){
+ const box=document.getElementById('myServiceRequests'),msg=document.getElementById('myServiceRequestsMessage');
+ box.innerHTML='<div class="empty">Loading your requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('requester_id',ak27CurrentUser.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s).';box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not requested a professional service yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'')+'</p><p>'+esc(item.location||'Location not specified')+'</p>';if(item.status==='pending'||item.status==='accepted'){const b=document.createElement('button');b.className='secondary';b.textContent='Cancel request';b.onclick=async()=>{const {error}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id);if(error)alert(error.message);else loadMyServiceRequests();};el.appendChild(b);}box.appendChild(el);});
+}
+async function showFarmerSection(section) {
+  const sections=['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages'];
+  sections.forEach(name=>{const el=document.getElementById('farmer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
+  if(section==='services')loadServiceDirectory();
+  if(section==='requests')loadMyServiceRequests();
+}
+async function ak27Logout(){if(!window.supabaseClient){alert('Authentication is unavailable. Please refresh the page.');return;}const {error}=await window.supabaseClient.auth.signOut();if(error){alert(error.message);return;}refreshAK27FarmerDashboard(null);alert('You have been logged out.');}
+async function refreshAK27FarmerDashboard(user) {
+ if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
+ if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
+ if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
+ ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
+ document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
+ document.getElementById('myDashboardButton').classList.add('hidden');document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
+ if(!user||!window.supabaseClient)return;
+ const {data:adminRecord,error:adminError}=await window.supabaseClient.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(adminError){console.error('AK27 admin check failed:',adminError);return;}
+ if(adminRecord){ak27AdminId=user.id;ak27CurrentRole='admin';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='Admin dashboard';showAdminSection('overview');showAdminView(true);return;}
+ const {data,error}=await window.supabaseClient.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(error){console.error('AK27 role check failed:',error);return;}
+ if(data?.role==='farmer'){
+  ak27FarmerId=user.id;ak27CurrentRole='farmer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showFarmerSection('overview');showFarmerView(true);
+ }else if(data?.role==='buyer'){
+  document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');ak27BuyerId=user.id;ak27CurrentRole='buyer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';document.getElementById('buyerProfileEmail').textContent=user.email||'Email not available';showBuyerSection('overview');showBuyerView(true);
+ }else if(data?.role==='professional'){
+  ak27ProfessionalId=user.id;ak27CurrentRole='professional';
+  const {data:provider,error:providerError}=await window.supabaseClient.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
+  if(providerError||!provider){console.error('AK27 professional profile unavailable:',providerError);return;}
+  ak27ProviderProfile=provider;document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
+  document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showProfessionalSection('overview');showProfessionalView(true);
+ }
+}
+
+if (window.supabaseClient) {
+  /* Check the current login */
+  window.supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error('AK27 session check failed:', error);
+      return;
+    }
+
+    refreshAK27FarmerDashboard(data.session?.user || null);
+  });
+
+  /* Monitor login and logout */
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => {
+      refreshAK27FarmerDashboard(session?.user || null);
+    }, 0);
+  });
+}
+</script>
+
+
+<script>
+/* AK27 FARMER PRODUCE LISTINGS */
+(function(){
+  const form=document.getElementById('farmerProduceForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('produceFormMessage');
+  const submit=document.getElementById('produceSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadProduceProfile(){
+    if(!client)return;
+    const {data:{user}}=await client.auth.getUser();
+    if(!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('producePhone').value)document.getElementById('producePhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=value('produceQuantity');
+      const quantityNumber=Number(quantity.replace(/,/g,''));
+      const unit=value('produceUnit');
+      const variety=value('produceVariety');
+      if(!Number.isFinite(quantityNumber)||quantityNumber<=0)throw new Error('Enter a valid quantity greater than zero.');
+      const details=value('produceDescription');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title:value('produceTitle'),category:value('produceCategory'),
+        description:details||null,variety:variety||null,quantity:quantityNumber,unit,
+        price:Number(value('producePrice')),currency:'USD',
+        location:value('produceLocation'),seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('producePhone')});
+      form.reset();
+      message.textContent=contactError?'Listing published, but the contact number could not be saved. Open My Listings and contact support.':'Your produce listing has been published successfully.';
+      if(typeof loadFarmerListings==='function')await loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish produce listing';
+    }
+  });
+  window.loadFarmerListings=async function(){
+    const container=document.getElementById('farmerListingsContainer');
+    const status=document.getElementById('farmerListingsMessage');
+    if(!container||!status||!client)return;
+    status.textContent='Loading your listings...';container.innerHTML='';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in to view your listings.');
+      const {data,error}=await client.from('listings').select('id,title,description,category,variety,quantity,unit,price,currency,location,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false});
+      if(error)throw error;
+      if(!data?.length){status.textContent='You have not published any listings yet.';return;}
+      status.textContent=data.length+' listing(s)';
+      data.forEach(item=>{
+        const card=document.createElement('article');card.className='card';
+        const title=document.createElement('h3');title.textContent=item.title;
+        const tag=document.createElement('span');tag.className='tag';tag.textContent=item.category;
+        const price=document.createElement('div');price.className='price';price.textContent=item.price==null?'Price on request':Number(item.price).toFixed(2)+' '+(item.currency||'USD');
+        if(item.quantity!=null){
+          const qty=document.createElement('p');qty.className='meta';qty.textContent='Quantity: '+Number(item.quantity).toLocaleString()+' '+(item.unit||'');card.appendChild(qty);
+        }
+        if(item.variety){
+          const variety=document.createElement('p');variety.className='meta';variety.textContent='Variety / type: '+item.variety;card.appendChild(variety);
+        }
+        const desc=document.createElement('p');desc.textContent=item.description||'No additional details.';desc.style.whiteSpace='pre-line';
+        const loc=document.createElement('div');loc.className='meta';loc.textContent='Location: '+(item.location||'Not specified')+' · Status: '+item.status;
+        card.append(tag,title,price,desc,loc);
+        if(item.status==='active'){
+          const sold=document.createElement('button');sold.type='button';sold.className='secondary';sold.textContent='Mark as sold';
+          sold.addEventListener('click',async()=>{
+            sold.disabled=true;
+            const {error:updateError}=await client.from('listings').update({status:'sold'}).eq('id',item.id).eq('seller_id',user.id);
+            if(updateError){status.textContent='Could not update listing: '+updateError.message;sold.disabled=false;return;}
+            await window.loadFarmerListings();
+          });card.appendChild(sold);
+        }
+        container.appendChild(card);
+      });
+    }catch(error){status.textContent='Could not load listings: '+(error.message||'Please try again.');}
+  };
+  loadProduceProfile();
+  const originalShow=window.showFarmerSection;
+  if(typeof originalShow==='function'){
+    window.showFarmerSection=function(section){
+      originalShow(section);
+      if(section==='listings')window.loadFarmerListings();
+    };
+  }
+})();
+</script>
+
+
+<script>
+/* AK27 FARMER LIVESTOCK LISTINGS */
+(function(){
+  const form=document.getElementById('farmerLivestockForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('livestockFormMessage');
+  const submit=document.getElementById('livestockSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadLivestockProfile(){
+    if(!client)return;
+    const {data:{user},error}=await client.auth.getUser();
+    if(error||!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('livestockPhone').value)document.getElementById('livestockPhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=Number(value('livestockQuantity'));
+      const price=Number(value('livestockPrice'));
+      if(!Number.isInteger(quantity)||quantity<1)throw new Error('Enter a whole number of animals greater than zero.');
+      if(!Number.isFinite(price)||price<=0)throw new Error('Enter a valid price greater than zero.');
+      const animal=value('livestockType');
+      const breed=value('livestockBreed');
+      const details=[
+        'Age: '+value('livestockAge'),
+        'Sex: '+value('livestockSex'),
+        'Price basis: per animal',
+        'Health / vaccination: '+value('livestockHealth'),
+        value('livestockDescription')
+      ].filter(Boolean).join('\n');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const title=(animal+(breed?' - '+breed:'' )+' for sale').slice(0,120);
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title,category:'livestock',description:details,variety:breed||null,
+        quantity,unit:'animals',price,currency:'USD',location:value('livestockLocation'),
+        seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('livestockPhone')});
+      form.reset();
+      message.textContent=contactError?'Livestock listing published, but the contact number could not be saved. Please contact support.':'Your livestock listing has been published successfully.';
+      if(typeof window.loadFarmerListings==='function')await window.loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish livestock listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish livestock listing';
+    }
+  });
+  loadLivestockProfile();
+})();
+</script>
+</body>
+</html>
++Number(p.amount).toFixed(2);el.appendChild(h);
+  const info=document.createElement('p');info.textContent='Method: '+p.payment_method+' · Reference: '+p.payment_reference+' · Status: '+p.status;el.appendChild(info);
+  if(p.payer_note){const note=document.createElement('p');note.textContent='Member note: '+p.payer_note;el.appendChild(note);}
+  if(p.status==='submitted'){
+   const actions=document.createElement('div');actions.className='credential-actions';
+   for(const status of ['confirmed','rejected']){const b=document.createElement('button');b.type='button';b.textContent=status==='confirmed'?'Confirm payment':'Reject payment';b.onclick=async()=>{const note=prompt(status==='rejected'?'Enter reason for rejecting this payment:':'Optional reconciliation note:');if(status==='rejected'&&(!note||!note.trim())){alert('A rejection reason is required.');return;}const {error}=await client.rpc('ak27_admin_review_payment',{p_payment_id:p.id,p_status:status,p_note:note||null});if(error){alert(error.message);return;}loadAK27AdminFinance();};actions.appendChild(b);}
+   el.appendChild(actions);
+  }
+  box.appendChild(el);
+ });
+}
+
 async function openCredentialDocument(path){const tab=window.open('about:blank','_blank');const {data,error}=await window.supabaseClient.storage.from('professional-credentials').createSignedUrl(path,300);if(error){if(tab)tab.close();alert('Could not open document: '+error.message);return;}if(tab){tab.opener=null;tab.location.href=data.signedUrl;}else{alert('Your browser blocked the preview tab. Allow pop-ups for AK27 and try again.');}}
 async function loadAdminProfessionals(){
  const client=window.supabaseClient,box=document.getElementById('adminProfessionalsList');box.textContent='Loading professionals and credentials...';

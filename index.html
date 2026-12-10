@@ -1553,11 +1553,9 @@ async function loadAdminProfessionals(){
      b.onclick=async()=>{
       const reason=decision==='rejected'?prompt('Enter the reason for rejecting this document:'):prompt('Optional review note:');
       if(decision==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
-      const {error:updateError}=await client.from('professional_documents').update({review_status:decision,review_note:reason?.trim()||null,reviewed_by:ak27AdminId,reviewed_at:new Date().toISOString()}).eq('id',d.id);
-      if(updateError){alert(updateError.message);return;}
-      const {error:auditError}=await client.from('professional_document_reviews').insert({document_id:d.id,admin_user_id:ak27AdminId,previous_status:d.review_status,new_status:decision,reason:reason?.trim()||null});
-      if(auditError)alert('Document status changed, but audit entry failed: '+auditError.message);
-      loadAdminProfessionals();
+      const {error:reviewError}=await client.rpc('ak27_admin_review_professional_document',{p_document_id:d.id,p_status:decision,p_reason:reason?.trim()||null});
+      if(reviewError){alert(reviewError.message);return;}
+      await loadAdminProfessionals();
      };actions.appendChild(b);
     }
    }

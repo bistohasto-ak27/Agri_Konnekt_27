@@ -753,7 +753,8 @@ async function startListingEnquiry(listing) {
 
 let ak27SelectedPurchaseListing=null;
 async function startPurchaseRequest(listing){
- const client=window.supabaseClient,{data:{user},error}=await client.auth.getUser();
+ const client=window.supabaseClient;if(!client){showInfo('Purchase request unavailable','<p>AK27 is not connected. Please refresh and try again.</p>');return;}
+ const {data:{user},error}=await client.auth.getUser();
  if(error||!user){showInfo('Login required','<p>Log in with your Buyer account to request a purchase.</p>');openAuth('login');return;}
  const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
  if(roleError){showInfo('Account check failed','<p>'+esc(roleError.message)+'</p>');return;}
@@ -767,7 +768,8 @@ async function startPurchaseRequest(listing){
  document.getElementById('purchaseRequestDialog').showModal();
 }
 async function openMyPurchaseRequests(){
- const client=window.supabaseClient,{data:{user},error}=await client.auth.getUser();
+ const client=window.supabaseClient;if(!client){openAuth('login');return;}
+ const {data:{user},error}=await client.auth.getUser();
  if(error||!user){openAuth('login');return;}
  const {data:role}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
  if(role?.role!=='buyer'){showInfo('Buyer account required','<p>My Purchases is available to Buyer accounts.</p>');return;}

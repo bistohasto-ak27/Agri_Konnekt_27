@@ -559,87 +559,62 @@ main{padding:16px 13px 40px}
 </div>
 </dialog>
 
-<!-- Existing marketplace demonstration functionality -->
+<!-- Public marketplace: demo samples plus live active Supabase listings -->
 <script>
 const seed=[
-{id:1,title:'Breeding goats available',category:'Livestock',price:85,location:'Mutare, Manicaland',seller:'Demo Farm',contact:'Demo contact',description:'Sample listing. Confirm breed, age, health status and availability with the seller.'},
-{id:2,title:'Maize grain for sale',category:'Crops',price:12,location:'Rusape, Manicaland',seller:'Demo Farmer',contact:'Demo contact',description:'Sample listing. Confirm quantity, quality, unit and price with the seller.'},
-{id:3,title:'Farm irrigation pump',category:'Farm equipment',price:150,location:'Mutare, Manicaland',seller:'Demo Supplies',contact:'Demo contact',description:'Sample equipment listing. Confirm condition, specifications and availability.'}
+{id:1,title:'Breeding goats available',category:'Livestock',price:85,currency:'USD',location:'Mutare, Manicaland',seller:'Demo Farm',description:'Sample listing. Confirm breed, age, health status and availability with the seller.'},
+{id:2,title:'Maize grain for sale',category:'Crops',price:12,currency:'USD',location:'Rusape, Manicaland',seller:'Demo Farmer',description:'Sample listing. Confirm quantity, quality, unit and price with the seller.'},
+{id:3,title:'Farm irrigation pump',category:'Farm equipment',price:150,currency:'USD',location:'Mutare, Manicaland',seller:'Demo Supplies',description:'Sample equipment listing. Confirm condition, specifications and availability.'}
 ];
-
-let listings;
-try{
-  listings=JSON.parse(localStorage.getItem('ak27Listings')||'null')||seed;
-}catch(e){
-  listings=seed;
-}
-
+let demoListings;
+try{demoListings=JSON.parse(localStorage.getItem('ak27Listings')||'null')||seed;}catch(e){demoListings=seed;}
+let listings=demoListings.map(x=>({...x,isDemo:true}));
 const cards=document.getElementById('cards');
-
-function esc(s){
-  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function marketplaceCategory(category){
+  const map={livestock:'Livestock',crops:'Crops',grains:'Crops',equipment:'Farm equipment',seeds:'Farm supplies',fertiliser:'Farm supplies',farm_supplies:'Farm supplies',other:'Other'};
+  return map[String(category||'').toLowerCase()]||'Other';
 }
-
 function render(){
-  const q=document.getElementById('search').value.toLowerCase();
-  const f=document.getElementById('filter').value;
+  const q=document.getElementById('search').value.toLowerCase(),f=document.getElementById('filter').value;
   const shown=listings.filter(x=>(f==='All'||x.category===f)&&[x.title,x.category,x.location,x.description,x.seller].join(' ').toLowerCase().includes(q));
-  document.getElementById('listingCount').textContent=shown.length+' listing(s)';
-  cards.innerHTML='';
-
-  if(!shown.length){
-    cards.innerHTML='<div class="empty">No matching listings. Try another search.</div>';
-    return;
-  }
-
+  document.getElementById('listingCount').textContent=shown.length+' listing(s)';cards.innerHTML='';
+  if(!shown.length){cards.innerHTML='<div class="empty">No matching listings. Try another search.</div>';return;}
   shown.forEach(x=>{
-    const el=document.createElement('article');
-    el.className='card';
-    el.innerHTML=`<span class="tag">${esc(x.category)}</span><h3>${esc(x.title)}</h3><div class="price">$${Number(x.price).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location)}<br>Seller: ${esc(x.seller)}</div><button type="button">View demo contact</button>`;
-    el.querySelector('button').addEventListener('click',()=>{
-      showInfo('Seller enquiry',`<p><strong>${esc(x.title)}</strong></p><p>Seller: ${esc(x.seller)}</p><p>Location: ${esc(x.location)}</p><p>This prototype does not yet provide live seller messaging. Secure contact tools will be added with user accounts.</p>`);
-    });
+    const el=document.createElement('article');el.className='card';
+    el.innerHTML=`<span class="tag">${esc(x.category)}</span><h3>${esc(x.title)}</h3><div class="price">${esc(x.currency||'USD')} ${Number(x.price||0).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location||'Location not provided')}<br>Seller: ${esc(x.seller||'AK27 seller')}</div><button type="button">Seller enquiry</button>`;
+    el.querySelector('button').addEventListener('click',()=>showInfo('Seller enquiry',`<p><strong>${esc(x.title)}</strong></p><p>Seller: ${esc(x.seller||'AK27 seller')}</p><p>Location: ${esc(x.location||'Not provided')}</p><p>Seller phone numbers are not displayed publicly. Secure buyer-to-seller contact will be added in a later AK27 update.</p>`));
     cards.appendChild(el);
   });
 }
-
-function showInfo(title,html){
-  document.getElementById('dialogTitle').textContent=title;
-  document.getElementById('dialogText').innerHTML=html;
-  document.getElementById('infoDialog').showModal();
+async function loadPublicListings(){
+  const client=window.supabaseClient;if(!client){console.warn('AK27 Supabase client is not available yet.');return;}
+  const count=document.getElementById('listingCount');if(count)count.textContent='Loading live listings...';
+  try{
+    const {data,error}=await client.from('listings').select('id,title,description,category,variety,quantity,unit,price,currency,location,seller_name,status,created_at').eq('status','active').order('created_at',{ascending:false});
+    if(error)throw error;
+    const live=(data||[]).map(item=>{
+      const description=[item.variety?'Type: '+item.variety:null,item.quantity!=null?'Quantity: '+item.quantity+(item.unit?' '+item.unit:''):null,item.description||null].filter(Boolean).join(' · ');
+      return {id:item.id,title:item.title,category:marketplaceCategory(item.category),price:item.price,currency:item.currency||'USD',location:item.location,seller:item.seller_name||'AK27 seller',description,isLive:true};
+    });
+    listings=[...live,...demoListings.map(x=>({...x,isDemo:true}))];render();
+  }catch(error){
+    console.error('AK27 public marketplace could not load live listings:',error);
+    if(count)count.textContent='Live listings could not be loaded';
+    cards.innerHTML='<div class="empty">We could not load live listings right now. Please refresh and try again.</div>';
+  }
 }
-
-function enquire(service){
-  showInfo('Enquiry: '+service,'<p>This is a preview of the AK27 service enquiry journey.</p><p>Provider profiles, credential checks, booking requests and secure messaging will be connected after the shared database is implemented.</p>');
-}
-
-function planInfo(plan){
-  showInfo(plan,'<p>Thank you for your interest in AK27 '+esc(plan)+'.</p><p>Membership is not active in this prototype. We will add subscription management and payment processing after the backend is ready. No payment is being requested now.</p>');
-}
-
+window.loadPublicListings=loadPublicListings;
+function showInfo(title,html){document.getElementById('dialogTitle').textContent=title;document.getElementById('dialogText').innerHTML=html;document.getElementById('infoDialog').showModal();}
+function enquire(service){showInfo('Enquiry: '+service,'<p>This is a preview of the AK27 service enquiry journey.</p><p>Provider profiles, credential checks, booking requests and secure messaging will be connected after the shared database is implemented.</p>');}
+function planInfo(plan){showInfo(plan,'<p>Thank you for your interest in AK27 '+esc(plan)+'.</p><p>Membership is not active in this prototype. We will add subscription management and payment processing after the backend is ready. No payment is being requested now.</p>');}
 document.getElementById('postForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const item={
-    id:Date.now(),
-    title:document.getElementById('title').value.trim(),
-    category:document.getElementById('category').value,
-    price:Number(document.getElementById('price').value),
-    location:document.getElementById('location').value.trim(),
-    contact:document.getElementById('contact').value.trim(),
-    seller:document.getElementById('seller').value.trim(),
-    description:document.getElementById('description').value.trim()
-  };
-  listings.unshift(item);
-  localStorage.setItem('ak27Listings',JSON.stringify(listings));
-  e.target.reset();
-  render();
-  showInfo('Demo listing saved','<p>Your listing has been saved on this device only. It is not yet visible to other AK27 users.</p>');
+  const item={id:Date.now(),title:document.getElementById('title').value.trim(),category:document.getElementById('category').value,price:Number(document.getElementById('price').value),currency:'USD',location:document.getElementById('location').value.trim(),seller:document.getElementById('seller').value.trim(),description:document.getElementById('description').value.trim()};
+  demoListings.unshift(item);localStorage.setItem('ak27Listings',JSON.stringify(demoListings));e.target.reset();listings=[...listings.filter(x=>!x.isDemo),...demoListings.map(x=>({...x,isDemo:true}))];render();
+  showInfo('Demo listing saved','<p>Your demo listing is saved in this browser only. Farmer Dashboard listings are published separately through AK27 accounts.</p>');
 });
-
-document.getElementById('search').addEventListener('input',render);
-document.getElementById('filter').addEventListener('change',render);
-document.getElementById('year').textContent=new Date().getFullYear();
-render();
+document.getElementById('search').addEventListener('input',render);document.getElementById('filter').addEventListener('change',render);document.getElementById('year').textContent=new Date().getFullYear();render();
 </script>
 
 <!-- Supabase library must load before your existing configuration file -->
@@ -915,6 +890,8 @@ async function initialiseAK27Auth(){
     }
 
     sb=window.supabaseClient;
+
+    if(typeof window.loadPublicListings==='function')await window.loadPublicListings();
 
     const {data,error}=await sb.auth.getSession();
 

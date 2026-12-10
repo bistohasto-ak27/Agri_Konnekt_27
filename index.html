@@ -243,7 +243,7 @@ main{padding:16px 13px 40px}
 <div>
 <div class="kicker">Buy · Sell · Connect</div>
 <h2>Marketplace listings</h2>
-<p>Sample listings demonstrate how the marketplace will work.</p>
+<p>Browse active listings from AK27 sellers. Demonstration entries are clearly marked as samples.</p>
 </div>
 <span id="listingCount"></span>
 </div>
@@ -582,7 +582,7 @@ function render(){
   if(!shown.length){cards.innerHTML='<div class="empty">No matching listings. Try another search.</div>';return;}
   shown.forEach(x=>{
     const el=document.createElement('article');el.className='card';
-    el.innerHTML=`<span class="tag">${esc(x.category)}</span><h3>${esc(x.title)}</h3><div class="price">${esc(x.currency||'USD')} ${Number(x.price||0).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location||'Location not provided')}<br>Seller: ${esc(x.seller||'AK27 seller')}</div><button type="button">Seller enquiry</button>`;
+    el.innerHTML=`<span class="tag">${esc(x.category)}</span> <span class="tag">${x.isLive?'Active listing':'Sample listing'}</span><h3>${esc(x.title)}</h3><div class="price">${esc(x.currency||'USD')} ${Number(x.price||0).toFixed(2)}</div><p>${esc(x.description||'No description provided.')}</p><div class="meta">📍 ${esc(x.location||'Location not provided')}<br>Seller: ${esc(x.seller||'AK27 seller')}</div><button type="button">Seller enquiry</button>`;
     el.querySelector('button').addEventListener('click',()=>showInfo('Seller enquiry',`<p><strong>${esc(x.title)}</strong></p><p>Seller: ${esc(x.seller||'AK27 seller')}</p><p>Location: ${esc(x.location||'Not provided')}</p><p>Seller phone numbers are not displayed publicly. Secure buyer-to-seller contact will be added in a later AK27 update.</p>`));
     cards.appendChild(el);
   });

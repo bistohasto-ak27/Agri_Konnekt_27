@@ -568,7 +568,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
   <button type="button" onclick="showProfessionalSection('overview')">Dashboard</button>
   <button type="button" onclick="showProfessionalSection('profile')">Professional Profile</button>
   <button type="button" onclick="showProfessionalSection('services')">My Services</button>
-  <button type="button" onclick="showProfessionalSection('requests')">Service Requests</button><button type="button" onclick="openAK27Membership('professional')">Professional Plus</button>
+  <button type="button" onclick="showProfessionalSection('requests')">Service Requests</button><button type="button" onclick="showProfessionalSection('insights')">Business Insights</button><button type="button" onclick="openAK27Membership('professional')">Professional Plus</button>
   <button type="button" onclick="openAK27Messages()">Messages</button>
   <button type="button" onclick="showProfessionalView(false)">Marketplace home</button>
   <button type="button" onclick="ak27Logout()">Logout</button>
@@ -584,7 +584,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <div class="field"><label for="professionalBusinessName">Business / professional name</label><input id="professionalBusinessName" maxlength="120" placeholder="Your practice or professional name"></div>
     <div class="field"><label for="professionalQualifications">Qualifications / registration</label><input id="professionalQualifications" maxlength="300" placeholder="Relevant qualifications"></div>
     <div class="field"><label for="professionalServiceArea">Service area</label><input id="professionalServiceArea" maxlength="160" placeholder="District, province or areas served"></div>
-    <div class="field full"><label for="professionalBio">Professional introduction</label><textarea id="professionalBio" rows="3" maxlength="1000" placeholder="Describe your experience and services"></textarea></div>
+    <div class="field full"><label for="professionalBio">Professional introduction</label><textarea id="professionalBio" rows="3" maxlength="1000" placeholder="Describe your experience and services"></textarea></div><div class="field full"><h3>Professional Plus enhanced profile</h3><p id="professionalPlusProfileLock" class="status-note">Enhanced profile fields require an active Professional Plus subscription.</p></div><div class="field full"><label for="professionalProfileTagline">Profile headline</label><input id="professionalProfileTagline" maxlength="160" placeholder="Short statement about your specialist services"></div><div class="field"><label for="professionalYearsExperience">Years of experience</label><input id="professionalYearsExperience" type="number" min="0" max="80" step="1" placeholder="e.g. 5"></div><div class="field"><label for="professionalProfileLanguages">Languages spoken (comma-separated)</label><input id="professionalProfileLanguages" maxlength="200" placeholder="English, Shona, Ndebele"></div><div class="field"><label for="professionalWebsite">Website (optional)</label><input id="professionalWebsite" type="url" maxlength="300" placeholder="https://example.com"></div><div class="field"><label for="professionalBusinessPhone">Business contact phone</label><input id="professionalBusinessPhone" type="tel" maxlength="40" placeholder="+263..."></div>
     <div class="field full"><button type="submit">Save professional profile</button><p id="professionalProfileMessage" role="status"></p></div>
    </form>
    <div class="credential-box">
@@ -610,7 +610,8 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
    </form>
    <div id="professionalServicesList" class="cards" style="margin-top:14px"></div>
   </section>
-  <section id="professionalPremium" hidden><h2>Professional Plus membership</h2><div id="professionalBillingPanel" class="billing-panel">Loading membership...</div><button type="button" class="secondary" onclick="showProfessionalSection('overview')">Back to dashboard</button></section>
+  <section id="professionalInsights" hidden><h2>Business Insights</h2><p>Track your service activity and enquiry outcomes.</p><div id="professionalInsightsContent" class="cards"><div class="empty">Loading business insights...</div></div><button type="button" class="secondary" onclick="showProfessionalSection('overview')">Back to dashboard</button></section>
+   <section id="professionalPremium" hidden><h2>Professional Plus membership</h2><div id="professionalBillingPanel" class="billing-panel">Loading membership...</div><button type="button" class="secondary" onclick="showProfessionalSection('overview')">Back to dashboard</button></section>
   <section id="professionalRequests" hidden>
    <h2>Service Requests</h2><p>Review requests from farmers and other AK27 members.</p>
    <div id="professionalRequestsMessage" role="status" style="margin:12px 0"></div><div id="professionalRequestsList" class="cards"></div>
@@ -1407,7 +1408,7 @@ initialiseAK27Auth();
 
 document.getElementById('professionalProfileForm').addEventListener('submit',async e=>{
  e.preventDefault();const msg=document.getElementById('professionalProfileMessage');
- const updates={business_name:document.getElementById('professionalBusinessName').value.trim()||null,qualifications:document.getElementById('professionalQualifications').value.trim()||null,service_area:document.getElementById('professionalServiceArea').value.trim()||null,bio:document.getElementById('professionalBio').value.trim()||null};
+ const updates={business_name:document.getElementById('professionalBusinessName').value.trim()||null,qualifications:document.getElementById('professionalQualifications').value.trim()||null,service_area:document.getElementById('professionalServiceArea').value.trim()||null,bio:document.getElementById('professionalBio').value.trim()||null};if(ak27ProfessionalPlusActive){const years=document.getElementById('professionalYearsExperience').value;updates.profile_tagline=document.getElementById('professionalProfileTagline').value.trim()||null;updates.years_experience=years===''?null:Number(years);updates.languages=document.getElementById('professionalProfileLanguages').value.split(',').map(x=>x.trim()).filter(Boolean);updates.website_url=document.getElementById('professionalWebsite').value.trim()||null;updates.business_phone=document.getElementById('professionalBusinessPhone').value.trim()||null;}
  const {error}=await window.supabaseClient.from('service_providers').update(updates).eq('id',ak27ProviderProfile.id);
  msg.textContent=error?error.message:'Professional profile saved.';if(!error)ak27ProviderProfile={...ak27ProviderProfile,...updates};
 });
@@ -1499,6 +1500,7 @@ let ak27CurrentRole = null;
 let ak27ProfessionalId = null;
 let ak27AdminId = null;
 let ak27ProviderProfile = null;
+let ak27ProfessionalPlusActive = false;
 
 function showFarmerView(showDashboard) {
   document.body.classList.toggle('farmer-mode', showDashboard);
@@ -1588,11 +1590,47 @@ async function loadAdminProfessionals(){
 }
 async function loadAdminServices(){const client=window.supabaseClient;const box=document.getElementById('adminServicesList');box.textContent='Loading...';if(!client){box.textContent='Supabase connection unavailable.';return;}const {data,error}=await client.from('service_offerings').select('id,title,is_active,service_providers!inner(business_name,verification_status)').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No service listings.';return;}data.forEach(s=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(s.title)+'</b><p>'+esc(s.service_providers?.business_name||'Professional')+' · '+esc(s.service_providers?.verification_status||'')+'</p><p>'+(s.is_active?'Active':'Inactive')+'</p>';const b=document.createElement('button');b.textContent=s.is_active?'Deactivate':'Activate';b.disabled=s.service_providers?.verification_status!=='verified'&&!s.is_active;b.onclick=async()=>{const r=await client.from('service_offerings').update({is_active:!s.is_active}).eq('id',s.id);if(r.error)alert(r.error.message);else{loadAdminServices();loadAdminOverview();}};el.appendChild(b);box.appendChild(el);});}
 function showProfessionalSection(section) {
-  ['overview','profile','services','requests'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  ['overview','profile','services','requests','insights'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
   if(section==='profile'){loadProfessionalProfile();loadMyCredentialDocuments();}
   if(section==='services')loadProfessionalServices();
   if(section==='requests')loadProfessionalRequests();
+  if(section==='insights')loadProfessionalInsights();
 }
+
+async function checkProfessionalPlusAccess(){
+ if(!window.supabaseClient||!ak27ProfessionalId){ak27ProfessionalPlusActive=false;setProfessionalPlusProfileFields();return false;}
+ const {data:{user},error:userError}=await window.supabaseClient.auth.getUser();
+ if(userError||!user){ak27ProfessionalPlusActive=false;setProfessionalPlusProfileFields();return false;}
+ const {data,error}=await window.supabaseClient.from('ak27_subscriptions').select('id').eq('user_id',user.id).eq('plan_id','professional_plus').eq('status','active').or('current_period_end.is.null,current_period_end.gt.'+new Date().toISOString()).limit(1);
+ ak27ProfessionalPlusActive=!error&&!!data?.length;setProfessionalPlusProfileFields();return ak27ProfessionalPlusActive;
+}
+function setProfessionalPlusProfileFields(){
+ ['professionalProfileTagline','professionalYearsExperience','professionalProfileLanguages','professionalWebsite','professionalBusinessPhone'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!ak27ProfessionalPlusActive;});
+ const lock=document.getElementById('professionalPlusProfileLock');
+ if(lock)lock.textContent=ak27ProfessionalPlusActive?'Professional Plus active: enhanced profile fields are unlocked.':'Enhanced profile fields require an active Professional Plus subscription. Choose Professional Plus to unlock them.';
+}
+async function promoteProfessionalService(id,enable){
+ if(!window.supabaseClient||!ak27ProviderProfile?.id)return;
+ if(enable&&!ak27ProfessionalPlusActive){openAK27Membership('professional');return;}
+ const {error}=await window.supabaseClient.from('service_offerings').update({is_featured:enable}).eq('id',id).eq('provider_id',ak27ProviderProfile.id);
+ const box=document.getElementById('professionalServiceMessage');
+ if(box)box.textContent=error?'Promotion update failed: '+error.message:(enable?'Service promotion activated for up to 7 days.':'Service promotion removed.');
+ if(!error)loadProfessionalServices();
+}
+async function loadProfessionalInsights(){
+ const box=document.getElementById('professionalInsightsContent');if(!box)return;
+ if(!ak27ProfessionalPlusActive){box.innerHTML='<div class="notice">Business Insights is a Professional Plus feature. <button type="button" id="professionalInsightsUpgrade">View Professional Plus</button></div>';document.getElementById('professionalInsightsUpgrade').onclick=()=>openAK27Membership('professional');return;}
+ box.textContent='Loading your business insights...';
+ const [services,requests]=await Promise.all([
+  window.supabaseClient.from('service_offerings').select('id,is_active,is_featured,featured_until').eq('provider_id',ak27ProviderProfile.id),
+  window.supabaseClient.from('service_requests').select('id,status').eq('provider_id',ak27ProviderProfile.id)
+ ]);
+ if(services.error||requests.error){box.textContent='Could not load insights: '+(services.error||requests.error).message;return;}
+ const ss=services.data||[],rr=requests.data||[],total=rr.length,pending=rr.filter(x=>x.status==='pending').length,accepted=rr.filter(x=>x.status==='accepted').length,completed=rr.filter(x=>x.status==='completed').length,featured=ss.filter(x=>x.is_featured&&x.featured_until&&new Date(x.featured_until)>new Date()).length,rate=total?Math.round(completed/total*100):0;
+ const metrics=[['Total services',ss.length],['Published services',ss.filter(x=>x.is_active).length],['Featured services',featured],['Enquiries received',total],['Pending enquiries',pending],['Accepted enquiries',accepted],['Completed enquiries',completed],['Completion rate',rate+'%']];
+ box.innerHTML=metrics.map(([label,value])=>'<article class="card"><p class="muted">'+label+'</p><h2>'+value+'</h2></article>').join('')+'<p class="status-note">Insights are calculated from service listings and enquiries recorded in AK27. Sales and revenue analytics will be added when transaction records are available.</p>';
+}
+
 async function loadProfessionalProfile(){
  const box=document.getElementById('professionalProfileMessage');
  const {data,error}=await window.supabaseClient.from('service_providers').select('*').eq('id',ak27ProviderProfile?.id||'').maybeSingle();
@@ -1602,7 +1640,7 @@ async function loadProfessionalProfile(){
  document.getElementById('professionalBusinessName').value=data.business_name||'';
  document.getElementById('professionalQualifications').value=data.qualifications||'';
  document.getElementById('professionalServiceArea').value=data.service_area||'';
- document.getElementById('professionalBio').value=data.bio||'';
+ document.getElementById('professionalBio').value=data.bio||'';document.getElementById('professionalProfileTagline').value=data.profile_tagline||'';document.getElementById('professionalYearsExperience').value=data.years_experience??'';document.getElementById('professionalProfileLanguages').value=(data.languages||[]).join(', ');document.getElementById('professionalWebsite').value=data.website_url||'';document.getElementById('professionalBusinessPhone').value=data.business_phone||'';setProfessionalPlusProfileFields();
 }
 async function loadProfessionalServices(){
  const box=document.getElementById('professionalServicesList');box.innerHTML='<div class="empty">Loading your services...</div>';
@@ -1610,7 +1648,7 @@ async function loadProfessionalServices(){
  if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}
  box.innerHTML='';
  if(!data?.length){box.innerHTML='<div class="empty">You have not added any services yet.</div>';return;}
- data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+(item.is_active?'Published':'Awaiting verification')+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'No description provided')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div>';box.appendChild(el);});
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';const featured=!!(item.is_featured&&item.featured_until&&new Date(item.featured_until)>new Date());el.innerHTML='<span class="tag">'+(featured?'Featured · until '+esc(new Date(item.featured_until).toLocaleDateString()):(item.is_active?'Published':'Awaiting verification'))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'No description provided')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div>';if(item.is_active&&ak27ProviderProfile?.verification_status==='verified'){const b=document.createElement('button');b.type='button';b.className=featured?'secondary':'';b.textContent=featured?'Remove promotion':(ak27ProfessionalPlusActive?'Promote for 7 days':'Unlock service promotion');b.onclick=()=>featured?promoteProfessionalService(item.id,false):(ak27ProfessionalPlusActive?promoteProfessionalService(item.id,true):openAK27Membership('professional'));el.appendChild(b);}else{const note=document.createElement('p');note.className='status-note';note.textContent='Promotion becomes available after AK27 verifies your professional account and publishes this service.';el.appendChild(note);}box.appendChild(el);});
 }
 async function loadProfessionalRequests(){
  const box=document.getElementById('professionalRequestsList'),msg=document.getElementById('professionalRequestsMessage');
@@ -1629,13 +1667,13 @@ async function updateServiceRequest(id,status){
 async function loadServiceDirectory(){
  const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
  box.innerHTML='<div class="empty">Loading verified services...</div>';
- const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,service_providers!inner(id,business_name,provider_type,service_area,verification_status)').eq('is_active',true).order('created_at',{ascending:false});
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,is_featured,featured_until,service_providers!inner(id,business_name,provider_type,service_area,verification_status,profile_tagline,years_experience,languages,website_url)').eq('is_active',true).order('created_at',{ascending:false});
  if(error){msg.textContent=error.message;box.innerHTML='';return;}
  box.innerHTML='';
- const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
+ const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');services.sort((a,b)=>Number(!!(b.is_featured&&b.featured_until&&new Date(b.featured_until)>new Date()))-Number(!!(a.is_featured&&a.featured_until&&new Date(a.featured_until)>new Date())));
  msg.textContent=services.length+' verified service(s) available.';
  if(!services.length){box.innerHTML='<div class="empty">No verified professional services are published yet. Please check again later.</div>';return;}
- services.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p>Provider: '+esc(item.service_providers.business_name||'AK27 professional')+'</p><p>Area: '+esc(item.service_providers.service_area||'Not specified')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);});
+ services.forEach(item=>{const el=document.createElement('article');el.className='card';const p=item.service_providers;const featured=!!(item.is_featured&&item.featured_until&&new Date(item.featured_until)>new Date());el.innerHTML=(featured?'<span class="tag">Featured professional</span>':'')+'<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p><b>Provider:</b> '+esc(p.business_name||'AK27 professional')+'</p>'+(p.profile_tagline?'<p>'+esc(p.profile_tagline)+'</p>':'')+'<p>Area: '+esc(p.service_area||'Not specified')+'</p>'+(p.years_experience!=null?'<p>Experience: '+Number(p.years_experience)+' years</p>':'')+((p.languages||[]).length?'<p>Languages: '+esc(p.languages.join(', '))+'</p>':'')+'<div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);});
 }
 async function requestAK27Service(item){
  if(!ak27CurrentUser){alert('Please log in to request a professional service.');document.getElementById('authDialog').showModal();return;}
@@ -1682,7 +1720,7 @@ async function refreshAK27FarmerDashboard(user) {
   ak27ProfessionalId=user.id;ak27CurrentRole='professional';
   const {data:provider,error:providerError}=await window.supabaseClient.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
   if(providerError||!provider){console.error('AK27 professional profile unavailable:',providerError);return;}
-  ak27ProviderProfile=provider;document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
+  ak27ProviderProfile=provider;await checkProfessionalPlusAccess();document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
   document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showProfessionalSection('overview');showProfessionalView(true);
  }
 }
@@ -1886,7 +1924,7 @@ if (window.supabaseClient) {
    ['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','premium','farmRecords'].forEach(n=>{const el=document.getElementById('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
    document.body.classList.add('farmer-mode');document.body.classList.remove('buyer-mode','professional-mode','admin-mode');loadBilling('farmerBillingPanel');
   }else{
-   ['overview','profile','services','requests','premium'].forEach(n=>{const el=document.getElementById('professional'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
+   ['overview','profile','services','requests','insights','premium'].forEach(n=>{const el=document.getElementById('professional'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
    document.body.classList.add('professional-mode');document.body.classList.remove('farmer-mode','buyer-mode','admin-mode');loadBilling('professionalBillingPanel');
   }window.scrollTo(0,0);
  };

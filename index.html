@@ -384,7 +384,20 @@ main{padding:16px 13px 40px}
 
     <section id="farmerProduce" hidden>
       <h2>Sell Produce</h2>
-      <p>List your agricultural produce for potential buyers.</p>
+      <p>Advertise crops and other farm produce to potential buyers.</p>
+      <form id="farmerProduceForm" class="farmer-panel formgrid">
+        <div class="field full"><label for="produceTitle">Produce name *</label><input id="produceTitle" required maxlength="100" placeholder="e.g. Shelled maize grain"></div>
+        <div class="field"><label for="produceCategory">Category *</label><select id="produceCategory" required><option value="crops">Crops</option><option value="grains">Grains</option><option value="seeds">Seeds</option><option value="fertiliser">Fertiliser</option><option value="farm_supplies">Farm supplies</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="produceVariety">Variety / type</label><input id="produceVariety" maxlength="100" placeholder="e.g. SC 719 maize"></div>
+        <div class="field"><label for="produceQuantity">Quantity *</label><input id="produceQuantity" required maxlength="40" placeholder="e.g. 2,000"></div>
+        <div class="field"><label for="produceUnit">Unit *</label><select id="produceUnit" required><option value="kg">Kilograms (kg)</option><option value="tonnes">Tonnes</option><option value="50 kg bags">50 kg bags</option><option value="20 kg bags">20 kg bags</option><option value="litres">Litres</option><option value="units">Units</option><option value="bales">Bales</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="producePrice">Price per unit (USD) *</label><input id="producePrice" type="number" min="0.01" step="0.01" required placeholder="e.g. 12.50"></div>
+        <div class="field"><label for="produceLocation">Location *</label><input id="produceLocation" required maxlength="160" placeholder="Village / town, district, province"></div>
+        <div class="field"><label for="producePhone">Contact phone *</label><input id="producePhone" type="tel" required minlength="7" maxlength="20" placeholder="+263..."></div>
+        <div class="field full"><label for="produceDescription">Additional details</label><textarea id="produceDescription" rows="4" maxlength="1500" placeholder="Quality, harvest date, packaging, collection or delivery arrangements..."></textarea></div>
+        <div class="full"><button type="submit" id="produceSubmit">Publish produce listing</button><p id="produceFormMessage" role="status" aria-live="polite" style="margin-top:10px"></p></div>
+      </form>
+      <div class="notice">Your listing will be saved to AK27. Quantity, unit and variety are included in its description. Contact details are stored separately from the public listing.</div>
     </section>
 
     <section id="farmerLivestock" hidden>
@@ -404,7 +417,9 @@ main{padding:16px 13px 40px}
 
     <section id="farmerListings" hidden>
       <h2>My Listings</h2>
-      <p>Manage your produce and livestock advertisements.</p>
+      <p>View and update your advertisements.</p>
+      <div id="farmerListingsMessage" role="status" aria-live="polite" style="margin:12px 0"></div>
+      <div id="farmerListingsContainer" class="cards"></div>
     </section>
 
     <section id="farmerProfile" hidden>
@@ -1018,5 +1033,100 @@ if (window.supabaseClient) {
 }
 </script>
 
+
+<script>
+/* AK27 FARMER PRODUCE LISTINGS */
+(function(){
+  const form=document.getElementById('farmerProduceForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('produceFormMessage');
+  const submit=document.getElementById('produceSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadProduceProfile(){
+    if(!client)return;
+    const {data:{user}}=await client.auth.getUser();
+    if(!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('producePhone').value)document.getElementById('producePhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=value('produceQuantity');
+      const unit=value('produceUnit');
+      const variety=value('produceVariety');
+      const details=[
+        'Quantity: '+quantity+' '+unit,
+        variety?'Variety / type: '+variety:'',
+        value('produceDescription')
+      ].filter(Boolean).join('\\n');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title:value('produceTitle'),category:value('produceCategory'),
+        description:details,price:Number(value('producePrice')),currency:'USD',
+        location:value('produceLocation'),seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('producePhone')});
+      form.reset();
+      message.textContent=contactError?'Listing published, but the contact number could not be saved. Open My Listings and contact support.':'Your produce listing has been published successfully.';
+      if(typeof loadFarmerListings==='function')await loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish produce listing';
+    }
+  });
+  window.loadFarmerListings=async function(){
+    const container=document.getElementById('farmerListingsContainer');
+    const status=document.getElementById('farmerListingsMessage');
+    if(!container||!status||!client)return;
+    status.textContent='Loading your listings...';container.innerHTML='';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in to view your listings.');
+      const {data,error}=await client.from('listings').select('id,title,description,category,price,currency,location,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false});
+      if(error)throw error;
+      if(!data?.length){status.textContent='You have not published any listings yet.';return;}
+      status.textContent=data.length+' listing(s)';
+      data.forEach(item=>{
+        const card=document.createElement('article');card.className='card';
+        const title=document.createElement('h3');title.textContent=item.title;
+        const tag=document.createElement('span');tag.className='tag';tag.textContent=item.category;
+        const price=document.createElement('div');price.className='price';price.textContent=item.price==null?'Price on request':Number(item.price).toFixed(2)+' '+(item.currency||'USD');
+        const desc=document.createElement('p');desc.textContent=item.description||'No additional details.';
+        const loc=document.createElement('div');loc.className='meta';loc.textContent='Location: '+(item.location||'Not specified')+' · Status: '+item.status;
+        card.append(tag,title,price,desc,loc);
+        if(item.status==='active'){
+          const sold=document.createElement('button');sold.type='button';sold.className='secondary';sold.textContent='Mark as sold';
+          sold.addEventListener('click',async()=>{
+            sold.disabled=true;
+            const {error:updateError}=await client.from('listings').update({status:'sold'}).eq('id',item.id).eq('seller_id',user.id);
+            if(updateError){status.textContent='Could not update listing: '+updateError.message;sold.disabled=false;return;}
+            await window.loadFarmerListings();
+          });card.appendChild(sold);
+        }
+        container.appendChild(card);
+      });
+    }catch(error){status.textContent='Could not load listings: '+(error.message||'Please try again.');}
+  };
+  loadProduceProfile();
+  const originalShow=window.showFarmerSection;
+  if(typeof originalShow==='function'){
+    window.showFarmerSection=function(section){
+      originalShow(section);
+      if(section==='listings')window.loadFarmerListings();
+    };
+  }
+})();
+</script>
 </body>
 </html>

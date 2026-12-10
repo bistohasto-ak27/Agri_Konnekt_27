@@ -1087,7 +1087,7 @@ function updateAccountDisplay(user){
   const messagesButton=document.getElementById('messagesButton');
   const purchasesButton=document.getElementById('myPurchaseRequestsButton');
   if(messagesButton)messagesButton.classList.toggle('hidden',!user);
-  if(purchasesButton)purchasesButton.classList.toggle('hidden',!user);
+  if(purchasesButton)purchasesButton.classList.add('hidden');
   startAK27UnreadNotifications(user);
 
   if(user){
@@ -1406,6 +1406,7 @@ async function refreshAK27FarmerDashboard(user) {
   ak27CurrentRole = null;
   document.body.classList.remove('farmer-mode','buyer-mode');
   document.getElementById('myDashboardButton').classList.add('hidden');
+  document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
 
   if (!user || !window.supabaseClient) return;
 
@@ -1428,6 +1429,7 @@ async function refreshAK27FarmerDashboard(user) {
     showFarmerSection('overview');
     showFarmerView(true);
   } else if (data?.role === 'buyer') {
+    document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');
     ak27BuyerId = user.id;
     ak27CurrentRole = 'buyer';
     document.getElementById('myDashboardButton').classList.remove('hidden');

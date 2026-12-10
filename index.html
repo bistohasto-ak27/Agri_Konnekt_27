@@ -114,6 +114,14 @@ main{max-width:1160px;margin:auto;padding:24px 18px 55px}
 .auth-link{background:none;color:var(--green);padding:5px;text-decoration:underline}
 .hidden{display:none!important}
 
+/* AK27 ACCOUNT HEADER: prevent narrow-screen email fragments */
+.auth-area{min-width:0;flex-wrap:wrap;align-items:center}
+.auth-area #userInfo{display:inline-block;min-width:0;max-width:min(42vw,240px);white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.25;font-size:.82rem}
+@media(max-width:540px){
+  .auth-area{display:flex;gap:6px}
+  .auth-area #userInfo{max-width:100%;flex:1 1 100%;font-size:.78rem}
+}
+
 /* AK27 FARMER DASHBOARD */
 .farmer-dashboard{display:none;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
 body.farmer-mode .farmer-dashboard{display:grid}
@@ -159,6 +167,36 @@ main{padding:16px 13px 40px}
 .top{align-items:flex-start}
 .auth-area{width:100%}
 }
+ 
+/* AK27 BUYER DASHBOARD: blue identity, matching the Farmer layout */
+.buyer-dashboard{display:none;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+body.buyer-mode .buyer-dashboard{display:grid}
+body.buyer-mode main>:not(#buyerDashboard),body.buyer-mode .nav{display:none}
+.buyer-sidebar{background:#194a78;color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:7px}
+.buyer-sidebar h2{font-size:1.1rem;margin:0 0 6px}
+.buyer-sidebar button{background:#ffffff18;color:#fff;text-align:left;padding:11px 12px}
+.buyer-sidebar button:hover{background:#ffffff30}
+.buyer-content{min-width:0}
+.buyer-content h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px;color:#194a78}
+.buyer-content h2,.buyer-content h3{margin:0 0 8px;color:#194a78}
+.buyer-content p{margin:0;color:var(--muted)}
+.buyer-welcome{background:linear-gradient(115deg,#e5eff9,#f8fbff);border:1px solid #cbdced;border-radius:18px;padding:20px}
+.buyer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.buyer-stat{background:#fff;border:1px solid #d7e3ef;border-radius:15px;padding:12px 6px;text-align:center}
+.buyer-stat strong{display:block;font-size:1.6rem;color:#194a78}
+.buyer-stat span{font-size:.76rem;color:var(--muted)}
+.buyer-panel,.buyer-content>section:not(#buyerOverview){background:#fff;border:1px solid #d7e3ef;border-radius:17px;padding:18px}
+.buyer-panel{margin-top:14px}
+.buyer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.buyer-sidebar button.primary{background:#fff;color:#194a78;font-weight:700}
+.buyer-content button:not(.secondary){background:#194a78;color:#fff}
+.buyer-content button:not(.secondary):hover{background:#12395e}
+@media(max-width:800px){
+ .buyer-dashboard{grid-template-columns:minmax(0,1fr)}
+ .buyer-sidebar{display:grid;grid-template-columns:1fr 1fr}
+ .buyer-sidebar h2{grid-column:1/-1}
+ .buyer-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}
+}
 </style>
 </head>
 
@@ -181,7 +219,7 @@ main{padding:16px 13px 40px}
     <span id="userInfo" class="hidden"></span>
     <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
-    <button type="button" class="secondary hidden" id="myDashboardButton" onclick="showFarmerView(true)">My dashboard</button>
+    <button type="button" class="secondary hidden" id="myDashboardButton" onclick="ak27CurrentRole==='buyer'?showBuyerView(true):showFarmerView(true)">My dashboard</button>
     <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()" aria-label="Messages">Messages <span id="messagesBadge" hidden style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1">0</span></button>
     <button type="button" class="secondary hidden" id="myPurchaseRequestsButton" onclick="openMyPurchaseRequests()">My Purchases</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
@@ -456,6 +494,50 @@ main{padding:16px 13px 40px}
 
   </div>
 </section>
+
+<section id="buyerDashboard" class="buyer-dashboard">
+  <aside class="buyer-sidebar">
+    <h2>🛒 AK27 Buyer</h2>
+    <button type="button" onclick="showBuyerSection('overview')">Dashboard</button>
+    <button type="button" onclick="document.getElementById('marketplace').scrollIntoView();showBuyerView(false)">Browse Marketplace</button>
+    <button type="button" onclick="openMyPurchaseRequests()">My Purchases</button>
+    <button type="button" onclick="openAK27Messages()">Messages</button>
+    <button type="button" onclick="showBuyerSection('profile')">My Profile</button>
+    <button type="button" onclick="showBuyerView(false)">Marketplace home</button>
+    <button type="button" onclick="ak27Logout()">Logout</button>
+  </aside>
+  <div class="buyer-content">
+    <section id="buyerOverview">
+      <div class="buyer-welcome">
+        <h1>Welcome to Your Buyer Dashboard</h1>
+        <p>Discover farm products and livestock, communicate with sellers, and track your purchase requests.</p>
+      </div>
+      <div class="buyer-stats">
+        <div class="buyer-stat"><strong>Marketplace</strong><span>Explore active listings</span></div>
+        <div class="buyer-stat"><strong>Purchases</strong><span>Track your requests</span></div>
+        <div class="buyer-stat"><strong>Messages</strong><span>Contact sellers privately</span></div>
+      </div>
+      <div class="buyer-panel">
+        <h3>Quick Actions</h3>
+        <div class="buyer-actions">
+          <button type="button" onclick="showBuyerView(false);document.getElementById('marketplace').scrollIntoView()">Browse Marketplace</button>
+          <button type="button" onclick="openMyPurchaseRequests()">My Purchases</button>
+          <button type="button" onclick="openAK27Messages()">Open Messages</button>
+        </div>
+      </div>
+      <div class="buyer-panel">
+        <h3>How buying works</h3>
+        <p>Send a purchase request on an active listing. The seller can accept or reject it. A request becomes an order only after the seller accepts it; AK27 does not collect payment.</p>
+      </div>
+    </section>
+    <section id="buyerProfile" hidden>
+      <h2>My Profile</h2>
+      <p id="buyerProfileEmail"></p>
+      <p>Your registered account details are managed securely by AK27.</p>
+    </section>
+  </div>
+</section>
+
 </main>
 
 <footer class="footer">
@@ -1005,11 +1087,12 @@ function updateAccountDisplay(user){
   const messagesButton=document.getElementById('messagesButton');
   const purchasesButton=document.getElementById('myPurchaseRequestsButton');
   if(messagesButton)messagesButton.classList.toggle('hidden',!user);
-  if(purchasesButton)purchasesButton.classList.toggle('hidden',!user);
+  if(purchasesButton)purchasesButton.classList.add('hidden');
   startAK27UnreadNotifications(user);
 
   if(user){
     userInfo.textContent=user.email||'AK27 member';
+    userInfo.title=user.email||'AK27 member';
     userInfo.classList.remove('hidden');
     loginButton.classList.add('hidden');
     registerButton.classList.add('hidden');
@@ -1286,28 +1369,44 @@ async function ak27Logout() {
   alert('You have been logged out.');
 }
 
-/* AK27 FARMER VIEW SWITCHING */
+/* AK27 ROLE-BASED DASHBOARD SWITCHING */
 
 let ak27FarmerId = null;
+let ak27BuyerId = null;
+let ak27CurrentRole = null;
 
 function showFarmerView(showDashboard) {
   document.body.classList.toggle('farmer-mode', showDashboard);
-  document.getElementById('myDashboardButton')
-    .classList.toggle('hidden', showDashboard || !ak27FarmerId);
+  document.body.classList.remove('buyer-mode');
+  document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId));
   window.scrollTo(0, 0);
 }
 
-/* AK27 FARMER ROLE CHECK */
+function showBuyerView(showDashboard) {
+  document.body.classList.toggle('buyer-mode', showDashboard);
+  document.body.classList.remove('farmer-mode');
+  document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId));
+  window.scrollTo(0, 0);
+}
 
+function showBuyerSection(section) {
+  ['overview','profile'].forEach(name=>{
+    const element=document.getElementById('buyer'+name.charAt(0).toUpperCase()+name.slice(1));
+    if(element)element.hidden=name!==section;
+  });
+}
+
+/* Detect account role and open the matching dashboard */
 async function refreshAK27FarmerDashboard(user) {
-  // Same farmer as before: leave the screen as it is.
-  if (user && user.id === ak27FarmerId) return;
+  if (user && user.id === ak27FarmerId && ak27CurrentRole === 'farmer') return;
+  if (user && user.id === ak27BuyerId && ak27CurrentRole === 'buyer') return;
 
-  // Logged out, or a different person: close the dashboard.
-  if (ak27FarmerId) {
-    ak27FarmerId = null;
-    showFarmerView(false);
-  }
+  ak27FarmerId = null;
+  ak27BuyerId = null;
+  ak27CurrentRole = null;
+  document.body.classList.remove('farmer-mode','buyer-mode');
+  document.getElementById('myDashboardButton').classList.add('hidden');
+  document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
 
   if (!user || !window.supabaseClient) return;
 
@@ -1322,10 +1421,22 @@ async function refreshAK27FarmerDashboard(user) {
     return;
   }
 
-  if (data && data.role === 'farmer') {
+  if (data?.role === 'farmer') {
     ak27FarmerId = user.id;
+    ak27CurrentRole = 'farmer';
+    document.getElementById('myDashboardButton').classList.remove('hidden');
+    document.getElementById('myDashboardButton').textContent='My dashboard';
     showFarmerSection('overview');
     showFarmerView(true);
+  } else if (data?.role === 'buyer') {
+    document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');
+    ak27BuyerId = user.id;
+    ak27CurrentRole = 'buyer';
+    document.getElementById('myDashboardButton').classList.remove('hidden');
+    document.getElementById('myDashboardButton').textContent='My dashboard';
+    document.getElementById('buyerProfileEmail').textContent=user.email||'Email not available';
+    showBuyerSection('overview');
+    showBuyerView(true);
   }
 }
 

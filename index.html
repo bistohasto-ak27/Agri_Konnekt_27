@@ -181,7 +181,7 @@ main{padding:16px 13px 40px}
     <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
     <button type="button" class="secondary hidden" id="myDashboardButton" onclick="showFarmerView(true)">My dashboard</button>
-    <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()">Messages</button>
+    <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()" aria-label="Messages">Messages <span id="messagesBadge" hidden style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1">0</span></button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
   </div>
 </div>
@@ -630,6 +630,70 @@ function showInfo(title,html){document.getElementById('dialogTitle').textContent
 /* AK27 PRIVATE LISTING ENQUIRIES */
 let ak27CurrentConversationId = null;
 let ak27CurrentUser = null;
+let ak27UnreadChannel = null;
+let ak27UnreadRefreshTimer = null;
+
+async function getAK27UnreadCounts(user, conversations) {
+  const counts = new Map();
+  if (!user || !conversations?.length) return counts;
+  const ids = conversations.map(item => item.id);
+  const { data, error } = await window.supabaseClient.from("listing_messages")
+    .select("conversation_id,created_at")
+    .in("conversation_id", ids)
+    .neq("sender_id", user.id);
+  if (error) throw error;
+  const byId = new Map(conversations.map(item => [item.id, item]));
+  (data || []).forEach(message => {
+    const conversation = byId.get(message.conversation_id);
+    if (!conversation) return;
+    const readAt = conversation.buyer_id === user.id ? conversation.buyer_last_read_at : conversation.seller_last_read_at;
+    if (!readAt || new Date(message.created_at) > new Date(readAt)) {
+      counts.set(message.conversation_id, (counts.get(message.conversation_id) || 0) + 1);
+    }
+  });
+  return counts;
+}
+
+async function refreshAK27UnreadCount() {
+  const user = ak27CurrentUser;
+  const badge = document.getElementById("messagesBadge");
+  if (!badge) return;
+  if (!user || !window.supabaseClient) { badge.hidden = true; return; }
+  try {
+    const { data, error } = await window.supabaseClient.from("listing_conversations")
+      .select("id,buyer_id,seller_id,buyer_last_read_at,seller_last_read_at");
+    if (error) throw error;
+    const counts = await getAK27UnreadCounts(user, data || []);
+    const total = [...counts.values()].reduce((sum, value) => sum + value, 0);
+    badge.textContent = total > 99 ? "99+" : String(total);
+    badge.hidden = total === 0;
+    badge.setAttribute("aria-label", total + " unread messages");
+    const button = document.getElementById("messagesButton");
+    if (button) button.title = total ? total + " unread message(s)" : "Messages";
+  } catch (error) {
+    console.warn("AK27 unread message count could not be refreshed:", error);
+  }
+}
+
+function startAK27UnreadNotifications(user) {
+  if (ak27UnreadRefreshTimer) { clearInterval(ak27UnreadRefreshTimer); ak27UnreadRefreshTimer = null; }
+  if (ak27UnreadChannel && window.supabaseClient) {
+    window.supabaseClient.removeChannel(ak27UnreadChannel);
+    ak27UnreadChannel = null;
+  }
+  ak27CurrentUser = user || null;
+  const badge = document.getElementById("messagesBadge");
+  if (!user) { if (badge) badge.hidden = true; return; }
+  refreshAK27UnreadCount();
+  ak27UnreadRefreshTimer = setInterval(refreshAK27UnreadCount, 15000);
+  if (window.supabaseClient?.channel) {
+    ak27UnreadChannel = window.supabaseClient.channel("ak27-unread-" + user.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "listing_messages" }, payload => {
+        if (payload?.new?.sender_id !== user.id) refreshAK27UnreadCount();
+      })
+      .subscribe();
+  }
+}
 
 function ak27MessageNode(tag, text, className) {
   const node=document.createElement(tag);
@@ -669,6 +733,7 @@ async function openAK27Messages() {
   const {data:{user},error}=await client.auth.getUser();
   if(error||!user){openAuth('login');return;}
   ak27CurrentUser=user;
+  refreshAK27UnreadCount();
   ak27CurrentConversationId=null;
   document.getElementById('conversationPanel').hidden=true;
   document.getElementById('conversationList').hidden=false;
@@ -683,20 +748,22 @@ async function loadAK27Conversations(){
   list.replaceChildren();
   try{
     const {data,error}=await client.from('listing_conversations')
-      .select('id,listing_id,buyer_id,seller_id,created_at,listings(title)')
+      .select('id,listing_id,buyer_id,seller_id,created_at,buyer_last_read_at,seller_last_read_at,listings(title)')
       .order('created_at',{ascending:false});
     if(error)throw error;
     if(!data?.length){
       document.getElementById('messagesStatus').textContent='No conversations yet. Use Seller enquiry on an active listing to start one.';
       return;
     }
+    const unreadCounts=await getAK27UnreadCounts(ak27CurrentUser,data);
     document.getElementById('messagesStatus').textContent=data.length+' conversation(s). Only the buyer and seller can access these messages.';
     data.forEach(item=>{
       const isBuyer=item.buyer_id===ak27CurrentUser.id;
       const title=item.listings?.title||'Marketplace listing';
       const button=document.createElement('button');
       button.type='button';button.className='secondary';button.style.textAlign='left';
-      button.textContent=title+' · '+(isBuyer?'Seller conversation':'Buyer enquiry');
+      const unread=unreadCounts.get(item.id)||0;
+      button.textContent=title+' · '+(isBuyer?'Seller conversation':'Buyer enquiry')+(unread?' · '+unread+' unread':'');
       button.addEventListener('click',()=>openAK27Conversation(item.id,title));
       list.appendChild(button);
     });
@@ -712,7 +779,14 @@ async function openAK27Conversation(conversationId,title){
   document.getElementById('conversationList').hidden=true;
   document.getElementById('conversationPanel').hidden=false;
   document.getElementById('messagesStatus').textContent='Private conversation';
+  const {data:conversation,error:conversationError}=await client.from('listing_conversations')
+    .select('buyer_id,seller_id').eq('id',conversationId).single();
+  if(conversationError){document.getElementById('messagesStatus').textContent='Could not update read status: '+conversationError.message;return;}
+  const readColumn=conversation.buyer_id===ak27CurrentUser.id?'buyer_last_read_at':'seller_last_read_at';
+  const {error:readError}=await client.from('listing_conversations').update({[readColumn]:new Date().toISOString()}).eq('id',conversationId);
+  if(readError){document.getElementById('messagesStatus').textContent='Could not mark conversation as read: '+readError.message;return;}
   await loadAK27Thread();
+  await refreshAK27UnreadCount();
 }
 
 async function loadAK27Thread(){
@@ -844,6 +918,7 @@ function updateAccountDisplay(user){
   const logoutButton=document.getElementById('logoutButton');
   const messagesButton=document.getElementById('messagesButton');
   if(messagesButton)messagesButton.classList.toggle('hidden',!user);
+  startAK27UnreadNotifications(user);
 
   if(user){
     userInfo.textContent=user.email||'AK27 member';

@@ -614,7 +614,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
    <section id="professionalPremium" hidden><h2>Professional Plus membership</h2><div id="professionalBillingPanel" class="billing-panel">Loading membership...</div><button type="button" class="secondary" onclick="showProfessionalSection('overview')">Back to dashboard</button></section>
   <section id="professionalRequests" hidden>
    <h2>Service Requests</h2><p>Review requests from farmers and other AK27 members.</p>
-   <div id="professionalRequestsMessage" role="status" style="margin:12px 0"></div><div id="professionalRequestsList" class="cards"></div>
+   <div class="toolbar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0"><div class="field"><label for="professionalRequestSearch">Search requests</label><input id="professionalRequestSearch" type="search" placeholder="Search service, details, location..."></div><div class="field"><label for="professionalRequestStatus">Filter by status</label><select id="professionalRequestStatus"><option value="all">All statuses</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></div><div id="professionalRequestsMessage" role="status" style="margin:12px 0"></div><div id="professionalRequestsList" class="cards"></div>
   </section>
  </div>
 </section><section id="adminDashboard" class="admin-dashboard"><aside class="admin-sidebar"><h2>AK27 Administrator</h2><button onclick="showAdminSection('overview')">Overview</button><button onclick="showAdminSection('professionals')">Professional verification</button><button onclick="showAdminSection('services')">Service moderation</button><button onclick="openAK27AdminFinance()">Subscriptions & payments</button><button onclick="showAdminView(false)">Marketplace home</button><button onclick="ak27Logout()">Logout</button></aside><div><section id="adminOverview"><h1>Administrator Dashboard</h1><p>Professional verification and service publication controls.</p><div class="admin-stats"><div class="admin-stat"><strong id="adminTotalProfessionals">—</strong>Professionals</div><div class="admin-stat"><strong id="adminPendingProfessionals">—</strong>Pending</div><div class="admin-stat"><strong id="adminVerifiedProfessionals">—</strong>Verified</div><div class="admin-stat"><strong id="adminTotalServices">—</strong>Services</div></div><p id="adminStatus"></p></section><section id="adminProfessionals" hidden><h2>Professional verification</h2><div id="adminProfessionalsList"></div></section><section id="adminServices" hidden><h2>Service moderation</h2><div id="adminServicesList"></div></section><section id="adminFinance" hidden><h2>Subscriptions & payments</h2><div class="billing-grid"><div class="admin-stat"><strong id="financeActiveCount">—</strong>Active subscriptions</div><div class="admin-stat"><strong id="financePendingCount">—</strong>Payments awaiting review</div><div class="admin-stat"><strong id="financeConfirmedTotal">—</strong>Confirmed payments (USD)</div></div><div id="adminPaymentsList" style="margin-top:14px">Loading payment records...</div><button type="button" class="secondary" onclick="closeAK27AdminFinance()">Back to overview</button></section></div></section>
@@ -1501,6 +1501,7 @@ let ak27ProfessionalId = null;
 let ak27AdminId = null;
 let ak27ProviderProfile = null;
 let ak27ProfessionalPlusActive = false;
+let ak27ProfessionalRequestCache = [];
 
 function showFarmerView(showDashboard) {
   document.body.classList.toggle('farmer-mode', showDashboard);
@@ -1627,7 +1628,7 @@ async function loadProfessionalInsights(){
  ]);
  if(services.error||requests.error){box.textContent='Could not load insights: '+(services.error||requests.error).message;return;}
  const ss=services.data||[],rr=requests.data||[],total=rr.length,pending=rr.filter(x=>x.status==='pending').length,accepted=rr.filter(x=>x.status==='accepted').length,completed=rr.filter(x=>x.status==='completed').length,featured=ss.filter(x=>x.is_featured&&x.featured_until&&new Date(x.featured_until)>new Date()).length,rate=total?Math.round(completed/total*100):0;
- const metrics=[['Total services',ss.length],['Published services',ss.filter(x=>x.is_active).length],['Featured services',featured],['Enquiries received',total],['Pending enquiries',pending],['Accepted enquiries',accepted],['Completed enquiries',completed],['Completion rate',rate+'%']];
+ const declined=rr.filter(x=>x.status==='declined').length;const metrics=[['Total services',ss.length],['Published services',ss.filter(x=>x.is_active).length],['Featured services',featured],['Enquiries received',total],['Pending enquiries',pending],['Accepted enquiries',accepted],['Declined enquiries',declined],['Completed enquiries',completed],['Completion rate',rate+'%']];
  box.innerHTML=metrics.map(([label,value])=>'<article class="card"><p class="muted">'+label+'</p><h2>'+value+'</h2></article>').join('')+'<p class="status-note">Insights are calculated from service listings and enquiries recorded in AK27. Sales and revenue analytics will be added when transaction records are available.</p>';
 }
 
@@ -1652,17 +1653,45 @@ async function loadProfessionalServices(){
 }
 async function loadProfessionalRequests(){
  const box=document.getElementById('professionalRequestsList'),msg=document.getElementById('professionalRequestsMessage');
+ if(!ak27ProviderProfile?.id){msg.textContent='Professional profile is not loaded.';box.innerHTML='';return;}
  box.innerHTML='<div class="empty">Loading requests...</div>';
- const {data,error}=await window.supabaseClient.from('service_requests').select('id,requester_id,offering_id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
- if(error){msg.textContent=error.message;box.innerHTML='';return;}
- msg.textContent=(data||[]).length+' request(s) received.';
- box.innerHTML='';
- if(!data?.length){box.innerHTML='<div class="empty">No service requests yet.</div>';return;}
- data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'No additional details')+'</p><p>Location: '+esc(item.location||'Not specified')+'</p><p>Preferred date: '+esc(item.preferred_date||'Flexible')+'</p><div class="purchase-request-actions"></div>';const actions=el.querySelector('.purchase-request-actions');if(item.status==='pending'){const b=document.createElement('button');b.textContent='Accept';b.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(b);}if(item.status==='accepted'){const b=document.createElement('button');b.textContent='Mark completed';b.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(b);}box.appendChild(el);});
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,requester_id,offering_id,description,location,preferred_date,status,provider_response,created_at,updated_at,service_offerings(title)').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){msg.textContent='Could not load requests: '+error.message;box.innerHTML='';return;}
+ ak27ProfessionalRequestCache=data||[];
+ const search=document.getElementById('professionalRequestSearch'),filter=document.getElementById('professionalRequestStatus');
+ const render=()=>{
+  const term=(search?.value||'').trim().toLowerCase(),status=filter?.value||'all';
+  const rows=ak27ProfessionalRequestCache.filter(item=>(status==='all'||item.status===status)&&[item.service_offerings?.title,item.description,item.location,item.status,item.provider_response].some(v=>String(v||'').toLowerCase().includes(term)));
+  const counts=['pending','accepted','declined','completed','cancelled'].map(s=>s+': '+ak27ProfessionalRequestCache.filter(x=>x.status===s).length).join(' · ');
+  msg.textContent=ak27ProfessionalRequestCache.length+' total request(s) · '+counts+' · Showing '+rows.length+'.';
+  box.innerHTML='';
+  if(!rows.length){box.innerHTML='<div class="empty">No requests match this search or status filter.</div>';return;}
+  rows.forEach(item=>{
+   const el=document.createElement('article');el.className='card';
+   const statusTag=document.createElement('span');statusTag.className='tag';statusTag.textContent=item.status.replaceAll('_',' ');el.appendChild(statusTag);
+   const h=document.createElement('h3');h.textContent=item.service_offerings?.title||'Service request';el.appendChild(h);
+   const detail=document.createElement('p');detail.textContent=item.description||'No additional details';el.appendChild(detail);
+   const loc=document.createElement('p');loc.textContent='Location: '+(item.location||'Not specified');el.appendChild(loc);
+   const preferred=document.createElement('p');preferred.textContent='Preferred date: '+(item.preferred_date||'Flexible');el.appendChild(preferred);
+   const received=document.createElement('p');received.textContent='Received: '+(item.created_at?new Date(item.created_at).toLocaleString():'Date unavailable');el.appendChild(received);
+   if(item.provider_response){const response=document.createElement('p');response.className='status-note';response.textContent='Your response: '+item.provider_response;el.appendChild(response);}
+   const actions=document.createElement('div');actions.className='purchase-request-actions';
+   if(item.status==='pending'){
+    const accept=document.createElement('button');accept.type='button';accept.textContent='Accept request';accept.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(accept);
+    const decline=document.createElement('button');decline.type='button';decline.className='secondary';decline.textContent='Decline request';decline.onclick=()=>{const note=prompt('Optional message to the requester (maximum 2,000 characters):');if(note!==null&&note.length>2000){msg.textContent='Response is too long. Maximum 2,000 characters.';return;}updateServiceRequest(item.id,'declined',note===null?undefined:note.trim());};actions.appendChild(decline);
+   }
+   if(item.status==='accepted'){const done=document.createElement('button');done.type='button';done.textContent='Mark completed';done.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(done);}
+   el.appendChild(actions);box.appendChild(el);
+  });
+ };
+ if(search)search.oninput=render;if(filter)filter.onchange=render;render();
 }
-async function updateServiceRequest(id,status){
- const {error}=await window.supabaseClient.from('service_requests').update({status}).eq('id',id);
- const msg=document.getElementById('professionalRequestsMessage');msg.textContent=error?error.message:'Request updated: '+status+'.';if(!error)loadProfessionalRequests();
+async function updateServiceRequest(id,status,response){
+ const msg=document.getElementById('professionalRequestsMessage');
+ const payload={status};if(response!==undefined)payload.provider_response=response||null;
+ const {error}=await window.supabaseClient.from('service_requests').update(payload).eq('id',id).eq('provider_id',ak27ProviderProfile.id);
+ msg.textContent=error?'Could not update request: '+error.message:'Request updated to '+status+'.';
+ if(!error)await loadProfessionalRequests();
 }
 async function loadServiceDirectory(){
  const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
@@ -1685,11 +1714,21 @@ async function requestAK27Service(item){
 async function loadMyServiceRequests(){
  const box=document.getElementById('myServiceRequests'),msg=document.getElementById('myServiceRequestsMessage');
  box.innerHTML='<div class="empty">Loading your requests...</div>';
- const {data,error}=await window.supabaseClient.from('service_requests').select('id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('requester_id',ak27CurrentUser.id).order('created_at',{ascending:false});
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,description,location,preferred_date,status,provider_response,created_at,updated_at,service_offerings(title)').eq('requester_id',ak27CurrentUser.id).order('created_at',{ascending:false});
  if(error){msg.textContent=error.message;box.innerHTML='';return;}
  msg.textContent=(data||[]).length+' request(s).';box.innerHTML='';
  if(!data?.length){box.innerHTML='<div class="empty">You have not requested a professional service yet.</div>';return;}
- data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'')+'</p><p>'+esc(item.location||'Location not specified')+'</p>';if(item.status==='pending'||item.status==='accepted'){const b=document.createElement('button');b.className='secondary';b.textContent='Cancel request';b.onclick=async()=>{const {error}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id);if(error)alert(error.message);else loadMyServiceRequests();};el.appendChild(b);}box.appendChild(el);});
+ data.forEach(item=>{
+  const el=document.createElement('article');el.className='card';
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=item.status;el.appendChild(tag);
+  const h=document.createElement('h3');h.textContent=item.service_offerings?.title||'Service request';el.appendChild(h);
+  const desc=document.createElement('p');desc.textContent=item.description||'';el.appendChild(desc);
+  const loc=document.createElement('p');loc.textContent='Location: '+(item.location||'Location not specified');el.appendChild(loc);
+  if(item.provider_response){const response=document.createElement('p');response.className='status-note';response.textContent='Professional response: '+item.provider_response;el.appendChild(response);}
+  const updated=document.createElement('p');updated.textContent='Last updated: '+(item.updated_at?new Date(item.updated_at).toLocaleString():'Not available');el.appendChild(updated);
+  if(item.status==='pending'||item.status==='accepted'){const b=document.createElement('button');b.className='secondary';b.textContent='Cancel request';b.onclick=async()=>{if(!confirm('Cancel this service request?'))return;const {error}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id);if(error)alert(error.message);else loadMyServiceRequests();};el.appendChild(b);}
+  box.appendChild(el);
+ });
 }
 async function showFarmerSection(section) {
   const sections=['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages'];

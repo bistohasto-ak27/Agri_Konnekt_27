@@ -235,7 +235,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <span id="userInfo" class="hidden"></span>
     <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
-    <button type="button" class="secondary hidden" id="myDashboardButton" onclick="ak27CurrentRole==='buyer'?showBuyerView(true):showFarmerView(true)">My dashboard</button>
+    <button type="button" class="secondary hidden" id="myDashboardButton" onclick="ak27CurrentRole==='buyer'?showBuyerView(true):(ak27CurrentRole==='professional'?showProfessionalView(true):showFarmerView(true))">My dashboard</button>
     <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()" aria-label="Messages">Messages <span id="messagesBadge" hidden style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1">0</span></button>
     <button type="button" class="secondary hidden" id="myPurchaseRequestsButton" onclick="openMyPurchaseRequests()">My Purchases</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
@@ -1460,15 +1460,15 @@ let ak27ProviderProfile = null;
 
 function showFarmerView(showDashboard) {
   document.body.classList.toggle('farmer-mode', showDashboard);
-  document.body.classList.remove('buyer-mode');
-  document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId));
+  document.body.classList.remove('buyer-mode','professional-mode');
+  document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId && !ak27ProfessionalId));
   window.scrollTo(0, 0);
 }
 
 function showBuyerView(showDashboard) {
   document.body.classList.toggle('buyer-mode', showDashboard);
-  document.body.classList.remove('farmer-mode');
-  document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId));
+  document.body.classList.remove('farmer-mode','professional-mode');
+  document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId && !ak27ProfessionalId));
   window.scrollTo(0, 0);
 }
 

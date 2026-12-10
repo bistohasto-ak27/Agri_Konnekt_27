@@ -213,7 +213,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
 .professional-content button:not(.secondary){background:#293c58;color:#fff}
 @media(max-width:800px){.professional-dashboard{grid-template-columns:1fr}.professional-sidebar{display:grid;grid-template-columns:1fr 1fr}.professional-sidebar h2{grid-column:1/-1}.professional-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}}
 
-.admin-dashboard{display:none;grid-template-columns:220px minmax(0,1fr);gap:16px}body.admin-mode .admin-dashboard{display:grid}body.admin-mode main>:not(#adminDashboard),body.admin-mode .nav{display:none}.admin-sidebar{background:#173f35;color:white;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}.admin-sidebar button{background:#ffffff18;color:white;text-align:left}.admin-row{background:white;border:1px solid #d8e4df;border-radius:12px;padding:12px;margin:10px 0}.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.admin-stat{background:#f1f7f3;padding:14px;border-radius:12px}.admin-stat strong{display:block;font-size:1.5rem}@media(max-width:800px){.admin-dashboard{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:1fr 1fr}}</style>
+.admin-dashboard{display:none;grid-template-columns:220px minmax(0,1fr);gap:16px}body.admin-mode .admin-dashboard{display:grid}body.admin-mode main>:not(#adminDashboard),body.admin-mode .nav{display:none}.admin-sidebar{background:#173f35;color:white;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}.admin-sidebar button{background:#ffffff18;color:white;text-align:left}.admin-row{background:white;border:1px solid #d8e4df;border-radius:12px;padding:12px;margin:10px 0}.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.admin-stat{background:#f1f7f3;padding:14px;border-radius:12px}.admin-stat strong{display:block;font-size:1.5rem}@media(max-width:800px){.admin-dashboard{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:1fr 1fr}} .credential-box{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:14px;margin-top:14px}.credential-list{display:grid;gap:8px;margin-top:10px}.credential-item{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:10px}.credential-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.credential-actions button{padding:8px 10px;font-size:.82rem}.status-note{font-size:.83rem;color:var(--muted);margin-top:6px}</style>
 </head>
 
 <body>
@@ -584,6 +584,17 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <div class="field full"><label for="professionalBio">Professional introduction</label><textarea id="professionalBio" rows="3" maxlength="1000" placeholder="Describe your experience and services"></textarea></div>
     <div class="field full"><button type="submit">Save professional profile</button><p id="professionalProfileMessage" role="status"></p></div>
    </form>
+   <div class="credential-box">
+    <h3>Credential documents</h3>
+    <p class="status-note">Upload clear copies of qualifications, professional registration or relevant certificates. Accepted formats: PDF, JPG, PNG or WEBP. Maximum 10 MB per file. Documents are private and visible only to you and authorised AK27 administrators.</p>
+    <form id="credentialUploadForm" class="formgrid">
+     <div class="field"><label for="credentialType">Document type</label><select id="credentialType" required><option value="qualification">Qualification</option><option value="professional_registration">Professional registration / licence</option><option value="identity">Identity document</option><option value="certificate">Certificate</option><option value="other">Other supporting document</option></select></div>
+     <div class="field"><label for="credentialFile">Choose document</label><input id="credentialFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required></div>
+     <div class="field full"><button type="submit" id="credentialUploadButton">Upload document</button><p id="credentialUploadMessage" role="status"></p></div>
+    </form>
+    <h3 style="margin-top:15px">My submitted documents</h3><div id="myCredentialDocuments" class="credential-list">Loading documents...</div>
+    <h3 style="margin-top:15px">Verification feedback</h3><div id="myVerificationHistory" class="credential-list">Loading review history...</div>
+   </div>
   </section>
   <section id="professionalServices" hidden>
    <h2>My Services</h2><p>Services remain unpublished until your professional account is verified by AK27.</p>
@@ -1396,6 +1407,33 @@ document.getElementById('professionalProfileForm').addEventListener('submit',asy
  const {error}=await window.supabaseClient.from('service_providers').update(updates).eq('id',ak27ProviderProfile.id);
  msg.textContent=error?error.message:'Professional profile saved.';if(!error)ak27ProviderProfile={...ak27ProviderProfile,...updates};
 });
+async function loadMyCredentialDocuments(){
+ const box=document.getElementById('myCredentialDocuments'),history=document.getElementById('myVerificationHistory');
+ if(!box||!ak27ProviderProfile?.id||!window.supabaseClient)return;
+ const {data,error}=await window.supabaseClient.from('professional_documents').select('id,document_type,original_filename,review_status,review_note,created_at').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ box.innerHTML='';if(error){box.textContent='Could not load documents: '+error.message;}else if(!data?.length){box.textContent='No documents uploaded yet.';}else data.forEach(d=>{const x=document.createElement('div');x.className='credential-item';x.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename+' · '+d.review_status+(d.review_note?' · Feedback: '+d.review_note:'');box.appendChild(x);});
+ const {data:reviews,error:reviewError}=await window.supabaseClient.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ history.innerHTML='';if(reviewError){history.textContent='History unavailable: '+reviewError.message;}else if(!reviews?.length){history.textContent='No review decisions yet.';}else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+}
+document.getElementById('credentialUploadForm').addEventListener('submit',async e=>{
+ e.preventDefault();const msg=document.getElementById('credentialUploadMessage'),file=document.getElementById('credentialFile').files[0],button=document.getElementById('credentialUploadButton');
+ if(!file||!ak27ProviderProfile?.id){msg.textContent='Select a document and ensure your professional profile is loaded.';return;}
+ const allowed=['application/pdf','image/jpeg','image/png','image/webp'];
+ if(!allowed.includes(file.type)){msg.textContent='Unsupported file type. Upload PDF, JPG, PNG or WEBP.';return;}
+ if(file.size>10485760){msg.textContent='File exceeds the 10 MB limit.';return;}
+ button.disabled=true;button.textContent='Uploading...';
+ try{
+  const {data:{user},error:userError}=await window.supabaseClient.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in again.');
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+  const path=user.id+'/'+ak27ProviderProfile.id+'/'+crypto.randomUUID()+'-'+safeName;
+  const {error:uploadError}=await window.supabaseClient.storage.from('professional-credentials').upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:recordError}=await window.supabaseClient.from('professional_documents').insert({provider_id:ak27ProviderProfile.id,uploaded_by:user.id,document_type:document.getElementById('credentialType').value,original_filename:file.name,storage_path:path,mime_type:file.type,file_size_bytes:file.size,review_status:'pending'});
+  if(recordError){await window.supabaseClient.storage.from('professional-credentials').remove([path]);throw recordError;}
+  e.target.reset();msg.textContent='Document uploaded securely and submitted for review.';await loadMyCredentialDocuments();
+ }catch(err){msg.textContent='Upload failed: '+(err.message||'Please try again.');}
+ finally{button.disabled=false;button.textContent='Upload document';}
+});
 document.getElementById('professionalServiceForm').addEventListener('submit',async e=>{
  e.preventDefault();const msg=document.getElementById('professionalServiceMessage');
  const priceValue=document.getElementById('professionalServicePrice').value;
@@ -1485,11 +1523,71 @@ function showProfessionalView(showDashboard) {
 function showAdminView(show){document.body.classList.remove('farmer-mode','buyer-mode','professional-mode');document.body.classList.toggle('admin-mode',show);window.scrollTo(0,0);}
 function showAdminSection(s){['overview','professionals','services'].forEach(n=>{const e=document.getElementById('admin'+n[0].toUpperCase()+n.slice(1));if(e)e.hidden=n!==s;});if(s==='overview')loadAdminOverview();if(s==='professionals')loadAdminProfessionals();if(s==='services')loadAdminServices();}
 async function loadAdminOverview(){const client=window.supabaseClient;const status=document.getElementById('adminStatus');if(!client){status.textContent='Supabase connection unavailable.';return;}const [p,s]=await Promise.all([client.from('service_providers').select('id,verification_status'),client.from('service_offerings').select('id')]);if(p.error||s.error){status.textContent=(p.error||s.error).message;return;}document.getElementById('adminTotalProfessionals').textContent=p.data.length;document.getElementById('adminPendingProfessionals').textContent=p.data.filter(x=>x.verification_status==='pending').length;document.getElementById('adminVerifiedProfessionals').textContent=p.data.filter(x=>x.verification_status==='verified').length;document.getElementById('adminTotalServices').textContent=s.data.length;}
-async function loadAdminProfessionals(){const client=window.supabaseClient;const box=document.getElementById('adminProfessionalsList');box.textContent='Loading...';if(!client){box.textContent='Supabase connection unavailable.';return;}const {data,error}=await client.from('service_providers').select('id,business_name,provider_type,qualifications,service_area,verification_status').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No professional accounts.';return;}data.forEach(p=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(p.business_name||'AK27 professional')+'</b><p>'+esc(p.provider_type||'')+' · '+esc(p.qualifications||'Qualifications not supplied')+'</p><p>'+esc(p.service_area||'')+' · '+esc(p.verification_status)+'</p>';['verified','rejected','pending'].forEach(st=>{if(st===p.verification_status)return;const b=document.createElement('button');b.textContent=st==='verified'?'Verify':st==='rejected'?'Reject':'Return to pending';b.onclick=async()=>{const r=await client.from('service_providers').update({verification_status:st}).eq('id',p.id);if(r.error)alert(r.error.message);else{loadAdminProfessionals();loadAdminOverview();}};el.appendChild(b);});box.appendChild(el);});}
+async function openCredentialDocument(path){const {data,error}=await window.supabaseClient.storage.from('professional-credentials').createSignedUrl(path,300);if(error){alert('Could not open document: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}
+async function loadAdminProfessionals(){
+ const client=window.supabaseClient,box=document.getElementById('adminProfessionalsList');box.textContent='Loading professionals and credentials...';
+ if(!client){box.textContent='Supabase connection unavailable.';return;}
+ const {data,error}=await client.from('service_providers').select('id,business_name,provider_type,qualifications,service_area,verification_status').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}box.innerHTML='';
+ if(!data?.length){box.textContent='No professional accounts.';return;}
+ for(const p of data){
+  const el=document.createElement('article');el.className='admin-row';
+  const heading=document.createElement('b');heading.textContent=p.business_name||'AK27 professional';el.appendChild(heading);
+  const info=document.createElement('p');info.textContent=(p.provider_type||'')+' · '+(p.qualifications||'Qualifications not supplied');el.appendChild(info);
+  const state=document.createElement('p');state.textContent=(p.service_area||'Area not supplied')+' · Status: '+p.verification_status;el.appendChild(state);
+  const docs=document.createElement('div');docs.className='credential-box';docs.innerHTML='<b>Submitted credentials</b><div class="credential-list">Loading documents...</div>';el.appendChild(docs);
+  const docBox=docs.querySelector('.credential-list');
+  const {data:files,error:fileError}=await client.from('professional_documents').select('id,document_type,original_filename,storage_path,review_status,review_note,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  docBox.innerHTML='';
+  if(fileError){docBox.textContent='Could not load documents: '+fileError.message;}
+  else if(!files?.length){docBox.textContent='No documents submitted yet.';}
+  else files.forEach(d=>{
+   const item=document.createElement('div');item.className='credential-item';
+   const label=document.createElement('b');label.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;item.appendChild(label);
+   const status=document.createElement('p');status.textContent='Review status: '+d.review_status+(d.review_note?' · '+d.review_note:'');item.appendChild(status);
+   const actions=document.createElement('div');actions.className='credential-actions';
+   const view=document.createElement('button');view.type='button';view.className='secondary';view.textContent='View document';view.onclick=()=>openCredentialDocument(d.storage_path);actions.appendChild(view);
+   if(d.review_status==='pending'){
+    for(const decision of ['accepted','rejected']){
+     const b=document.createElement('button');b.type='button';b.textContent=decision==='accepted'?'Accept document':'Reject document';b.className=decision==='rejected'?'secondary':'';
+     b.onclick=async()=>{
+      const reason=decision==='rejected'?prompt('Enter the reason for rejecting this document:'):prompt('Optional review note:');
+      if(decision==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+      const {error:updateError}=await client.from('professional_documents').update({review_status:decision,review_note:reason?.trim()||null,reviewed_by:ak27AdminId,reviewed_at:new Date().toISOString()}).eq('id',d.id);
+      if(updateError){alert(updateError.message);return;}
+      const {error:auditError}=await client.from('professional_document_reviews').insert({document_id:d.id,admin_user_id:ak27AdminId,previous_status:d.review_status,new_status:decision,reason:reason?.trim()||null});
+      if(auditError)alert('Document status changed, but audit entry failed: '+auditError.message);
+      loadAdminProfessionals();
+     };actions.appendChild(b);
+    }
+   }
+   item.appendChild(actions);docBox.appendChild(item);
+  });
+  const history=document.createElement('div');history.className='credential-list';history.textContent='Loading verification history...';el.appendChild(history);
+  const {data:reviews,error:reviewError}=await client.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
+  history.innerHTML='';
+  if(reviewError)history.textContent='Review history unavailable: '+reviewError.message;
+  else if(!reviews?.length)history.textContent='No administrator decisions recorded yet.';
+  else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+  const actions=document.createElement('div');actions.className='credential-actions';
+  for(const st of ['verified','rejected','pending']){
+   if(st===p.verification_status)continue;
+   const b=document.createElement('button');b.type='button';b.textContent=st==='verified'?'Verify professional':st==='rejected'?'Reject application':'Return to pending';
+   b.onclick=async()=>{
+    const reason=st==='rejected'?prompt('Enter the reason for rejecting this professional application:'):prompt(st==='pending'?'Optional note for returning this application to pending:':'Optional verification note:');
+    if(st==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}
+    const {error:rpcError}=await client.rpc('ak27_admin_set_provider_verification',{p_provider_id:p.id,p_status:st,p_reason:reason?.trim()||null});
+    if(rpcError){alert(rpcError.message);return;}
+    await loadAdminProfessionals();await loadAdminOverview();
+   };actions.appendChild(b);
+  }
+  el.appendChild(actions);box.appendChild(el);
+ }
+}
 async function loadAdminServices(){const client=window.supabaseClient;const box=document.getElementById('adminServicesList');box.textContent='Loading...';if(!client){box.textContent='Supabase connection unavailable.';return;}const {data,error}=await client.from('service_offerings').select('id,title,is_active,service_providers!inner(business_name,verification_status)').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No service listings.';return;}data.forEach(s=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(s.title)+'</b><p>'+esc(s.service_providers?.business_name||'Professional')+' · '+esc(s.service_providers?.verification_status||'')+'</p><p>'+(s.is_active?'Active':'Inactive')+'</p>';const b=document.createElement('button');b.textContent=s.is_active?'Deactivate':'Activate';b.disabled=s.service_providers?.verification_status!=='verified'&&!s.is_active;b.onclick=async()=>{const r=await client.from('service_offerings').update({is_active:!s.is_active}).eq('id',s.id);if(r.error)alert(r.error.message);else{loadAdminServices();loadAdminOverview();}};el.appendChild(b);box.appendChild(el);});}
 function showProfessionalSection(section) {
   ['overview','profile','services','requests'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
-  if(section==='profile')loadProfessionalProfile();
+  if(section==='profile'){loadProfessionalProfile();loadMyCredentialDocuments();}
   if(section==='services')loadProfessionalServices();
   if(section==='requests')loadProfessionalRequests();
 }

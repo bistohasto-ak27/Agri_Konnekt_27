@@ -197,6 +197,22 @@ body.buyer-mode main>:not(#buyerDashboard),body.buyer-mode .nav{display:none}
  .buyer-sidebar h2{grid-column:1/-1}
  .buyer-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}
 }
+
+/* AK27 PROFESSIONAL DASHBOARD */
+.professional-dashboard{display:none;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+body.professional-mode .professional-dashboard{display:grid}
+body.professional-mode main>:not(#professionalDashboard),body.professional-mode .nav{display:none}
+.professional-sidebar{background:#293c58;color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:7px}
+.professional-sidebar button{background:#ffffff18;color:#fff;text-align:left;padding:11px}
+.professional-content{min-width:0}
+.professional-content h1,.professional-content h2,.professional-content h3{color:#293c58}
+.professional-welcome{background:linear-gradient(115deg,#e9eef6,#fff);border:1px solid #d6dfeb;border-radius:18px;padding:20px}
+.professional-panel,.professional-content>section:not(#professionalOverview){background:#fff;border:1px solid #d6dfeb;border-radius:17px;padding:18px}
+.professional-panel{margin-top:14px}
+.professional-actions{display:flex;gap:8px;flex-wrap:wrap}
+.professional-content button:not(.secondary){background:#293c58;color:#fff}
+@media(max-width:800px){.professional-dashboard{grid-template-columns:1fr}.professional-sidebar{display:grid;grid-template-columns:1fr 1fr}.professional-sidebar h2{grid-column:1/-1}.professional-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}}
+
 </style>
 </head>
 
@@ -463,12 +479,16 @@ body.buyer-mode main>:not(#buyerDashboard),body.buyer-mode .nav{display:none}
 
     <section id="farmerServices" hidden>
       <h2>Browse Services</h2>
-      <p>Find agricultural, veterinary and environmental health services.</p>
+      <p>Find agricultural, veterinary and environmental health services from verified AK27 professionals.</p>
+      <div id="serviceDirectoryMessage" role="status" aria-live="polite" style="margin:12px 0"></div>
+      <div id="serviceDirectory" class="cards"></div>
     </section>
 
     <section id="farmerRequests" hidden>
       <h2>My Requests</h2>
-      <p>Track and manage your service requests.</p>
+      <p>Track service requests sent to AK27 professionals.</p>
+      <div id="myServiceRequestsMessage" role="status" aria-live="polite" style="margin:12px 0"></div>
+      <div id="myServiceRequests" class="cards"></div>
     </section>
 
     <section id="farmerPurchaseRequests" hidden>
@@ -536,6 +556,51 @@ body.buyer-mode main>:not(#buyerDashboard),body.buyer-mode .nav{display:none}
       <p>Your registered account details are managed securely by AK27.</p>
     </section>
   </div>
+</section>
+
+
+<section id="professionalDashboard" class="professional-dashboard">
+ <aside class="professional-sidebar">
+  <h2>🧑‍⚕️ AK27 Professional</h2>
+  <button type="button" onclick="showProfessionalSection('overview')">Dashboard</button>
+  <button type="button" onclick="showProfessionalSection('profile')">Professional Profile</button>
+  <button type="button" onclick="showProfessionalSection('services')">My Services</button>
+  <button type="button" onclick="showProfessionalSection('requests')">Service Requests</button>
+  <button type="button" onclick="openAK27Messages()">Messages</button>
+  <button type="button" onclick="showProfessionalView(false)">Marketplace home</button>
+  <button type="button" onclick="ak27Logout()">Logout</button>
+ </aside>
+ <div class="professional-content">
+  <section id="professionalOverview">
+   <div class="professional-welcome"><h1>Professional Dashboard</h1><p>Manage your professional profile, publish services after verification, and respond to service requests.</p><p id="professionalVerificationNotice" style="margin-top:10px;font-weight:700"></p></div>
+   <div class="professional-panel"><h3>Quick actions</h3><div class="professional-actions"><button type="button" onclick="showProfessionalSection('services')">Manage services</button><button type="button" onclick="showProfessionalSection('requests')">View service requests</button><button type="button" class="secondary" onclick="openAK27Messages()">Messages</button></div></div>
+  </section>
+  <section id="professionalProfile" hidden>
+   <h2>Professional Profile</h2>
+   <form id="professionalProfileForm" class="formgrid">
+    <div class="field"><label for="professionalBusinessName">Business / professional name</label><input id="professionalBusinessName" maxlength="120" placeholder="Your practice or professional name"></div>
+    <div class="field"><label for="professionalQualifications">Qualifications / registration</label><input id="professionalQualifications" maxlength="300" placeholder="Relevant qualifications"></div>
+    <div class="field"><label for="professionalServiceArea">Service area</label><input id="professionalServiceArea" maxlength="160" placeholder="District, province or areas served"></div>
+    <div class="field full"><label for="professionalBio">Professional introduction</label><textarea id="professionalBio" rows="3" maxlength="1000" placeholder="Describe your experience and services"></textarea></div>
+    <div class="field full"><button type="submit">Save professional profile</button><p id="professionalProfileMessage" role="status"></p></div>
+   </form>
+  </section>
+  <section id="professionalServices" hidden>
+   <h2>My Services</h2><p>Services remain unpublished until your professional account is verified by AK27.</p>
+   <form id="professionalServiceForm" class="formgrid professional-panel">
+    <div class="field full"><label for="professionalServiceTitle">Service title *</label><input id="professionalServiceTitle" required maxlength="120" placeholder="e.g. Livestock health consultation"></div>
+    <div class="field"><label for="professionalServiceCategory">Category *</label><select id="professionalServiceCategory" required><option value="veterinary_care">Veterinary care</option><option value="dehorning">Dehorning</option><option value="ox_taming_training">Ox-taming and training</option><option value="castration">Castration</option><option value="animal_health">Animal health</option><option value="disease_control">Disease control</option><option value="environmental_health">Environmental health</option><option value="water_sanitation">Water and sanitation</option><option value="waste_management">Waste management</option><option value="agricultural_extension">Agricultural extension</option><option value="other">Other</option></select></div>
+    <div class="field"><label for="professionalServicePrice">Price (USD, optional)</label><input id="professionalServicePrice" type="number" min="0" step="0.01" placeholder="Leave blank for quotation"></div>
+    <div class="field full"><label for="professionalServiceDescription">Description</label><textarea id="professionalServiceDescription" rows="3" maxlength="1500" placeholder="Explain what the service includes"></textarea></div>
+    <div class="field full"><button type="submit">Add service</button><p id="professionalServiceMessage" role="status"></p></div>
+   </form>
+   <div id="professionalServicesList" class="cards" style="margin-top:14px"></div>
+  </section>
+  <section id="professionalRequests" hidden>
+   <h2>Service Requests</h2><p>Review requests from farmers and other AK27 members.</p>
+   <div id="professionalRequestsMessage" role="status" style="margin:12px 0"></div><div id="professionalRequestsList" class="cards"></div>
+  </section>
+ </div>
 </section>
 
 </main>
@@ -1325,6 +1390,22 @@ async function initialiseAK27Auth(){
 }
 
 initialiseAK27Auth();
+
+document.getElementById('professionalProfileForm').addEventListener('submit',async e=>{
+ e.preventDefault();const msg=document.getElementById('professionalProfileMessage');
+ const updates={business_name:document.getElementById('professionalBusinessName').value.trim()||null,qualifications:document.getElementById('professionalQualifications').value.trim()||null,service_area:document.getElementById('professionalServiceArea').value.trim()||null,bio:document.getElementById('professionalBio').value.trim()||null};
+ const {error}=await window.supabaseClient.from('service_providers').update(updates).eq('id',ak27ProviderProfile.id);
+ msg.textContent=error?error.message:'Professional profile saved.';if(!error)ak27ProviderProfile={...ak27ProviderProfile,...updates};
+});
+document.getElementById('professionalServiceForm').addEventListener('submit',async e=>{
+ e.preventDefault();const msg=document.getElementById('professionalServiceMessage');
+ const priceValue=document.getElementById('professionalServicePrice').value;
+ const payload={provider_id:ak27ProviderProfile.id,title:document.getElementById('professionalServiceTitle').value.trim(),category:document.getElementById('professionalServiceCategory').value,description:document.getElementById('professionalServiceDescription').value.trim()||null,price:priceValue===''?null:Number(priceValue),is_active:false};
+ const {error}=await window.supabaseClient.from('service_offerings').insert(payload);
+ msg.textContent=error?error.message:'Service saved. It will be reviewed and can be published after verification.';
+ if(!error){e.target.reset();loadProfessionalServices();}
+});
+
   /* AK27 FARMER DASHBOARD MENU */
 
 function showFarmerSection(section) {
@@ -1374,6 +1455,8 @@ async function ak27Logout() {
 let ak27FarmerId = null;
 let ak27BuyerId = null;
 let ak27CurrentRole = null;
+let ak27ProfessionalId = null;
+let ak27ProviderProfile = null;
 
 function showFarmerView(showDashboard) {
   document.body.classList.toggle('farmer-mode', showDashboard);
@@ -1389,55 +1472,111 @@ function showBuyerView(showDashboard) {
   window.scrollTo(0, 0);
 }
 
+
 function showBuyerSection(section) {
-  ['overview','profile'].forEach(name=>{
-    const element=document.getElementById('buyer'+name.charAt(0).toUpperCase()+name.slice(1));
-    if(element)element.hidden=name!==section;
-  });
+  ['overview','profile'].forEach(name=>{const el=document.getElementById('buyer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
 }
-
-/* Detect account role and open the matching dashboard */
-async function refreshAK27FarmerDashboard(user) {
-  if (user && user.id === ak27FarmerId && ak27CurrentRole === 'farmer') return;
-  if (user && user.id === ak27BuyerId && ak27CurrentRole === 'buyer') return;
-
-  ak27FarmerId = null;
-  ak27BuyerId = null;
-  ak27CurrentRole = null;
+function showProfessionalView(showDashboard) {
+  document.body.classList.toggle('professional-mode',showDashboard);
   document.body.classList.remove('farmer-mode','buyer-mode');
-  document.getElementById('myDashboardButton').classList.add('hidden');
-  document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
-
-  if (!user || !window.supabaseClient) return;
-
-  const { data, error } = await window.supabaseClient
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error('AK27 role check failed:', error);
-    return;
-  }
-
-  if (data?.role === 'farmer') {
-    ak27FarmerId = user.id;
-    ak27CurrentRole = 'farmer';
-    document.getElementById('myDashboardButton').classList.remove('hidden');
-    document.getElementById('myDashboardButton').textContent='My dashboard';
-    showFarmerSection('overview');
-    showFarmerView(true);
-  } else if (data?.role === 'buyer') {
-    document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');
-    ak27BuyerId = user.id;
-    ak27CurrentRole = 'buyer';
-    document.getElementById('myDashboardButton').classList.remove('hidden');
-    document.getElementById('myDashboardButton').textContent='My dashboard';
-    document.getElementById('buyerProfileEmail').textContent=user.email||'Email not available';
-    showBuyerSection('overview');
-    showBuyerView(true);
-  }
+  document.getElementById('myDashboardButton').classList.toggle('hidden',showDashboard||(!ak27FarmerId&&!ak27BuyerId&&!ak27ProfessionalId));
+  window.scrollTo(0,0);
+}
+function showProfessionalSection(section) {
+  ['overview','profile','services','requests'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='profile')loadProfessionalProfile();
+  if(section==='services')loadProfessionalServices();
+  if(section==='requests')loadProfessionalRequests();
+}
+async function loadProfessionalProfile(){
+ const box=document.getElementById('professionalProfileMessage');
+ const {data,error}=await window.supabaseClient.from('service_providers').select('*').eq('id',ak27ProviderProfile?.id||'').maybeSingle();
+ if(error){box.textContent=error.message;return;}
+ if(!data)return;
+ ak27ProviderProfile=data;
+ document.getElementById('professionalBusinessName').value=data.business_name||'';
+ document.getElementById('professionalQualifications').value=data.qualifications||'';
+ document.getElementById('professionalServiceArea').value=data.service_area||'';
+ document.getElementById('professionalBio').value=data.bio||'';
+}
+async function loadProfessionalServices(){
+ const box=document.getElementById('professionalServicesList');box.innerHTML='<div class="empty">Loading your services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('*').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not added any services yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+(item.is_active?'Published':'Awaiting verification')+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'No description provided')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div>';box.appendChild(el);});
+}
+async function loadProfessionalRequests(){
+ const box=document.getElementById('professionalRequestsList'),msg=document.getElementById('professionalRequestsMessage');
+ box.innerHTML='<div class="empty">Loading requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,requester_id,offering_id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s) received.';
+ box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">No service requests yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'No additional details')+'</p><p>Location: '+esc(item.location||'Not specified')+'</p><p>Preferred date: '+esc(item.preferred_date||'Flexible')+'</p><div class="purchase-request-actions"></div>';const actions=el.querySelector('.purchase-request-actions');if(item.status==='pending'){const b=document.createElement('button');b.textContent='Accept';b.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(b);}if(item.status==='accepted'){const b=document.createElement('button');b.textContent='Mark completed';b.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(b);}box.appendChild(el);});
+}
+async function updateServiceRequest(id,status){
+ const {error}=await window.supabaseClient.from('service_requests').update({status}).eq('id',id);
+ const msg=document.getElementById('professionalRequestsMessage');msg.textContent=error?error.message:'Request updated: '+status+'.';if(!error)loadProfessionalRequests();
+}
+async function loadServiceDirectory(){
+ const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
+ box.innerHTML='<div class="empty">Loading verified services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,service_providers!inner(id,business_name,provider_type,service_area,verification_status)').eq('is_active',true).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ box.innerHTML='';
+ const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
+ msg.textContent=services.length+' verified service(s) available.';
+ if(!services.length){box.innerHTML='<div class="empty">No verified professional services are published yet. Please check again later.</div>';return;}
+ services.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p>Provider: '+esc(item.service_providers.business_name||'AK27 professional')+'</p><p>Area: '+esc(item.service_providers.service_area||'Not specified')+'</p><div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);});
+}
+async function requestAK27Service(item){
+ if(!ak27CurrentUser){alert('Please log in to request a professional service.');document.getElementById('authDialog').showModal();return;}
+ const description=prompt('Describe the help you need:');if(!description||!description.trim())return;
+ const location=prompt('Where is the service required?')||'';
+ const {error}=await window.supabaseClient.from('service_requests').insert({requester_id:ak27CurrentUser.id,provider_id:item.provider_id,offering_id:item.id,description:description.trim(),location:location.trim()||null});
+ if(error)alert('Could not send request: '+error.message);else alert('Service request sent to the verified professional.');
+}
+async function loadMyServiceRequests(){
+ const box=document.getElementById('myServiceRequests'),msg=document.getElementById('myServiceRequestsMessage');
+ box.innerHTML='<div class="empty">Loading your requests...</div>';
+ const {data,error}=await window.supabaseClient.from('service_requests').select('id,description,location,preferred_date,status,created_at,service_offerings(title)').eq('requester_id',ak27CurrentUser.id).order('created_at',{ascending:false});
+ if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ msg.textContent=(data||[]).length+' request(s).';box.innerHTML='';
+ if(!data?.length){box.innerHTML='<div class="empty">You have not requested a professional service yet.</div>';return;}
+ data.forEach(item=>{const el=document.createElement('article');el.className='card';el.innerHTML='<span class="tag">'+esc(item.status)+'</span><h3>'+esc(item.service_offerings?.title||'Service request')+'</h3><p>'+esc(item.description||'')+'</p><p>'+esc(item.location||'Location not specified')+'</p>';if(item.status==='pending'||item.status==='accepted'){const b=document.createElement('button');b.className='secondary';b.textContent='Cancel request';b.onclick=async()=>{const {error}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id);if(error)alert(error.message);else loadMyServiceRequests();};el.appendChild(b);}box.appendChild(el);});
+}
+async function showFarmerSection(section) {
+  const sections=['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages'];
+  sections.forEach(name=>{const el=document.getElementById('farmer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
+  if(section==='services')loadServiceDirectory();
+  if(section==='requests')loadMyServiceRequests();
+}
+async function ak27Logout(){if(!window.supabaseClient){alert('Authentication is unavailable. Please refresh the page.');return;}const {error}=await window.supabaseClient.auth.signOut();if(error){alert(error.message);return;}refreshAK27FarmerDashboard(null);alert('You have been logged out.');}
+async function refreshAK27FarmerDashboard(user) {
+ if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
+ if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
+ if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
+ ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
+ document.body.classList.remove('farmer-mode','buyer-mode','professional-mode');
+ document.getElementById('myDashboardButton').classList.add('hidden');document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
+ if(!user||!window.supabaseClient)return;
+ const {data,error}=await window.supabaseClient.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(error){console.error('AK27 role check failed:',error);return;}
+ if(data?.role==='farmer'){
+  ak27FarmerId=user.id;ak27CurrentRole='farmer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showFarmerSection('overview');showFarmerView(true);
+ }else if(data?.role==='buyer'){
+  document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');ak27BuyerId=user.id;ak27CurrentRole='buyer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';document.getElementById('buyerProfileEmail').textContent=user.email||'Email not available';showBuyerSection('overview');showBuyerView(true);
+ }else if(data?.role==='professional'){
+  ak27ProfessionalId=user.id;ak27CurrentRole='professional';
+  const {data:provider,error:providerError}=await window.supabaseClient.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
+  if(providerError||!provider){console.error('AK27 professional profile unavailable:',providerError);return;}
+  ak27ProviderProfile=provider;document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
+  document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showProfessionalSection('overview');showProfessionalView(true);
+ }
 }
 
 if (window.supabaseClient) {

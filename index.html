@@ -1186,7 +1186,7 @@ if (window.supabaseClient) {
         'Price basis: per animal',
         'Health / vaccination: '+value('livestockHealth'),
         value('livestockDescription')
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
       const title=(animal+(breed?' - '+breed:'' )+' for sale').slice(0,120);
       const {data:listing,error}=await client.from('listings').insert({

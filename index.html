@@ -402,7 +402,21 @@ main{padding:16px 13px 40px}
 
     <section id="farmerLivestock" hidden>
       <h2>Sell Livestock</h2>
-      <p>List cattle, goats, sheep, poultry and other livestock.</p>
+      <p>Advertise cattle, goats, sheep, pigs, poultry and other animals to potential buyers.</p>
+      <form id="farmerLivestockForm" class="farmer-panel formgrid">
+        <div class="field"><label for="livestockType">Animal type *</label><select id="livestockType" required><option value="">Select animal type</option><option value="Cattle">Cattle</option><option value="Goats">Goats</option><option value="Sheep">Sheep</option><option value="Pigs">Pigs</option><option value="Poultry">Poultry</option><option value="Donkeys">Donkeys</option><option value="Rabbits">Rabbits</option><option value="Other livestock">Other livestock</option></select></div>
+        <div class="field"><label for="livestockBreed">Breed / type</label><input id="livestockBreed" maxlength="100" placeholder="e.g. Brahman, Boer, Road Runner"></div>
+        <div class="field"><label for="livestockQuantity">Number available *</label><input id="livestockQuantity" type="number" min="1" step="1" required placeholder="e.g. 5"></div>
+        <div class="field"><label for="livestockAge">Age *</label><input id="livestockAge" maxlength="60" required placeholder="e.g. 2 years, 8 months"></div>
+        <div class="field"><label for="livestockSex">Sex *</label><select id="livestockSex" required><option value="">Select sex</option><option value="Male">Male</option><option value="Female">Female</option><option value="Mixed">Mixed</option></select></div>
+        <div class="field"><label for="livestockPrice">Price per animal (USD) *</label><input id="livestockPrice" type="number" min="0.01" step="0.01" required placeholder="e.g. 250.00"></div>
+        <div class="field"><label for="livestockLocation">Location *</label><input id="livestockLocation" required maxlength="160" placeholder="Village / town, district, province"></div>
+        <div class="field"><label for="livestockPhone">Contact phone *</label><input id="livestockPhone" type="tel" required minlength="7" maxlength="20" placeholder="+263..."></div>
+        <div class="field full"><label for="livestockHealth">Health / vaccination information *</label><textarea id="livestockHealth" rows="3" required maxlength="800" placeholder="Vaccination history, dipping, deworming, visible health condition..."></textarea></div>
+        <div class="field full"><label for="livestockDescription">Additional details</label><textarea id="livestockDescription" rows="3" maxlength="1200" placeholder="Weight, production history, handling or collection arrangements..."></textarea></div>
+        <div class="full"><button type="submit" id="livestockSubmit">Publish livestock listing</button><p id="livestockFormMessage" role="status" aria-live="polite" style="margin-top:10px"></p></div>
+      </form>
+      <div class="notice">Livestock quantity, breed and animal details will be saved with your advertisement. Seller contact details are stored separately from the public listing.</div>
     </section>
 
     <section id="farmerServices" hidden>
@@ -1131,6 +1145,67 @@ if (window.supabaseClient) {
       if(section==='listings')window.loadFarmerListings();
     };
   }
+})();
+</script>
+
+
+<script>
+/* AK27 FARMER LIVESTOCK LISTINGS */
+(function(){
+  const form=document.getElementById('farmerLivestockForm');
+  if(!form)return;
+  const client=window.supabaseClient;
+  const message=document.getElementById('livestockFormMessage');
+  const submit=document.getElementById('livestockSubmit');
+  const value=id=>document.getElementById(id).value.trim();
+  async function loadLivestockProfile(){
+    if(!client)return;
+    const {data:{user},error}=await client.auth.getUser();
+    if(error||!user)return;
+    const {data}=await client.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if(data?.phone&&!document.getElementById('livestockPhone').value)document.getElementById('livestockPhone').value=data.phone;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    message.textContent='';
+    if(!client){message.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+    submit.disabled=true;submit.textContent='Publishing...';
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before publishing a listing.');
+      const quantity=Number(value('livestockQuantity'));
+      const price=Number(value('livestockPrice'));
+      if(!Number.isInteger(quantity)||quantity<1)throw new Error('Enter a whole number of animals greater than zero.');
+      if(!Number.isFinite(price)||price<=0)throw new Error('Enter a valid price greater than zero.');
+      const animal=value('livestockType');
+      const breed=value('livestockBreed');
+      const details=[
+        'Age: '+value('livestockAge'),
+        'Sex: '+value('livestockSex'),
+        'Price basis: per animal',
+        'Health / vaccination: '+value('livestockHealth'),
+        value('livestockDescription')
+      ].filter(Boolean).join('\\n');
+      const {data:profile}=await client.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+      const title=(animal+(breed?' - '+breed:'' )+' for sale').slice(0,120);
+      const {data:listing,error}=await client.from('listings').insert({
+        seller_id:user.id,title,category:'livestock',description:details,variety:breed||null,
+        quantity,unit:'animals',price,currency:'USD',location:value('livestockLocation'),
+        seller_name:profile?.full_name||user.user_metadata?.full_name||user.email||'AK27 Farmer',status:'active'
+      }).select('id').single();
+      if(error)throw error;
+      const {error:contactError}=await client.from('listing_contacts').insert({listing_id:listing.id,phone:value('livestockPhone')});
+      form.reset();
+      message.textContent=contactError?'Livestock listing published, but the contact number could not be saved. Please contact support.':'Your livestock listing has been published successfully.';
+      if(typeof window.loadFarmerListings==='function')await window.loadFarmerListings();
+    }catch(error){
+      message.textContent='Could not publish livestock listing: '+(error.message||'Please try again.');
+    }finally{
+      submit.disabled=false;submit.textContent='Publish livestock listing';
+    }
+  });
+  loadLivestockProfile();
 })();
 </script>
 </body>

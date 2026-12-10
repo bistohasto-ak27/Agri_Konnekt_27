@@ -396,7 +396,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <button type="button" onclick="showFarmerSection('requests')">My Requests</button>
     <button type="button" onclick="showFarmerSection('purchaseRequests')">Purchase Requests</button>
     <button type="button" onclick="showFarmerSection('listings')">My Listings</button>
-    <button type="button" onclick="showFarmerSection('profile')">My Profile</button><button type="button" onclick="openAK27Membership('farmer')">Premium membership</button>
+    <button type="button" onclick="showFarmerSection('profile')">My Profile</button><button type="button" onclick="ak27OpenFarmRecords()">Farm Records</button><button type="button" onclick="openAK27Membership('farmer')">Premium membership</button>
     <button type="button" onclick="showFarmerSection('messages')">Messages</button>
     <button type="button" onclick="showFarmerView(false)">Marketplace home</button>
     <button type="button" onclick="ak27Logout()">Logout</button>
@@ -506,6 +506,8 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
       <h2>My Profile</h2>
       <p>Your farmer account details will appear here.</p>
     </section>
+
+    <section id="farmerFarmRecords" hidden><h2>Farm & Livestock Records</h2><p>Keep a private record of animal health events, breeding, production, crop activity and farm transactions.</p><div id="farmRecordsAccess" class="notice">Checking Premium Farmer access...</div><form id="farmRecordForm" class="farmer-panel formgrid" hidden><div class="field"><label for="farmRecordType">Record category *</label><select id="farmRecordType" required><option value="vaccination">Vaccination</option><option value="dipping">Dipping</option><option value="deworming">Deworming</option><option value="breeding">Breeding</option><option value="birth">Birth</option><option value="death">Death / loss</option><option value="feeding">Feeding</option><option value="crop_planting">Crop planting</option><option value="harvest">Harvest</option><option value="expense">Farm expense</option><option value="sale">Farm sale</option><option value="other">Other</option></select></div><div class="field"><label for="farmRecordTitle">Record title *</label><input id="farmRecordTitle" required maxlength="120" placeholder="e.g. January cattle vaccination"></div><div class="field"><label for="farmRecordDate">Date *</label><input id="farmRecordDate" type="date" required></div><div class="field"><label for="farmRecordTag">Animal tag / batch (optional)</label><input id="farmRecordTag" maxlength="100" placeholder="e.g. Cow 014 / Field A"></div><div class="field"><label for="farmRecordQuantity">Quantity (optional)</label><input id="farmRecordQuantity" type="number" min="0" step="0.01"></div><div class="field"><label for="farmRecordUnit">Unit (optional)</label><input id="farmRecordUnit" maxlength="40" placeholder="e.g. animals, kg, bags"></div><div class="field"><label for="farmRecordAmount">Amount in USD (optional)</label><input id="farmRecordAmount" type="number" min="0" step="0.01"></div><div class="field full"><label for="farmRecordNotes">Notes (optional)</label><textarea id="farmRecordNotes" rows="3" maxlength="2000" placeholder="Details, products used, observations, supplier or other useful information"></textarea></div><div class="full"><button type="submit" id="farmRecordSave">Save farm record</button><p id="farmRecordMessage" role="status" aria-live="polite"></p></div></form><h3 style="margin-top:18px">Your saved records</h3><div id="farmRecordsList" class="cards"></div><button type="button" class="secondary" onclick="showFarmerSection('overview')">Back to dashboard</button></section>
 
     <section id="farmerPremium" hidden><h2>Premium membership</h2><div id="farmerBillingPanel" class="billing-panel">Loading membership...</div><button type="button" class="secondary" onclick="showFarmerSection('overview')">Back to dashboard</button></section>
     <section id="farmerMessages" hidden>
@@ -1881,7 +1883,7 @@ if (window.supabaseClient) {
  };
  window.openAK27Membership=function(role){
   if(role==='farmer'){
-   ['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','premium'].forEach(n=>{const el=document.getElementById('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
+   ['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','premium','farmRecords'].forEach(n=>{const el=document.getElementById('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
    document.body.classList.add('farmer-mode');document.body.classList.remove('buyer-mode','professional-mode','admin-mode');loadBilling('farmerBillingPanel');
   }else{
    ['overview','profile','services','requests','premium'].forEach(n=>{const el=document.getElementById('professional'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
@@ -1931,6 +1933,36 @@ if (window.supabaseClient) {
    box.appendChild(el);
   });
  }
+})();
+</script>
+
+<script>
+(function(){
+ const client=window.supabaseClient;
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const labels={vaccination:'Vaccination',dipping:'Dipping',deworming:'Deworming',breeding:'Breeding',birth:'Birth',death:'Death / loss',feeding:'Feeding',crop_planting:'Crop planting',harvest:'Harvest',expense:'Farm expense',sale:'Farm sale',other:'Other'};
+ window.ak27OpenFarmRecords=async function(){
+  ['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','premium','farmRecords'].forEach(n=>{const el=$('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='farmRecords';});
+  document.body.classList.add('farmer-mode');document.body.classList.remove('buyer-mode','professional-mode','admin-mode');window.scrollTo(0,0);await load();
+ };
+ async function load(){
+  const access=$('farmRecordsAccess'),form=$('farmRecordForm'),list=$('farmRecordsList');
+  access.textContent='Checking your Premium Farmer membership...';form.hidden=true;list.textContent='';
+  if(!client){access.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError||!user){access.textContent='Please sign in again.';return;}
+  const {data:subs,error}=await client.from('ak27_subscriptions').select('id').eq('user_id',user.id).eq('plan_id','premium_farmer').eq('status','active').or('current_period_end.is.null,current_period_end.gt.'+new Date().toISOString()).limit(1);
+  if(error){access.textContent='Could not verify membership: '+error.message;return;}
+  if(!subs?.length){access.innerHTML='Farm Records is a Premium Farmer feature. Activate Premium Farmer to save and manage private farm records. <button type="button" onclick="openAK27Membership(\'farmer\')">View Premium membership</button>';return;}
+  access.textContent='Premium Farmer active · Your records are private to your account.';form.hidden=false;
+  if(!$('farmRecordDate').value)$('farmRecordDate').value=new Date().toISOString().slice(0,10);
+  const {data,error:recordsError}=await client.from('ak27_farm_records').select('id,record_type,title,record_date,livestock_tag,quantity,unit,amount,notes,created_at').order('record_date',{ascending:false}).limit(100);
+  if(recordsError){list.textContent='Could not load records: '+recordsError.message;return;}
+  if(!records?.length){list.innerHTML='<div class="empty">No farm records saved yet. Add your first record above.</div>';return;}
+  list.innerHTML='';records.forEach(r=>{const card=document.createElement('article');card.className='card';const heading=document.createElement('h3');heading.textContent=r.title;const tag=document.createElement('span');tag.className='tag';tag.textContent=labels[r.record_type]||r.record_type;const meta=document.createElement('div');meta.className='meta';meta.textContent='Date: '+r.record_date+(r.livestock_tag?' · Tag/batch: '+r.livestock_tag:'')+(r.quantity!==null?' · Quantity: '+r.quantity+(r.unit?' '+r.unit:''):'')+(r.amount!==null?' · USD '+Number(r.amount).toFixed(2):'');const note=document.createElement('p');note.textContent=r.notes||'No additional notes.';const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Delete record';del.onclick=async()=>{if(!confirm('Delete this farm record?'))return;const {error}=await client.from('ak27_farm_records').delete().eq('id',r.id);if(error){alert('Could not delete record: '+error.message);return;}await load();};card.append(tag,heading,meta,note,del);list.appendChild(card);});
+ }
+ $('farmRecordForm')?.addEventListener('submit',async e=>{e.preventDefault();const msg=$('farmRecordMessage'),save=$('farmRecordSave');save.disabled=true;msg.textContent='Saving record...';try{const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw userError||new Error('Please sign in again.');const val=id=>$(id).value.trim();const qty=val('farmRecordQuantity'),amount=val('farmRecordAmount');const payload={user_id:user.id,record_type:val('farmRecordType'),title:val('farmRecordTitle'),record_date:val('farmRecordDate'),livestock_tag:val('farmRecordTag')||null,quantity:qty===''?null:Number(qty),unit:val('farmRecordUnit')||null,amount:amount===''?null:Number(amount),notes:val('farmRecordNotes')||null};const {error}=await client.from('ak27_farm_records').insert(payload);if(error)throw error;e.target.reset();$('farmRecordDate').value=new Date().toISOString().slice(0,10);msg.textContent='Record saved successfully.';await load();$('farmRecordMessage').textContent='Record saved successfully.';}catch(err){msg.textContent='Could not save record: '+(err.message||'Please try again.');}finally{save.disabled=false;}});
 })();
 </script>
 </body>

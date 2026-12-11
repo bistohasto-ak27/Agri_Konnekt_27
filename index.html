@@ -1794,10 +1794,13 @@ function setProfessionalPlusProfileFields(){
 async function promoteProfessionalService(id,enable){
  if(!window.supabaseClient||!ak27ProviderProfile?.id)return;
  if(enable&&!ak27ProfessionalPlusActive){openAK27Membership('professional');return;}
- const {error}=await window.supabaseClient.from('service_offerings').update({is_featured:enable}).eq('id',id).eq('provider_id',ak27ProviderProfile.id);
+ if(enable&&ak27ProviderProfile.verification_status!=='verified'){const box=document.getElementById('professionalServiceMessage');if(box)box.textContent='Your professional account must be verified before a service can be promoted.';return;}
  const box=document.getElementById('professionalServiceMessage');
- if(box)box.textContent=error?'Promotion update failed: '+error.message:(enable?'Service promotion activated for up to 7 days.':'Service promotion removed.');
- if(!error)loadProfessionalServices();
+ if(box)box.textContent=enable?'Activating your 7-day promotion...':'Removing service promotion...';
+ const featuredUntil=enable?new Date(Date.now()+7*24*60*60*1000).toISOString():null;
+ const {error}=await window.supabaseClient.from('service_offerings').update({is_featured:enable,featured_until:featuredUntil}).eq('id',id).eq('provider_id',ak27ProviderProfile.id).eq('is_active',true);
+ if(box)box.textContent=error?'Promotion update failed: '+error.message:(enable?'Service promotion activated until '+new Date(featuredUntil).toLocaleDateString()+'.':'Service promotion removed.');
+ if(!error)await loadProfessionalServices();
 }
 async function loadProfessionalInsights(){
  const box=document.getElementById('professionalInsightsContent');if(!box)return;

@@ -700,7 +700,7 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
    </form>
    <div class="credential-box">
     <h3>Credential documents</h3>
-    <p class="status-note">Upload clear copies of qualifications, professional registration or relevant certificates. Accepted formats: PDF, JPG, PNG or WEBP. Maximum 10 MB per file. Documents are private and visible only to you and authorised AK27 administrators.</p>
+    <p class="status-note">Submit clear, current evidence relevant to your professional role. Examples include academic qualifications, professional registration or licences, identity documents and supporting certificates. Accepted formats: PDF, JPG, PNG or WEBP; maximum 10 MB per file. Files are stored privately and are visible only to you and authorised AK27 administrators. Uploading a document does not automatically verify your account.</p>
     <form id="credentialUploadForm" class="formgrid">
      <div class="field"><label for="credentialType">Document type</label><select id="credentialType" required><option value="qualification">Qualification</option><option value="professional_registration">Professional registration / licence</option><option value="identity">Identity document</option><option value="certificate">Certificate</option><option value="other">Other supporting document</option></select></div>
      <div class="field"><label for="credentialFile">Choose document</label><input id="credentialFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required></div>
@@ -1582,7 +1582,9 @@ async function loadMyCredentialDocuments(){
  if(!box||!ak27ProviderProfile?.id||!window.supabaseClient)return;
  const {data,error}=await window.supabaseClient.from('professional_documents').select('id,document_type,original_filename,review_status,review_note,created_at').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
  const files=data||[];
- box.innerHTML='';if(error){box.textContent='Could not load documents: '+error.message;}else if(!files.length){box.textContent='No documents uploaded yet.';}else files.forEach(d=>{const x=document.createElement('div');x.className='credential-item';const title=document.createElement('b');title.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;x.appendChild(title);const status=document.createElement('p');status.textContent='Status: '+d.review_status+(d.review_note?' · Feedback: '+d.review_note:'');x.appendChild(status);box.appendChild(x);});
+ const credentialTypes={qualification:'Academic / professional qualification',professional_registration:'Professional registration / licence',identity:'Identity document',certificate:'Certificate',other:'Other supporting document'};
+ const reviewLabels={pending:'Awaiting administrator review',accepted:'Accepted',rejected:'Action required — document rejected'};
+ box.innerHTML='';if(error){box.textContent='Could not load documents: '+error.message;}else if(!files.length){box.textContent='No documents uploaded yet. Submit the evidence required for your professional role.';}else files.forEach(d=>{const x=document.createElement('div');x.className='credential-item';const title=document.createElement('b');title.textContent=(credentialTypes[d.document_type]||'Supporting document')+' — '+d.original_filename;x.appendChild(title);const status=document.createElement('p');status.textContent='Review status: '+(reviewLabels[d.review_status]||d.review_status)+' · Uploaded '+new Date(d.created_at).toLocaleDateString();x.appendChild(status);if(d.review_note){const feedback=document.createElement('p');feedback.textContent='Administrator feedback: '+d.review_note;x.appendChild(feedback);}box.appendChild(x);});
  const {data:reviews,error:reviewError}=await window.supabaseClient.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
  history.innerHTML='';if(reviewError){history.textContent='History unavailable: '+reviewError.message;}else if(!reviews?.length){history.textContent='No professional verification decisions yet.';}else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
  const docHistory=document.createElement('div');docHistory.className='credential-box';const docHistoryTitle=document.createElement('b');docHistoryTitle.textContent='Credential review history';docHistory.appendChild(docHistoryTitle);const docHistoryList=document.createElement('div');docHistoryList.className='credential-list';docHistoryList.textContent='Loading credential decisions...';docHistory.appendChild(docHistoryList);box.appendChild(docHistory);
@@ -1729,15 +1731,15 @@ async function loadAdminProfessionals(){
   const docs=document.createElement('div');docs.className='credential-box';docs.innerHTML='<b>Submitted credentials</b><div class="credential-list">Loading documents...</div>';el.appendChild(docs);
   const docBox=docs.querySelector('.credential-list');
   const {data:files,error:fileError}=await client.from('professional_documents').select('id,document_type,original_filename,storage_path,review_status,review_note,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
-  const pendingDocCount=fileError?0:(files||[]).filter(d=>d.review_status==='pending').length;if(pendingDocCount)pendingDocsProfessionals++;
-  el.dataset.status=p.verification_status||'pending';el.dataset.pendingDocs=String(pendingDocCount);el.dataset.search=[p.business_name,p.provider_type,p.qualifications,p.service_area].filter(Boolean).join(' ').toLowerCase();
+  const pendingDocCount=fileError?0:(files||[]).filter(d=>d.review_status==='pending').length;const acceptedDocCount=fileError?0:(files||[]).filter(d=>d.review_status==='accepted').length;if(pendingDocCount)pendingDocsProfessionals++;
+  el.dataset.status=p.verification_status||'pending';el.dataset.pendingDocs=String(pendingDocCount);el.dataset.acceptedDocs=String(acceptedDocCount);el.dataset.search=[p.business_name,p.provider_type,p.qualifications,p.service_area].filter(Boolean).join(' ').toLowerCase();
   docBox.innerHTML='';
   if(fileError){docBox.textContent='Could not load documents: '+fileError.message;}
   else if(!files?.length){docBox.textContent='No documents submitted yet.';}
   else for(const d of files){
    const item=document.createElement('div');item.className='credential-item';
    const label=document.createElement('b');label.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;item.appendChild(label);
-   const status=document.createElement('p');status.textContent='Review status: '+d.review_status+(d.review_note?' · '+d.review_note:'');item.appendChild(status);
+   const status=document.createElement('p');const statusLabels={pending:'Awaiting administrator review',accepted:'Accepted',rejected:'Rejected — applicant action required'};status.textContent='Review status: '+(statusLabels[d.review_status]||d.review_status)+' · Uploaded '+new Date(d.created_at).toLocaleDateString()+(d.review_note?' · Feedback: '+d.review_note:'');item.appendChild(status);
    const actions=document.createElement('div');actions.className='credential-actions';
    const view=document.createElement('button');view.type='button';view.className='secondary';view.textContent='View document';view.onclick=()=>openCredentialDocument(d.storage_path);actions.appendChild(view);
    if(d.review_status==='pending'){
@@ -1764,10 +1766,12 @@ async function loadAdminProfessionals(){
   if(reviewError)history.textContent='Review history unavailable: '+reviewError.message;
   else if(!reviews?.length)history.textContent='No administrator decisions recorded yet.';
   else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+  const readiness=document.createElement('p');readiness.textContent='Verification evidence: '+acceptedDocCount+' accepted credential document(s), '+pendingDocCount+' awaiting review.'+(acceptedDocCount===0?' At least one accepted credential is required before verification.':'');el.appendChild(readiness);
   const actions=document.createElement('div');actions.className='credential-actions';
   for(const st of ['verified','rejected','pending']){
    if(st===p.verification_status)continue;
    const b=document.createElement('button');b.type='button';b.textContent=st==='verified'?'Verify professional':st==='rejected'?'Reject application':'Return to pending';
+   if(st==='verified'&&acceptedDocCount===0){b.disabled=true;b.title='Accept at least one credential document before verifying this professional.';}
    b.onclick=async()=>{
     const reason=st==='rejected'?prompt('Enter the reason for rejecting this professional application:'):prompt(st==='pending'?'Optional note for returning this application to pending:':'Optional verification note:');
     if(st==='rejected'&&(!reason||!reason.trim())){alert('A rejection reason is required.');return;}

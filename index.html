@@ -2099,7 +2099,7 @@ if (window.supabaseClient) {
 /* AK27 IN-APP NOTIFICATIONS */
 (function(){
  const client=window.supabaseClient;
- let poll=null;
+ let poll=null,currentUser=null;
  const roles=['farmer','buyer','professional'];
  const $=id=>document.getElementById(id);
  function setBadge(role,count){
@@ -2109,7 +2109,7 @@ if (window.supabaseClient) {
  }
  async function refreshBadges(){
    if(!client)return;
-   const {data:{user}}=await client.auth.getUser();
+   const user=currentUser;
    if(!user){roles.forEach(r=>setBadge(r,0));return;}
    const {data,error}=await client.from('ak27_notifications').select('is_read').eq('recipient_id',user.id).eq('is_read',false);
    if(error){console.warn('AK27 notification count unavailable:',error.message);return;}
@@ -2119,7 +2119,8 @@ if (window.supabaseClient) {
  }
  window.startAK27NotificationPolling=function(user){
    if(poll){clearInterval(poll);poll=null;}
-   if(!user){roles.forEach(r=>setBadge(r,0));return;}
+   currentUser=user||null;
+   if(!currentUser){roles.forEach(r=>setBadge(r,0));return;}
    refreshBadges();poll=setInterval(refreshBadges,30000);
  };
  window.loadAK27Notifications=async function(role){

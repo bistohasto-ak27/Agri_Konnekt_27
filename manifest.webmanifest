@@ -9,14 +9,8 @@
   "theme_color": "#063b2d",
   "icons": [
     {
-      "src": "./assets/ak27-logo.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/ak27-logo-master.png",
-      "sizes": "1254x1254",
+      "src": "./assets/ak27-logo-master.png?v=20261212-icon",
+      "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any"
     }

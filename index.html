@@ -2223,14 +2223,21 @@ if (window.supabaseClient) {
         const desc=document.createElement('p');desc.textContent=item.description||'No additional details.';desc.style.whiteSpace='pre-line';
         const loc=document.createElement('div');loc.className='meta';loc.textContent='Location: '+(item.location||'Not specified')+' · Status: '+item.status;
         card.append(tag,title,price,desc,loc);
-        if(item.status==='active'){
-          const sold=document.createElement('button');sold.type='button';sold.className='secondary';sold.textContent='Mark as sold';
-          sold.addEventListener('click',async()=>{
-            sold.disabled=true;
-            const {error:updateError}=await client.from('listings').update({status:'sold'}).eq('id',item.id).eq('seller_id',user.id);
-            if(updateError){status.textContent='Could not update listing: '+updateError.message;sold.disabled=false;return;}
-            await window.loadFarmerListings();
-          });card.appendChild(sold);
+        if(item.status==='active'||item.status==='sold'){
+          const nextStatus=item.status==='active'?'sold':'active';
+          const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent=item.status==='active'?'Mark as sold':'Mark as available';
+          action.addEventListener('click',async()=>{
+            const promptText=item.status==='active'?'Mark this listing as sold? It will no longer appear as available.':'Make this listing available again? It will appear in the marketplace.';
+            if(!window.confirm(promptText))return;
+            action.disabled=true;
+            status.textContent='Updating listing status...';
+            try{
+              const {data:updated,error:updateError}=await client.from('listings').update({status:nextStatus}).eq('id',item.id).eq('seller_id',user.id).select('id').maybeSingle();
+              if(updateError)throw updateError;
+              if(!updated)throw new Error('No listing was updated. Refresh and try again.');
+              await window.loadFarmerListings();
+            }catch(error){status.textContent='Could not update listing: '+(error.message||'Please try again.');action.disabled=false;}
+          });card.appendChild(action);
         }
         container.appendChild(card);
       });

@@ -258,6 +258,32 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
 @media(max-width:800px){.brand-lockup{gap:10px}.ak27-brand-logo{width:58px;height:58px}.descriptor{font-size:.66rem}.sidebar-brand{grid-column:1/-1;text-align:left!important}.sidebar-brand img{width:46px;height:46px;flex-basis:46px}}
 @media(max-width:540px){header{padding:11px 13px}.brand-lockup{width:100%}.ak27-brand-logo{width:54px;height:54px}.brand{font-size:1.18rem}.descriptor{font-size:.62rem;max-width:260px}.auth-area{position:relative;z-index:2}}
 
+
+/* AK27 MOBILE BRAND + BUYER LAYOUT FIX (December 2026) */
+.brand-lockup{min-width:0;max-width:100%}
+.ak27-brand-logo{object-fit:contain;object-position:center;flex-shrink:0}
+.brand-copy{min-width:0;overflow-wrap:anywhere}
+.buyer-dashboard,.buyer-content,.buyer-sidebar,.buyer-stat{min-width:0}
+.buyer-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.buyer-stat strong,.buyer-stat span{max-width:100%;overflow-wrap:anywhere;word-break:normal;line-height:1.3}
+.buyer-sidebar button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+@media(max-width:540px){
+  .brand-lockup{width:100%;gap:12px;align-items:center}
+  .ak27-brand-logo{width:68px;height:68px;flex-basis:68px}
+  .brand{font-size:clamp(1.08rem,5vw,1.28rem);line-height:1.15;overflow-wrap:anywhere}
+  .descriptor{font-size:.68rem;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+  .buyer-stats{grid-template-columns:minmax(0,1fr);gap:8px}
+  .buyer-stat{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 14px}
+  .buyer-stat strong{font-size:1.05rem;flex:0 1 auto}
+  .buyer-stat span{text-align:right;font-size:.78rem;flex:1 1 50%;min-width:0}
+  .buyer-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .buyer-sidebar button{font-size:.82rem;padding:10px 8px}
+}
+@media(min-width:541px) and (max-width:800px){
+  .ak27-brand-logo{width:68px;height:68px}
+  .buyer-stat strong{font-size:1.15rem}
+}
+
 </style>
 </head>
 

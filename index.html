@@ -581,6 +581,7 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
     <section id="farmerServices" hidden>
       <h2>Browse Services</h2>
       <p>Find agricultural, veterinary and environmental health services from verified AK27 professionals.</p>
+      <div class="toolbar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0"><div class="field"><label for="serviceDirectorySearch">Search verified services</label><input id="serviceDirectorySearch" type="search" placeholder="Service, provider, location or language..." aria-label="Search verified professional services"></div><div class="field"><label for="serviceDirectoryCategory">Filter by service category</label><select id="serviceDirectoryCategory" aria-label="Filter verified services by category"><option value="">All categories</option></select></div></div>
       <div id="serviceDirectoryMessage" role="status" aria-live="polite" style="margin:12px 0"></div>
       <div id="serviceDirectory" class="cards"></div>
     </section>
@@ -1849,14 +1850,40 @@ async function updateServiceRequest(id,status,response){
 }
 async function loadServiceDirectory(){
  const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
+ const search=document.getElementById('serviceDirectorySearch'),category=document.getElementById('serviceDirectoryCategory');
  box.innerHTML='<div class="empty">Loading verified services...</div>';
  const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,is_featured,featured_until,service_providers!inner(id,business_name,provider_type,service_area,verification_status,profile_tagline,years_experience,languages,website_url,business_phone)').eq('is_active',true).order('created_at',{ascending:false});
  if(error){msg.textContent=error.message;box.innerHTML='';return;}
- box.innerHTML='';
- const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');services.sort((a,b)=>Number(!!(b.is_featured&&b.featured_until&&new Date(b.featured_until)>new Date()))-Number(!!(a.is_featured&&a.featured_until&&new Date(a.featured_until)>new Date())));
- msg.textContent=services.length+' verified service(s) available.';
- if(!services.length){box.innerHTML='<div class="empty">No verified professional services are published yet. Please check again later.</div>';return;}
- services.forEach(item=>{const el=document.createElement('article');el.className='card';const p=item.service_providers;const featured=!!(item.is_featured&&item.featured_until&&new Date(item.featured_until)>new Date());el.innerHTML=(featured?'<span class="tag">Featured professional</span>':'')+'<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p><b>Provider:</b> '+esc(p.business_name||'AK27 professional')+'</p>'+(p.profile_tagline?'<p>'+esc(p.profile_tagline)+'</p>':'')+'<p>Area: '+esc(p.service_area||'Not specified')+'</p>'+(p.years_experience!=null?'<p>Experience: '+Number(p.years_experience)+' years</p>':'')+((p.languages||[]).length?'<p>Languages: '+esc(p.languages.join(', '))+'</p>':'')+(p.business_phone?'<p>Business contact: '+esc(p.business_phone)+'</p>':'')+(p.website_url?'<p>Website: '+esc(p.website_url)+'</p>':'')+'<div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);});
+ const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
+ services.sort((a,b)=>Number(!!(b.is_featured&&b.featured_until&&new Date(b.featured_until)>new Date()))-Number(!!(a.is_featured&&a.featured_until&&new Date(a.featured_until)>new Date())));
+ const categories=[...new Set(services.map(x=>x.category).filter(Boolean))].sort();
+ const selectedCategory=category?.value||'';
+ if(category){
+  category.replaceChildren(new Option('All categories',''));
+  categories.forEach(value=>category.add(new Option(value.replaceAll('_',' '),value)));
+  category.value=categories.includes(selectedCategory)?selectedCategory:'';
+ }
+ function render(){
+  const q=(search?.value||'').trim().toLowerCase(),cat=category?.value||'';
+  const shown=services.filter(item=>{
+   const p=item.service_providers||{};
+   const hay=[item.title,item.category,item.description,p.business_name,p.service_area,p.profile_tagline,(p.languages||[]).join(' '),p.provider_type].join(' ').toLowerCase();
+   return(!cat||item.category===cat)&&(!q||hay.includes(q));
+  });
+  box.replaceChildren();
+  msg.textContent=shown.length+' of '+services.length+' verified service(s) shown.';
+  if(!services.length){box.innerHTML='<div class="empty">No verified professional services are published yet. Please check again later.</div>';return;}
+  if(!shown.length){box.innerHTML='<div class="empty">No verified services match your search. Try another word or category.</div>';return;}
+  shown.forEach(item=>{
+   const el=document.createElement('article');el.className='card';const p=item.service_providers;
+   const featured=!!(item.is_featured&&item.featured_until&&new Date(item.featured_until)>new Date());
+   el.innerHTML=(featured?'<span class="tag">Featured professional</span>':'')+'<span class="tag">'+esc(item.category.replaceAll('_',' '))+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'Contact the provider for details.')+'</p><p><b>Provider:</b> '+esc(p.business_name||'AK27 professional')+'</p>'+(p.profile_tagline?'<p>'+esc(p.profile_tagline)+'</p>':'')+'<p>Area: '+esc(p.service_area||'Not specified')+'</p>'+(p.years_experience!=null?'<p>Experience: '+Number(p.years_experience)+' years</p>':'')+((p.languages||[]).length?'<p>Languages: '+esc(p.languages.join(', '))+'</p>':'')+(p.business_phone?'<p>Business contact: '+esc(p.business_phone)+'</p>':'')+(p.website_url?'<p>Website: '+esc(p.website_url)+'</p>':'')+'<div class="price">'+(item.price==null?'Price on request':esc(item.currency||'USD')+' '+Number(item.price).toFixed(2))+'</div><button type="button">Request this service</button>';
+   el.querySelector('button').onclick=()=>requestAK27Service(item);box.appendChild(el);
+  });
+ }
+ if(search&&!search.dataset.bound){search.addEventListener('input',render);search.dataset.bound='1';}
+ if(category&&!category.dataset.bound){category.addEventListener('change',render);category.dataset.bound='1';}
+ render();
 }
 async function requestAK27Service(item){
  if(!ak27CurrentUser){alert('Please log in to request a professional service.');document.getElementById('authDialog').showModal();return;}

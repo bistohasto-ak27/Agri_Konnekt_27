@@ -1850,7 +1850,7 @@ async function updateServiceRequest(id,status,response){
 async function loadServiceDirectory(){
  const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
  box.innerHTML='<div class="empty">Loading verified services...</div>';
- const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,is_featured,featured_until,service_providers!inner(id,business_name,provider_type,service_area,verification_status,profile_tagline,years_experience,languages,website_url)').eq('is_active',true).order('created_at',{ascending:false});
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,is_featured,featured_until,service_providers!inner(id,business_name,provider_type,service_area,verification_status,profile_tagline,years_experience,languages,website_url,business_phone)').eq('is_active',true).order('created_at',{ascending:false});
  if(error){msg.textContent=error.message;box.innerHTML='';return;}
  box.innerHTML='';
  const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');services.sort((a,b)=>Number(!!(b.is_featured&&b.featured_until&&new Date(b.featured_until)>new Date()))-Number(!!(a.is_featured&&a.featured_until&&new Date(a.featured_until)>new Date())));

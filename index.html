@@ -2750,7 +2750,7 @@ if (window.supabaseClient) {
      const card=node('article','', 'notification-card'+(item.is_read?'':' unread'));
      const heading=node('h3',item.title),body=node('p',item.body),stamp=node('small',new Date(item.created_at).toLocaleString()),state=node('small',item.is_read?'Read':'Unread');
      card.append(heading,body,stamp,state);
-     const actionLabel=item.entity_type==='service_request'?'Open service request':item.entity_type==='purchase_request'?'Open purchase request':role==='admin'?(item.entity_type==='payment'||item.entity_type==='subscription'?'Open subscriptions & payments':'Review professional credentials'):item.entity_type==='subscription'||item.entity_type==='payment'?'Open membership':'Open professional profile';
+     const actionLabel=item.entity_type==='service_request'?'Open service request':item.entity_type==='purchase_request'?'Open purchase request':role==='admin'?(item.entity_type==='payment'||item.entity_type==='subscription'?'Open subscriptions & payments':item.entity_type==='listing_report'?'Review marketplace reports':item.entity_type==='purchase_dispute'?'Review transaction disputes':'Review professional credentials'):item.entity_type==='subscription'||item.entity_type==='payment'?'Open membership':'Open professional profile';
      const action=node('button',actionLabel);action.type='button';
      action.addEventListener('click',async()=>{
        if(!item.is_read){
@@ -2761,6 +2761,8 @@ if (window.supabaseClient) {
        if(role==='admin'){
          showAdminView(true);
          if(item.entity_type==='payment'||item.entity_type==='subscription')window.openAK27AdminFinance();
+         else if(item.entity_type==='listing_report')showAdminSection('listingReports');
+         else if(item.entity_type==='purchase_dispute')showAdminSection('purchaseDisputes');
          else showAdminSection('professionals');
        }else if(role==='professional'){
          if(item.entity_type==='service_request'){showProfessionalView(true);showProfessionalSection('requests');}

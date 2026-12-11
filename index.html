@@ -1097,12 +1097,17 @@ async function loadMyPurchaseRequests(user){
  if(error){status.textContent='Could not load requests: '+error.message;return;}
  if(!data?.length){status.textContent='You have not submitted any purchase requests yet.';return;}
  status.textContent=data.length+' request(s). A request becomes an order only after the seller accepts it.';
- data.forEach(item=>{const card=document.createElement('article');card.className='card';card.append(ak27MessageNode('h3',item.listings?.title||'Marketplace listing'));const badge=ak27MessageNode('span',item.status.toUpperCase());badge.className='tag';card.appendChild(badge);card.appendChild(ak27MessageNode('p',item.quantity_requested+' '+item.unit+' · '+Number(item.unit_price).toFixed(2)+' USD per '+item.unit+' · Estimated total '+(Number(item.quantity_requested)*Number(item.unit_price)).toFixed(2)+' USD'));if(item.buyer_note)card.appendChild(ak27MessageNode('p','Note: '+item.buyer_note));if(item.status==='pending'){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Cancel request';b.addEventListener('click',()=>cancelMyPurchaseRequest(item.id));card.appendChild(b);}box.appendChild(card);});
+ data.forEach(item=>{const card=document.createElement('article');card.className='card';card.append(ak27MessageNode('h3',item.listings?.title||'Marketplace listing'));const badge=ak27MessageNode('span',item.status.toUpperCase());badge.className='tag';card.appendChild(badge);card.appendChild(ak27MessageNode('p',item.quantity_requested+' '+item.unit+' · '+Number(item.unit_price).toFixed(2)+' USD per '+item.unit+' · Estimated total '+(Number(item.quantity_requested)*Number(item.unit_price)).toFixed(2)+' USD'));if(item.buyer_note)card.appendChild(ak27MessageNode('p','Note: '+item.buyer_note));if(item.status==='pending'){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Cancel request';b.addEventListener('click',()=>cancelMyPurchaseRequest(item.id,b));card.appendChild(b);}box.appendChild(card);});
 }
-async function cancelMyPurchaseRequest(id){
- const {data:{user}}=await window.supabaseClient.auth.getUser();
- const {error}=await window.supabaseClient.from('purchase_requests').update({status:'cancelled'}).eq('id',id).eq('buyer_id',user.id).eq('status','pending');
- if(error){document.getElementById('myPurchaseRequestsMessage').textContent='Could not cancel request: '+error.message;return;}await loadMyPurchaseRequests(user);
+async function cancelMyPurchaseRequest(id,button){
+ const status=document.getElementById('myPurchaseRequestsMessage');
+ const {data:{user},error:userError}=await window.supabaseClient.auth.getUser();
+ if(userError||!user){status.textContent='Your session could not be confirmed. Please sign in again.';return;}
+ if(button){button.disabled=true;button.textContent='Cancelling...';}
+ const {data,error}=await window.supabaseClient.from('purchase_requests').update({status:'cancelled'}).eq('id',id).eq('buyer_id',user.id).eq('status','pending').select('id').maybeSingle();
+ if(error||!data){status.textContent=error?'Could not cancel request: '+error.message:'This request was not changed. It may already have been updated or is no longer cancellable.';if(button){button.disabled=false;button.textContent='Cancel request';}return;}
+ status.textContent='Purchase request cancelled.';
+ await loadMyPurchaseRequests(user);
 }
 async function loadFarmerPurchaseRequests(){
  const client=window.supabaseClient,message=document.getElementById('farmerPurchaseRequestsMessage'),box=document.getElementById('farmerPurchaseRequestsContainer');if(!client||!box)return;
@@ -1110,12 +1115,19 @@ async function loadFarmerPurchaseRequests(){
  const {data,error}=await client.from('purchase_requests').select('id,quantity_requested,unit,unit_price,buyer_note,status,created_at,listings(title)').eq('seller_id',user.id).order('created_at',{ascending:false});
  if(error){message.textContent='Could not load purchase requests: '+error.message;return;}if(!data?.length){message.textContent='No purchase requests received yet.';return;}
  message.textContent=data.length+' request(s) received. Buyer contact details remain private; use Messages to communicate.';
- data.forEach(item=>{const card=document.createElement('article');card.className='card';card.append(ak27MessageNode('h3',item.listings?.title||'Marketplace listing'));const badge=ak27MessageNode('span',item.status.toUpperCase());badge.className='tag';card.appendChild(badge);card.appendChild(ak27MessageNode('p','Buyer requested: '+item.quantity_requested+' '+item.unit));card.appendChild(ak27MessageNode('p','Listed price: '+Number(item.unit_price).toFixed(2)+' USD per '+item.unit+' · Estimated total '+(Number(item.quantity_requested)*Number(item.unit_price)).toFixed(2)+' USD'));if(item.buyer_note)card.appendChild(ak27MessageNode('p','Buyer note: '+item.buyer_note));if(item.status==='pending'){const actions=document.createElement('div');actions.className='purchase-request-actions';[['Accept','accepted'],['Reject','rejected']].forEach(([label,next])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>updateFarmerPurchaseRequest(item.id,next));actions.appendChild(b);});card.appendChild(actions);}else if(item.status==='accepted'){const b=document.createElement('button');b.type='button';b.textContent='Mark completed';b.addEventListener('click',()=>updateFarmerPurchaseRequest(item.id,'completed'));card.appendChild(b);}box.appendChild(card);});
+ data.forEach(item=>{const card=document.createElement('article');card.className='card';card.append(ak27MessageNode('h3',item.listings?.title||'Marketplace listing'));const badge=ak27MessageNode('span',item.status.toUpperCase());badge.className='tag';card.appendChild(badge);card.appendChild(ak27MessageNode('p','Buyer requested: '+item.quantity_requested+' '+item.unit));card.appendChild(ak27MessageNode('p','Listed price: '+Number(item.unit_price).toFixed(2)+' USD per '+item.unit+' · Estimated total '+(Number(item.quantity_requested)*Number(item.unit_price)).toFixed(2)+' USD'));if(item.buyer_note)card.appendChild(ak27MessageNode('p','Buyer note: '+item.buyer_note));if(item.status==='pending'){const actions=document.createElement('div');actions.className='purchase-request-actions';[['Accept','accepted'],['Reject','rejected']].forEach(([label,next])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>updateFarmerPurchaseRequest(item.id,next,b));actions.appendChild(b);});card.appendChild(actions);}else if(item.status==='accepted'){const b=document.createElement('button');b.type='button';b.textContent='Mark completed';b.addEventListener('click',()=>updateFarmerPurchaseRequest(item.id,'completed',b));card.appendChild(b);}box.appendChild(card);});
 }
-async function updateFarmerPurchaseRequest(id,status){
- const {data:{user}}=await window.supabaseClient.auth.getUser(),allowed=status==='completed'?['accepted']:['pending'];
- const {error}=await window.supabaseClient.from('purchase_requests').update({status}).eq('id',id).eq('seller_id',user.id).in('status',allowed);
- if(error){document.getElementById('farmerPurchaseRequestsMessage').textContent='Could not update request: '+error.message;return;}await loadFarmerPurchaseRequests();
+async function updateFarmerPurchaseRequest(id,status,button){
+ const message=document.getElementById('farmerPurchaseRequestsMessage');
+ const {data:{user},error:userError}=await window.supabaseClient.auth.getUser();
+ if(userError||!user){message.textContent='Your session could not be confirmed. Please sign in again.';return;}
+ const allowed=status==='completed'?['accepted']:['pending'];
+ const labels={accepted:'Accept',rejected:'Reject',completed:'Mark completed'};
+ if(button){button.disabled=true;button.textContent='Updating...';}
+ const {data,error}=await window.supabaseClient.from('purchase_requests').update({status}).eq('id',id).eq('seller_id',user.id).in('status',allowed).select('id').maybeSingle();
+ if(error||!data){message.textContent=error?'Could not update request: '+error.message:'No change was made. The request may already have been updated or is no longer eligible for this action.';if(button){button.disabled=false;button.textContent=labels[status]||'Retry';}return;}
+ message.textContent='Purchase request updated: '+status+'.';
+ await loadFarmerPurchaseRequests();
 }
 
 async function openAK27Messages() {

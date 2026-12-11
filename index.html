@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17452f">
+<meta name="theme-color" content="#063b2d">
+<link rel="apple-touch-icon" href="./assets/ak27-logo-master.png">
 <meta name="description" content="AK27 — Agriculture, Livestock, Veterinary and Environmental Health.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./assets/ak27-logo.svg?v=20261211-6">
@@ -2564,6 +2565,15 @@ if (window.supabaseClient) {
    client.auth.onAuthStateChange((_event,session)=>window.startAK27NotificationPolling(session?.user||null));
  }
 })();
+</script>
+<script>
+  // Register the AK27 app shell for installability and controlled offline page access.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .catch(error => console.warn('AK27 offline support could not be enabled:', error));
+    });
+  }
 </script>
 </body>
 </html>

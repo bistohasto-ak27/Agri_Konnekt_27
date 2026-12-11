@@ -2089,11 +2089,12 @@ async function loadMyServiceRequests(){
  });
 }
 async function showFarmerSection(section) {
-  const sections=['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages'];
+  const sections=['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','notifications'];
   sections.forEach(name=>{const el=document.getElementById('farmer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
   if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
   if(section==='services')loadServiceDirectory();
   if(section==='requests')loadMyServiceRequests();
+  if(section==='notifications'&&typeof loadAK27Notifications==='function')loadAK27Notifications('farmer');
 }
 async function ak27Logout(){if(!window.supabaseClient){alert('Authentication is unavailable. Please refresh the page.');return;}const {error}=await window.supabaseClient.auth.signOut();if(error){alert(error.message);return;}refreshAK27FarmerDashboard(null);alert('You have been logged out.');}
 async function refreshAK27FarmerDashboard(user) {

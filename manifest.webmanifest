@@ -9,7 +9,7 @@
   "theme_color": "#063b2d",
   "icons": [
     {
-      "src": "./assets/ak27-logo.svg",
+      "src": "./assets/ak27-logo.svg?v=20261211-2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

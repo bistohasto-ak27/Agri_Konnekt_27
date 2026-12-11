@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Agri Konnekt 27</title><desc id="desc">Circular agricultural emblem with sun, AK leaf mark, crop rows and the words Farm, Trade, Connect.</desc>
+<defs><clipPath id="field"><path d="M112 334 Q256 280 400 334 L365 374 Q256 342 147 374Z"/></clipPath></defs>
+<circle cx="256" cy="256" r="249" fill="#faf6e8" stroke="#e8dfc8" stroke-width="5"/>
+<text x="256" y="91" text-anchor="middle" fill="#0b3e2e" font-family="Arial,sans-serif" font-size="35" font-weight="800" letter-spacing="3">AGRI_KONNEKT</text>
+<circle cx="155" cy="190" r="27" fill="#efa900"/>
+<g stroke="#efa900" stroke-width="9" stroke-linecap="round"><path d="M155 145v-14M155 249v-14M110 190H96M214 190h-14M123 158l-10-10M197 232l-10-10M187 158l10-10M113 232l10-10"/></g>
+<path d="M175 316 L230 151 Q234 141 246 141 H279 Q290 141 290 153 V316 H260 V263 H222 L203 316Z" fill="#0b3e2e"/>
+<path d="M292 316 L292 235 Q292 170 384 132 Q387 220 323 258 L389 316 H344 L292 250" fill="#4e8616"/>
+<path d="M300 239 Q330 187 372 151 M319 213l-1-25 M337 190l20 1 M350 177l1-23" fill="none" stroke="#faf6e8" stroke-width="5" stroke-linecap="round"/>
+<path d="M112 337 Q256 279 400 337" fill="none" stroke="#efa900" stroke-width="10" stroke-linecap="round"/>
+<g clip-path="url(#field)" stroke="#faf6e8" stroke-width="7"><path d="M140 390L244 315M184 390L256 315M230 390L266 315M280 390V315M326 390L280 315M370 390L294 315M410 390L310 315"/></g>
+<text x="256" y="421" text-anchor="middle" fill="#0b3e2e" font-family="Arial,sans-serif" font-size="76" font-weight="900">27</text>
+<text x="256" y="470" text-anchor="middle" fill="#0b3e2e" font-family="Arial,sans-serif" font-size="26" font-weight="800" letter-spacing="2">FARM • TRADE • CONNECT</text>
+</svg>

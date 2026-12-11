@@ -793,6 +793,17 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
   <div class="modal-actions"><button type="button" class="secondary" id="professionalDeclineCancel">Cancel</button></div>
 </dialog>
 
+<dialog id="professionalAcceptDialog" class="modal">
+  <h2>Accept service request</h2>
+  <p class="status-note">Confirm that you can take this request. You may include a short next-step message for the farmer.</p>
+  <form id="professionalAcceptForm" class="auth-form">
+    <div class="field"><label for="professionalAcceptResponse">Message to requester (optional)</label><textarea id="professionalAcceptResponse" rows="4" maxlength="2000" placeholder="For example: I can assist. I will contact you to confirm arrangements."></textarea><small id="professionalAcceptCount">0 / 2,000 characters</small></div>
+    <p id="professionalAcceptMessage" role="status" aria-live="polite" class="status-note"></p>
+    <button type="submit" id="professionalAcceptSubmit">Confirm acceptance</button>
+  </form>
+  <div class="modal-actions"><button type="button" class="secondary" id="professionalAcceptCancel">Cancel</button></div>
+</dialog>
+
 <dialog id="purchaseRequestsDialog" class="modal" style="max-width:760px">
   <h2>My Purchase Requests</h2><p id="myPurchaseRequestsMessage" role="status" style="color:var(--muted);margin-bottom:12px">Requests you have sent to sellers.</p>
   <div id="myPurchaseRequestsContainer" class="cards"></div>
@@ -1876,7 +1887,7 @@ async function loadProfessionalRequests(){
    if(item.provider_response){const response=document.createElement('p');response.className='status-note';response.textContent='Your response: '+item.provider_response;el.appendChild(response);}
    const actions=document.createElement('div');actions.className='purchase-request-actions';
    if(item.status==='pending'){
-    const accept=document.createElement('button');accept.type='button';accept.textContent='Accept request';accept.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(accept);
+    const accept=document.createElement('button');accept.type='button';accept.textContent='Accept request';accept.onclick=()=>openProfessionalAcceptDialog(item.id);actions.appendChild(accept);
     const decline=document.createElement('button');decline.type='button';decline.className='secondary';decline.textContent='Decline request';decline.onclick=()=>openProfessionalDeclineDialog(item.id);actions.appendChild(decline);
    }
    if(item.status==='accepted'){const done=document.createElement('button');done.type='button';done.textContent='Mark completed';done.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(done);}
@@ -1910,6 +1921,28 @@ document.getElementById('professionalDeclineForm').addEventListener('submit',asy
   else message.textContent='The request was not updated. Check the request list for details and try again.';
  }catch(error){message.textContent='Could not update request: '+error.message;}
  finally{button.disabled=false;button.textContent='Confirm decline';}
+});
+function openProfessionalAcceptDialog(requestId){
+ const dialog=document.getElementById('professionalAcceptDialog'),form=document.getElementById('professionalAcceptForm');
+ dialog.dataset.requestId=requestId;form.reset();document.getElementById('professionalAcceptMessage').textContent='';
+ document.getElementById('professionalAcceptCount').textContent='0 / 2,000 characters';dialog.showModal();
+}
+document.getElementById('professionalAcceptResponse').addEventListener('input',event=>{
+ document.getElementById('professionalAcceptCount').textContent=event.target.value.length.toLocaleString()+' / 2,000 characters';
+});
+document.getElementById('professionalAcceptCancel').addEventListener('click',()=>document.getElementById('professionalAcceptDialog').close());
+document.getElementById('professionalAcceptForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const dialog=document.getElementById('professionalAcceptDialog'),button=document.getElementById('professionalAcceptSubmit'),message=document.getElementById('professionalAcceptMessage');
+ const requestId=dialog.dataset.requestId,response=document.getElementById('professionalAcceptResponse').value.trim();
+ if(!requestId){message.textContent='The selected request could not be identified. Close this dialog and try again.';return;}
+ button.disabled=true;button.textContent='Updating request...';message.textContent='Saving your acceptance...';
+ try{
+  const saved=await updateServiceRequest(requestId,'accepted',response);
+  if(saved){dialog.close();dialog.dataset.requestId='';}
+  else message.textContent='The request was not updated. Check the request list for details and try again.';
+ }catch(error){message.textContent='Could not accept request: '+error.message;}
+ finally{button.disabled=false;button.textContent='Confirm acceptance';}
 });
 async function updateServiceRequest(id,status,response){
  const msg=document.getElementById('professionalRequestsMessage');

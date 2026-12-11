@@ -5,7 +5,14 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f8f2",
-  "theme_color": "#17452f",
-  "icons": []
+  "background_color": "#f7f5ed",
+  "theme_color": "#063b2d",
+  "icons": [
+    {
+      "src": "./assets/ak27-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

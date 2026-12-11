@@ -2259,7 +2259,7 @@ if (window.supabaseClient) {
 /* AK27 IN-APP NOTIFICATIONS */
 (function(){
  const client=window.supabaseClient;
- let poll=null,currentUser=null;
+ let poll=null,currentUser=null,notificationChannel=null;
  const roles=['farmer','buyer','professional','admin'];
  const $=id=>document.getElementById(id);
  function setBadge(role,count){
@@ -2279,9 +2279,21 @@ if (window.supabaseClient) {
  }
  window.startAK27NotificationPolling=function(user){
    if(poll){clearInterval(poll);poll=null;}
+   if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null;}
    currentUser=user||null;
    if(!currentUser){roles.forEach(r=>setBadge(r,0));return;}
-   refreshBadges();poll=setInterval(refreshBadges,30000);
+   refreshBadges();
+   notificationChannel=client.channel('ak27-notifications-'+currentUser.id)
+     .on('postgres_changes',{event:'INSERT',schema:'public',table:'ak27_notifications',filter:'recipient_id=eq.'+currentUser.id},()=>{
+       refreshBadges();
+       for(const role of roles){
+         const panel=$(role+'Notifications');
+         if(panel&&!panel.hidden)window.loadAK27Notifications(role);
+       }
+     })
+     .subscribe();
+   // Low-frequency fallback keeps badges current if a mobile connection drops Realtime.
+   poll=setInterval(refreshBadges,60000);
  };
  window.loadAK27Notifications=async function(role){
    const status=$(role+'NotificationsStatus'),list=$(role+'NotificationsList');

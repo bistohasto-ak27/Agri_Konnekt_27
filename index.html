@@ -1780,7 +1780,7 @@ window.exportAK27ProfessionalInsights=function(){
  const rows=window.ak27ProfessionalInsightsRows||[];
  const columns=['Received at','Service','Status','Location','Preferred date','Request details','Professional response'];
  const values=rows.map(x=>[x.created_at?new Date(x.created_at).toISOString():'',x.service_offerings?.title||'Service request',x.status||'',x.location||'',x.preferred_date||'',x.description||'',x.provider_response||'']);
- const csvCell=value=>{let text=String(value??'');if(/^[=+\\-@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+ const csvCell=value=>{let text=String(value??'');if('=+-@'.includes(text.charAt(0))||text.charCodeAt(0)===9||text.charCodeAt(0)===13)text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
  const csv=[columns,...values].map(row=>row.map(csvCell).join(',')).join('\r\n');
  const blob=new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='AK27-professional-enquiries-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);

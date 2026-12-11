@@ -5,11 +5,17 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f5ed",
+  "background_color": "#f6f8f2",
   "theme_color": "#063b2d",
   "icons": [
     {
-      "src": "./assets/ak27-logo-master.png?v=20261211-1",
+      "src": "./assets/ak27-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/ak27-logo-master.png",
       "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"

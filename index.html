@@ -284,6 +284,32 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
   .buyer-stat strong{font-size:1.15rem}
 }
 
+
+/* AK27 GLOBAL MOBILE VISUAL SAFEGUARDS
+   CSS-only: visual wrapping and sizing; no application logic or data changes. */
+.farmer-sidebar,.buyer-sidebar,.professional-sidebar,.admin-sidebar{min-width:0}
+.farmer-sidebar button,.buyer-sidebar button,.professional-sidebar button,.admin-sidebar button{
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.3
+}
+.farmer-dashboard,.buyer-dashboard,.professional-dashboard,.admin-dashboard,
+.farmer-content,.buyer-content,.professional-content,.admin-dashboard>div{min-width:0}
+@media(max-width:800px){
+  .farmer-sidebar,.buyer-sidebar,.professional-sidebar,.admin-sidebar{
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .farmer-sidebar button,.buyer-sidebar button,.professional-sidebar button,.admin-sidebar button{
+    text-align:center;padding:10px 8px;font-size:.84rem
+  }
+}
+@media(max-width:540px){
+  .brand-lockup{max-width:100%}
+  .ak27-brand-logo{object-fit:contain;object-position:center}
+  .farmer-sidebar,.buyer-sidebar,.professional-sidebar,.admin-sidebar{gap:7px}
+  .farmer-sidebar button,.buyer-sidebar button,.professional-sidebar button,.admin-sidebar button{
+    font-size:.81rem;padding:10px 7px
+  }
+}
+
 </style>
 </head>
 

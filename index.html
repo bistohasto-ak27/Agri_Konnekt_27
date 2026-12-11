@@ -1991,18 +1991,33 @@ async function loadMyServiceRequests(){
  const box=document.getElementById('myServiceRequests'),msg=document.getElementById('myServiceRequestsMessage');
  box.innerHTML='<div class="empty">Loading your requests...</div>';
  const {data,error}=await window.supabaseClient.from('service_requests').select('id,description,location,preferred_date,status,provider_response,created_at,updated_at,service_offerings(title)').eq('requester_id',ak27CurrentUser.id).order('created_at',{ascending:false});
- if(error){msg.textContent=error.message;box.innerHTML='';return;}
+ if(error){msg.textContent='Could not load your requests: '+error.message;box.innerHTML='';return;}
  msg.textContent=(data||[]).length+' request(s).';box.innerHTML='';
- if(!data?.length){box.innerHTML='<div class="empty">You have not requested a professional service yet.</div>';return;}
+ if(!data?.length){box.innerHTML='<div class="empty">You have not requested a professional service yet. Browse Services to contact a verified professional.</div>';return;}
+ const statusGuidance={
+  pending:'Waiting for the professional to review your request.',
+  accepted:'The professional accepted your request. Contact them through AK27 Messages to coordinate the service details.',
+  declined:'The professional declined this request. Read their response below, then browse other verified services if needed.',
+  completed:'This request is marked complete.',
+  cancelled:'You cancelled this request.'
+ };
+ const formatDate=value=>{if(!value)return 'Not specified';const date=new Date(value);return Number.isNaN(date.getTime())?'Not specified':date.toLocaleDateString();};
  data.forEach(item=>{
   const el=document.createElement('article');el.className='card';
-  const tag=document.createElement('span');tag.className='tag';tag.textContent=item.status;el.appendChild(tag);
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=(item.status||'pending').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());el.appendChild(tag);
   const h=document.createElement('h3');h.textContent=item.service_offerings?.title||'Service request';el.appendChild(h);
-  const desc=document.createElement('p');desc.textContent=item.description||'';el.appendChild(desc);
-  const loc=document.createElement('p');loc.textContent='Location: '+(item.location||'Location not specified');el.appendChild(loc);
+  const guidance=document.createElement('p');guidance.className='status-note';guidance.textContent=statusGuidance[item.status]||'Check the latest request details below.';el.appendChild(guidance);
+  const desc=document.createElement('p');desc.textContent='Request details: '+(item.description||'Not provided');el.appendChild(desc);
+  const loc=document.createElement('p');loc.textContent='Service location: '+(item.location||'Not specified');el.appendChild(loc);
+  const preferred=document.createElement('p');preferred.textContent='Preferred date: '+formatDate(item.preferred_date);el.appendChild(preferred);
+  const submitted=document.createElement('p');submitted.textContent='Submitted: '+(item.created_at?new Date(item.created_at).toLocaleString():'Not available');el.appendChild(submitted);
   if(item.provider_response){const response=document.createElement('p');response.className='status-note';response.textContent='Professional response: '+item.provider_response;el.appendChild(response);}
-  const updated=document.createElement('p');updated.textContent='Last updated: '+(item.updated_at?new Date(item.updated_at).toLocaleString():'Not available');el.appendChild(updated);
-  if(item.status==='pending'||item.status==='accepted'){const b=document.createElement('button');b.className='secondary';b.textContent='Cancel request';b.onclick=async()=>{if(!confirm('Cancel this service request?'))return;const {error}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id);if(error)alert(error.message);else loadMyServiceRequests();};el.appendChild(b);}
+  const updated=document.createElement('p');updated.className='muted';updated.textContent='Last updated: '+(item.updated_at?new Date(item.updated_at).toLocaleString():'Not available');el.appendChild(updated);
+  if(item.status==='pending'||item.status==='accepted'){
+   const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Cancel request';
+   b.onclick=async()=>{if(!confirm('Cancel this service request?'))return;b.disabled=true;b.textContent='Cancelling...';const {error:updateError}=await window.supabaseClient.from('service_requests').update({status:'cancelled'}).eq('id',item.id).eq('requester_id',ak27CurrentUser.id);if(updateError){alert('Could not cancel request: '+updateError.message);b.disabled=false;b.textContent='Cancel request';}else await loadMyServiceRequests();};
+   el.appendChild(b);
+  }
   box.appendChild(el);
  });
 }

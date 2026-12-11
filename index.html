@@ -1222,7 +1222,7 @@ async function loadAdminPurchaseDisputes(){
  const client=window.supabaseClient,box=document.getElementById('adminPurchaseDisputesList'),status=document.getElementById('adminPurchaseDisputesStatus');if(!client||!box)return;
  box.replaceChildren();status.textContent='Loading transaction disputes...';
  const filter=document.getElementById('adminPurchaseDisputeFilter')?.value||'open';
- let query=client.from('purchase_disputes').select('id,purchase_request_id,opened_by,reason,description,status,admin_resolution,created_at,purchase_requests(status,quantity_requested,unit,unit_price)').order('created_at',{ascending:false});
+ let query=client.from('purchase_disputes').select('id,purchase_request_id,opened_by,reason,description,status,admin_resolution,created_at').order('created_at',{ascending:false});
  if(filter!=='all')query=query.eq('status',filter);
  const {data,error}=await query;if(error){status.textContent='Could not load disputes: '+error.message;return;}
  status.textContent=(data?.length||0)+' dispute(s) shown.';
@@ -1231,7 +1231,7 @@ async function loadAdminPurchaseDisputes(){
  data.forEach(item=>{
   const card=document.createElement('article');card.className='credential-item';
   card.appendChild(ak27MessageNode('h3','Purchase request '+item.purchase_request_id.slice(0,8)));
-  card.appendChild(ak27MessageNode('p','Reason: '+(reasons[item.reason]||item.reason)+' · Dispute: '+item.status+' · Request: '+(item.purchase_requests?.status||'unknown')));
+  card.appendChild(ak27MessageNode('p','Reason: '+(reasons[item.reason]||item.reason)+' · Dispute status: '+item.status));
   card.appendChild(ak27MessageNode('small','Opened '+new Date(item.created_at).toLocaleString()+' · User '+item.opened_by.slice(0,8)));
   card.appendChild(ak27MessageNode('p',item.description));
   if(item.admin_resolution)card.appendChild(ak27MessageNode('p','Administrator resolution: '+item.admin_resolution));

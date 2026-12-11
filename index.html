@@ -923,6 +923,7 @@ function showInfo(title,html){document.getElementById('dialogTitle').textContent
 let ak27CurrentConversationId = null;
 let ak27CurrentUser = null;
 let ak27UnreadChannel = null;
+let ak27ThreadChannel = null;
 let ak27UnreadRefreshTimer = null;
 
 async function getAK27UnreadCounts(user, conversations) {
@@ -975,7 +976,12 @@ function startAK27UnreadNotifications(user) {
   }
   ak27CurrentUser = user || null;
   const badge = document.getElementById("messagesBadge");
-  if (!user) { if (badge) badge.hidden = true; return; }
+  if (!user) {
+    if (badge) badge.hidden = true;
+    if (ak27ThreadChannel && window.supabaseClient) { window.supabaseClient.removeChannel(ak27ThreadChannel); ak27ThreadChannel=null; }
+    ak27CurrentConversationId=null;
+    return;
+  }
   refreshAK27UnreadCount();
   ak27UnreadRefreshTimer = setInterval(refreshAK27UnreadCount, 15000);
   if (window.supabaseClient?.channel) {
@@ -1118,6 +1124,7 @@ async function loadAK27Conversations(){
 
 async function openAK27Conversation(conversationId,title){
   const client=window.supabaseClient;
+  if(ak27ThreadChannel){client.removeChannel(ak27ThreadChannel);ak27ThreadChannel=null;}
   ak27CurrentConversationId=conversationId;
   document.getElementById('conversationHeading').textContent=title||'Marketplace conversation';
   document.getElementById('conversationList').hidden=true;
@@ -1131,6 +1138,14 @@ async function openAK27Conversation(conversationId,title){
   if(readError){document.getElementById('messagesStatus').textContent='Could not mark conversation as read: '+readError.message;return;}
   await loadAK27Thread();
   await refreshAK27UnreadCount();
+  // Keep the open conversation current when the other participant sends a message.
+  ak27ThreadChannel=client.channel('ak27-thread-'+conversationId)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'listing_messages',filter:'conversation_id=eq.'+conversationId},async payload=>{
+      if(ak27CurrentConversationId!==conversationId)return;
+      await loadAK27Thread();
+      if(payload?.new?.sender_id!==ak27CurrentUser?.id)await refreshAK27UnreadCount();
+    })
+    .subscribe();
 }
 
 async function loadAK27Thread(){
@@ -1174,6 +1189,8 @@ document.getElementById('messageSendForm').addEventListener('submit',async event
   }finally{button.disabled=false;}
 });
 document.getElementById('backToConversations').addEventListener('click',async()=>{
+  if(ak27ThreadChannel){window.supabaseClient.removeChannel(ak27ThreadChannel);ak27ThreadChannel=null;}
+  ak27CurrentConversationId=null;
   document.getElementById('conversationPanel').hidden=true;
   document.getElementById('conversationList').hidden=false;
   await loadAK27Conversations();

@@ -2065,7 +2065,7 @@ if (window.supabaseClient) {
   });
  }
  function resetEditor(){editingId=null;$('farmRecordForm').reset();$('farmRecordDate').value=new Date().toISOString().slice(0,10);$('farmRecordSave').textContent='Save farm record';$('farmRecordCancelEdit').hidden=true;}
- window.ak27OpenFarmRecords=async function(){['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','premium','farmRecords'].forEach(n=>{const el=$('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='farmRecords';});document.body.classList.add('farmer-mode');document.body.classList.remove('buyer-mode','professional-mode','admin-mode');window.scrollTo(0,0);await load();};
+ window.ak27OpenFarmRecords=async function(){['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','notifications','premium','farmRecords'].forEach(n=>{const el=$('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='farmRecords';});document.body.classList.add('farmer-mode');document.body.classList.remove('buyer-mode','professional-mode','admin-mode');window.scrollTo(0,0);await load();};
  async function load(){
   const access=$('farmRecordsAccess'),form=$('farmRecordForm'),list=$('farmRecordsList');access.textContent='Checking your Premium Farmer membership...';form.hidden=true;list.textContent='';
   if(!client){access.textContent='AK27 database connection is unavailable. Refresh and try again.';return;}

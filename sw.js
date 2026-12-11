@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ak27-v20-cache';
+const CACHE_NAME = 'ak27-v21-cache';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './assets/ak27-logo.svg', './assets/ak27-logo-master.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));

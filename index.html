@@ -2485,7 +2485,7 @@ if (window.supabaseClient) {
  };
  window.closeAK27AdminFinance=function(){const finance=document.getElementById('adminFinance');if(finance)finance.hidden=true;window.showAdminSection('overview');};
  window.openAK27AdminFinance=async function(){
-  ['overview','professionals','services','notifications','finance'].forEach(n=>{const el=document.getElementById('admin'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='finance';});
+  ['overview','professionals','services','listingReports','notifications','finance'].forEach(n=>{const el=document.getElementById('admin'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='finance';});
   document.body.classList.add('admin-mode');document.body.classList.remove('farmer-mode','buyer-mode','professional-mode');await loadAdminFinance();
  };
  async function loadAdminFinance(){

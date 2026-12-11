@@ -1961,11 +1961,25 @@ async function loadServiceDirectory(){
  if(error){msg.textContent=error.message;box.innerHTML='';return;}
  const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
  services.sort((a,b)=>Number(!!(b.is_featured&&b.featured_until&&new Date(b.featured_until)>new Date()))-Number(!!(a.is_featured&&a.featured_until&&new Date(a.featured_until)>new Date())));
- const categories=[...new Set(services.map(x=>x.category).filter(Boolean))].sort();
+ const categoryLabels={
+  veterinary_care:'Veterinary care',
+  dehorning:'Dehorning',
+  ox_taming_training:'Ox-taming and training',
+  castration:'Castration',
+  animal_health:'Animal health',
+  disease_control:'Disease control',
+  environmental_health:'Environmental health',
+  water_sanitation:'Water and sanitation',
+  waste_management:'Waste management',
+  agricultural_extension:'Agricultural extension',
+  other:'Other'
+ };
+ const knownCategories=Object.keys(categoryLabels);
+ const categories=[...knownCategories,...[...new Set(services.map(x=>x.category).filter(Boolean))].filter(value=>!knownCategories.includes(value)).sort()];
  const selectedCategory=category?.value||'';
  if(category){
   category.replaceChildren(new Option('All categories',''));
-  categories.forEach(value=>category.add(new Option(value.replaceAll('_',' '),value)));
+  categories.forEach(value=>category.add(new Option(categoryLabels[value]||value.replaceAll('_',' ').replace(/\\b\\w/g,char=>char.toUpperCase()),value)));
   category.value=categories.includes(selectedCategory)?selectedCategory:'';
  }
  function render(){

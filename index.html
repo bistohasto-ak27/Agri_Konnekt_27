@@ -1569,7 +1569,7 @@ async function loadAdminProfessionals(){
   docBox.innerHTML='';
   if(fileError){docBox.textContent='Could not load documents: '+fileError.message;}
   else if(!files?.length){docBox.textContent='No documents submitted yet.';}
-  else files.forEach(d=>{
+  else for(const d of files){
    const item=document.createElement('div');item.className='credential-item';
    const label=document.createElement('b');label.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;item.appendChild(label);
    const status=document.createElement('p');status.textContent='Review status: '+d.review_status+(d.review_note?' · '+d.review_note:'');item.appendChild(status);
@@ -1592,7 +1592,7 @@ async function loadAdminProfessionals(){
    const {data:auditRows,error:auditError}=await client.from('professional_document_reviews').select('previous_status,new_status,reason,created_at').eq('document_id',d.id).order('created_at',{ascending:false});
    audit.innerHTML='';if(auditError)audit.textContent='Review history unavailable: '+auditError.message;else if(!auditRows?.length)audit.textContent='No review decisions recorded yet.';else auditRows.forEach(r=>{const line=document.createElement('p');line.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');audit.appendChild(line);});
    docBox.appendChild(item);
-  });
+  }
   const history=document.createElement('div');history.className='credential-list';history.textContent='Loading verification history...';el.appendChild(history);
   const {data:reviews,error:reviewError}=await client.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
   history.innerHTML='';

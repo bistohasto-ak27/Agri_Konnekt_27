@@ -213,7 +213,18 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
 .professional-content button:not(.secondary){background:#293c58;color:#fff}
 @media(max-width:800px){.professional-dashboard{grid-template-columns:1fr}.professional-sidebar{display:grid;grid-template-columns:1fr 1fr}.professional-sidebar h2{grid-column:1/-1}.professional-sidebar button{text-align:center;font-size:.84rem;padding:10px 6px}}
 
-.admin-dashboard{display:none;grid-template-columns:220px minmax(0,1fr);gap:16px}body.admin-mode .admin-dashboard{display:grid}body.admin-mode main>:not(#adminDashboard),body.admin-mode .nav{display:none}.admin-sidebar{background:#173f35;color:white;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}.admin-sidebar button{background:#ffffff18;color:white;text-align:left}.admin-row{background:white;border:1px solid #d8e4df;border-radius:12px;padding:12px;margin:10px 0}.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.admin-stat{background:#f1f7f3;padding:14px;border-radius:12px}.admin-stat strong{display:block;font-size:1.5rem}@media(max-width:800px){.admin-dashboard{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:1fr 1fr}} .credential-box{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:14px;margin-top:14px}.credential-list{display:grid;gap:8px;margin-top:10px}.credential-item{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:10px}.credential-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.credential-actions button{padding:8px 10px;font-size:.82rem}.status-note{font-size:.83rem;color:var(--muted);margin-top:6px}.billing-panel{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:16px;margin:14px 0}.billing-row{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:12px;margin:9px 0}.billing-form{display:grid;gap:9px;max-width:560px}.billing-form input,.billing-form select,.billing-form textarea{width:100%;padding:10px;border:1px solid #ccd8cc;border-radius:8px}.billing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}</style>
+.admin-dashboard{display:none;grid-template-columns:220px minmax(0,1fr);gap:16px}body.admin-mode .admin-dashboard{display:grid}body.admin-mode main>:not(#adminDashboard),body.admin-mode .nav{display:none}.admin-sidebar{background:#173f35;color:white;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:8px}.admin-sidebar button{background:#ffffff18;color:white;text-align:left}.admin-row{background:white;border:1px solid #d8e4df;border-radius:12px;padding:12px;margin:10px 0}.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.admin-stat{background:#f1f7f3;padding:14px;border-radius:12px}.admin-stat strong{display:block;font-size:1.5rem}@media(max-width:800px){.admin-dashboard{grid-template-columns:1fr}.admin-sidebar{display:grid;grid-template-columns:1fr 1fr}} .credential-box{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:14px;margin-top:14px}.credential-list{display:grid;gap:8px;margin-top:10px}.credential-item{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:10px}.credential-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.credential-actions button{padding:8px 10px;font-size:.82rem}.status-note{font-size:.83rem;color:var(--muted);margin-top:6px}.billing-panel{background:#f6faf6;border:1px solid #d8e6d8;border-radius:12px;padding:16px;margin:14px 0}.billing-row{background:#fff;border:1px solid #dce6dc;border-radius:10px;padding:12px;margin:9px 0}.billing-form{display:grid;gap:9px;max-width:560px}.billing-form input,.billing-form select,.billing-form textarea{width:100%;padding:10px;border:1px solid #ccd8cc;border-radius:8px}.billing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+/* AK27 in-app notifications */
+.notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:5px;border-radius:999px;background:#e5b95c;color:#243b2c;font-size:11px;font-weight:900}
+.notification-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.notification-list{display:grid;gap:10px;margin:12px 0}
+.notification-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;display:grid;gap:6px}
+.notification-card.unread{border-left:4px solid #287447;background:#f7fbf5}
+.notification-card h3{margin:0;font-size:1rem}
+.notification-card p{margin:0;color:var(--muted);font-size:.9rem}
+.notification-card small{color:var(--muted)}
+.notification-card button{justify-self:start;padding:8px 11px;font-size:.82rem}
+</style>
 </head>
 
 <body>
@@ -396,7 +407,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <button type="button" onclick="showFarmerSection('requests')">My Requests</button>
     <button type="button" onclick="showFarmerSection('purchaseRequests')">Purchase Requests</button>
     <button type="button" onclick="showFarmerSection('listings')">My Listings</button>
-    <button type="button" onclick="showFarmerSection('profile')">My Profile</button><button type="button" onclick="ak27OpenFarmRecords()">Farm Records</button><button type="button" onclick="openAK27Membership('farmer')">Premium membership</button>
+    <button type="button" onclick="showFarmerSection('profile')">My Profile</button><button type="button" onclick="ak27OpenFarmRecords()">Farm Records</button><button type="button" onclick="openAK27Membership('farmer')">Premium membership</button><button type="button" onclick="openAK27Notifications('farmer')">Notifications <span id="farmerNotificationBadge" class="notification-badge" hidden>0</span></button>
     <button type="button" onclick="showFarmerSection('messages')">Messages</button>
     <button type="button" onclick="showFarmerView(false)">Marketplace home</button>
     <button type="button" onclick="ak27Logout()">Logout</button>
@@ -510,6 +521,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <section id="farmerFarmRecords" hidden><h2>Farm & Livestock Records</h2><p>Keep a private record of animal health events, breeding, production, crop activity and farm transactions.</p><div id="farmRecordsAccess" class="notice">Checking Premium Farmer access...</div><div class="farm-record-tools"><h3>Search your saved records</h3><p class="muted">Find records by title, animal tag, notes or category.</p><div class="toolbar"><div class="field"><label for="farmRecordSearch">Search records</label><input id="farmRecordSearch" type="search" placeholder="e.g. vaccination, Cow 001..." aria-label="Search farm records"></div><div class="field"><label for="farmRecordFilter">Filter by category</label><select id="farmRecordFilter" aria-label="Filter farm records by category"><option value="">All categories</option><option value="vaccination">Vaccination</option><option value="dipping">Dipping</option><option value="deworming">Deworming</option><option value="breeding">Breeding</option><option value="birth">Birth</option><option value="death">Death / loss</option><option value="feeding">Feeding</option><option value="crop_planting">Crop planting</option><option value="harvest">Harvest</option><option value="expense">Farm expense</option><option value="sale">Farm sale</option><option value="other">Other</option></select></div></div></div><form id="farmRecordForm" class="farmer-panel formgrid" hidden><div class="field"><label for="farmRecordType">Record category *</label><select id="farmRecordType" required><option value="vaccination">Vaccination</option><option value="dipping">Dipping</option><option value="deworming">Deworming</option><option value="breeding">Breeding</option><option value="birth">Birth</option><option value="death">Death / loss</option><option value="feeding">Feeding</option><option value="crop_planting">Crop planting</option><option value="harvest">Harvest</option><option value="expense">Farm expense</option><option value="sale">Farm sale</option><option value="other">Other</option></select></div><div class="field"><label for="farmRecordTitle">Record title *</label><input id="farmRecordTitle" required maxlength="120" placeholder="e.g. January cattle vaccination"></div><div class="field"><label for="farmRecordDate">Date *</label><input id="farmRecordDate" type="date" required></div><div class="field"><label for="farmRecordTag">Animal tag / batch (optional)</label><input id="farmRecordTag" maxlength="100" placeholder="e.g. Cow 014 / Field A"></div><div class="field"><label for="farmRecordQuantity">Quantity (optional)</label><input id="farmRecordQuantity" type="number" min="0" step="0.01"></div><div class="field"><label for="farmRecordUnit">Unit (optional)</label><input id="farmRecordUnit" maxlength="40" placeholder="e.g. animals, kg, bags"></div><div class="field"><label for="farmRecordAmount">Amount in USD (optional)</label><input id="farmRecordAmount" type="number" min="0" step="0.01"></div><div class="field full"><label for="farmRecordNotes">Notes (optional)</label><textarea id="farmRecordNotes" rows="3" maxlength="2000" placeholder="Details, products used, observations, supplier or other useful information"></textarea></div><div class="full"><button type="submit" id="farmRecordSave">Save farm record</button> <button type="button" id="farmRecordCancelEdit" class="secondary" hidden>Cancel edit</button><p id="farmRecordMessage" role="status" aria-live="polite"></p></div></form><h3 style="margin-top:18px">Your saved records</h3><div id="farmRecordsList" class="cards"></div><button type="button" class="secondary" onclick="showFarmerSection('overview')">Back to dashboard</button></section>
 
     <section id="farmerPremium" hidden><h2>Premium membership</h2><div id="farmerBillingPanel" class="billing-panel">Loading membership...</div><button type="button" class="secondary" onclick="showFarmerSection('overview')">Back to dashboard</button></section>
+    <section id="farmerNotifications" hidden><h2>Notifications</h2><p>Updates about your service and purchase requests.</p><div class="notification-toolbar"><span id="farmerNotificationsStatus" role="status">Loading notifications...</span><button type="button" class="secondary" onclick="markAllAK27NotificationsRead('farmer')">Mark all as read</button></div><div id="farmerNotificationsList" class="notification-list"></div><button type="button" class="secondary" onclick="showFarmerSection('overview')">Back to dashboard</button></section>
     <section id="farmerMessages" hidden>
       <h2>Messages</h2>
       <p>Your conversations will appear here.</p>
@@ -524,6 +536,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
     <button type="button" onclick="showBuyerSection('overview')">Dashboard</button>
     <button type="button" onclick="document.getElementById('marketplace').scrollIntoView();showBuyerView(false)">Browse Marketplace</button>
     <button type="button" onclick="openMyPurchaseRequests()">My Purchases</button>
+    <button type="button" onclick="openAK27Notifications('buyer')">Notifications <span id="buyerNotificationBadge" class="notification-badge" hidden>0</span></button>
     <button type="button" onclick="openAK27Messages()">Messages</button>
     <button type="button" onclick="showBuyerSection('profile')">My Profile</button>
     <button type="button" onclick="showBuyerView(false)">Marketplace home</button>
@@ -553,6 +566,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
         <p>Send a purchase request on an active listing. The seller can accept or reject it. A request becomes an order only after the seller accepts it; AK27 does not collect payment.</p>
       </div>
     </section>
+    <section id="buyerNotifications" hidden><h2>Notifications</h2><p>Updates about your purchase requests.</p><div class="notification-toolbar"><span id="buyerNotificationsStatus" role="status">Loading notifications...</span><button type="button" class="secondary" onclick="markAllAK27NotificationsRead('buyer')">Mark all as read</button></div><div id="buyerNotificationsList" class="notification-list"></div><button type="button" class="secondary" onclick="showBuyerSection('overview')">Back to dashboard</button></section>
     <section id="buyerProfile" hidden>
       <h2>My Profile</h2>
       <p id="buyerProfileEmail"></p>
@@ -568,7 +582,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
   <button type="button" onclick="showProfessionalSection('overview')">Dashboard</button>
   <button type="button" onclick="showProfessionalSection('profile')">Professional Profile</button>
   <button type="button" onclick="showProfessionalSection('services')">My Services</button>
-  <button type="button" onclick="showProfessionalSection('requests')">Service Requests</button><button type="button" onclick="showProfessionalSection('insights')">Business Insights</button><button type="button" onclick="openAK27Membership('professional')">Professional Plus</button>
+  <button type="button" onclick="showProfessionalSection('requests')">Service Requests</button><button type="button" onclick="showProfessionalSection('insights')">Business Insights</button><button type="button" onclick="openAK27Membership('professional')">Professional Plus</button><button type="button" onclick="openAK27Notifications('professional')">Notifications <span id="professionalNotificationBadge" class="notification-badge" hidden>0</span></button>
   <button type="button" onclick="openAK27Messages()">Messages</button>
   <button type="button" onclick="showProfessionalView(false)">Marketplace home</button>
   <button type="button" onclick="ak27Logout()">Logout</button>
@@ -612,6 +626,7 @@ body.professional-mode main>:not(#professionalDashboard),body.professional-mode 
   </section>
   <section id="professionalInsights" hidden><h2>Business Insights</h2><p>Track your service activity and enquiry outcomes.</p><div id="professionalInsightsContent" class="cards"><div class="empty">Loading business insights...</div></div><button type="button" class="secondary" onclick="showProfessionalSection('overview')">Back to dashboard</button></section>
    <section id="professionalPremium" hidden><h2>Professional Plus membership</h2><div id="professionalBillingPanel" class="billing-panel">Loading membership...</div><button type="button" class="secondary" onclick="showProfessionalSection('overview')">Back to dashboard</button></section>
+  <section id="professionalNotifications" hidden><h2>Notifications</h2><p>Updates about your service enquiries and purchase activity.</p><div class="notification-toolbar"><span id="professionalNotificationsStatus" role="status">Loading notifications...</span><button type="button" class="secondary" onclick="markAllAK27NotificationsRead('professional')">Mark all as read</button></div><div id="professionalNotificationsList" class="notification-list"></div><button type="button" class="secondary" onclick="showProfessionalSection('overview')">Back to dashboard</button></section>
   <section id="professionalRequests" hidden>
    <h2>Service Requests</h2><p>Review requests from farmers and other AK27 members.</p>
    <div class="toolbar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0"><div class="field"><label for="professionalRequestSearch">Search requests</label><input id="professionalRequestSearch" type="search" placeholder="Search service, details, location..."></div><div class="field"><label for="professionalRequestStatus">Filter by status</label><select id="professionalRequestStatus"><option value="all">All statuses</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></div><div id="professionalRequestsMessage" role="status" style="margin:12px 0"></div><div id="professionalRequestsList" class="cards"></div>
@@ -1460,7 +1475,8 @@ function showFarmerSection(section) {
     'purchaseRequests',
     'listings',
     'profile',
-    'messages'
+    'messages',
+    'notifications'
   ];
 
   sections.forEach(name => {
@@ -1473,6 +1489,7 @@ function showFarmerSection(section) {
     }
   });
   if(section==='purchaseRequests'&&typeof loadFarmerPurchaseRequests==='function')loadFarmerPurchaseRequests();
+  if(section==='notifications'&&typeof loadAK27Notifications==='function')loadAK27Notifications('farmer');
 }
 
 async function ak27Logout() {
@@ -1519,7 +1536,8 @@ function showBuyerView(showDashboard) {
 
 
 function showBuyerSection(section) {
-  ['overview','profile'].forEach(name=>{const el=document.getElementById('buyer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  ['overview','profile','notifications'].forEach(name=>{const el=document.getElementById('buyer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='notifications'&&typeof loadAK27Notifications==='function')loadAK27Notifications('buyer');
 }
 function showProfessionalView(showDashboard) {
   document.body.classList.toggle('professional-mode',showDashboard);
@@ -1591,7 +1609,8 @@ async function loadAdminProfessionals(){
 }
 async function loadAdminServices(){const client=window.supabaseClient;const box=document.getElementById('adminServicesList');box.textContent='Loading...';if(!client){box.textContent='Supabase connection unavailable.';return;}const {data,error}=await client.from('service_offerings').select('id,title,is_active,service_providers!inner(business_name,verification_status)').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML='';if(!data.length){box.textContent='No service listings.';return;}data.forEach(s=>{const el=document.createElement('article');el.className='admin-row';el.innerHTML='<b>'+esc(s.title)+'</b><p>'+esc(s.service_providers?.business_name||'Professional')+' · '+esc(s.service_providers?.verification_status||'')+'</p><p>'+(s.is_active?'Active':'Inactive')+'</p>';const b=document.createElement('button');b.textContent=s.is_active?'Deactivate':'Activate';b.disabled=s.service_providers?.verification_status!=='verified'&&!s.is_active;b.onclick=async()=>{const r=await client.from('service_offerings').update({is_active:!s.is_active}).eq('id',s.id);if(r.error)alert(r.error.message);else{loadAdminServices();loadAdminOverview();}};el.appendChild(b);box.appendChild(el);});}
 function showProfessionalSection(section) {
-  ['overview','profile','services','requests','insights'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  ['overview','profile','services','requests','insights','notifications'].forEach(name=>{const el=document.getElementById('professional'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  if(section==='notifications'&&typeof loadAK27Notifications==='function')loadAK27Notifications('professional');
   if(section==='profile'){loadProfessionalProfile();loadMyCredentialDocuments();}
   if(section==='services')loadProfessionalServices();
   if(section==='requests')loadProfessionalRequests();
@@ -1960,10 +1979,10 @@ if (window.supabaseClient) {
  };
  window.openAK27Membership=function(role){
   if(role==='farmer'){
-   ['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','premium','farmRecords'].forEach(n=>{const el=document.getElementById('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
+   ['overview','produce','livestock','services','requests','purchaseRequests','listings','profile','messages','notifications','premium','farmRecords'].forEach(n=>{const el=document.getElementById('farmer'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
    document.body.classList.add('farmer-mode');document.body.classList.remove('buyer-mode','professional-mode','admin-mode');loadBilling('farmerBillingPanel');
   }else{
-   ['overview','profile','services','requests','insights','premium'].forEach(n=>{const el=document.getElementById('professional'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
+   ['overview','profile','services','requests','insights','notifications','premium'].forEach(n=>{const el=document.getElementById('professional'+n[0].toUpperCase()+n.slice(1));if(el)el.hidden=n!=='premium';});
    document.body.classList.add('professional-mode');document.body.classList.remove('farmer-mode','buyer-mode','admin-mode');loadBilling('professionalBillingPanel');
   }window.scrollTo(0,0);
  };
@@ -2073,6 +2092,83 @@ if (window.supabaseClient) {
   }catch(err){msg.textContent='Could not '+(editingId?'update':'save')+' record: '+(err.message||'Please try again.');}
   finally{save.disabled=false;}
  });
+})();
+</script>
+
+<script>
+/* AK27 IN-APP NOTIFICATIONS */
+(function(){
+ const client=window.supabaseClient;
+ let poll=null;
+ const roles=['farmer','buyer','professional'];
+ const $=id=>document.getElementById(id);
+ function setBadge(role,count){
+   const badge=$(role+'NotificationBadge');if(!badge)return;
+   badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;
+   badge.setAttribute('aria-label',count+' unread notifications');
+ }
+ async function refreshBadges(){
+   if(!client)return;
+   const {data:{user}}=await client.auth.getUser();
+   if(!user){roles.forEach(r=>setBadge(r,0));return;}
+   const {data,error}=await client.from('ak27_notifications').select('is_read').eq('recipient_id',user.id).eq('is_read',false);
+   if(error){console.warn('AK27 notification count unavailable:',error.message);return;}
+   const count=(data||[]).length;
+   const {data:roleData}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+   roles.forEach(r=>setBadge(r,r===roleData?.role?count:0));
+ }
+ window.startAK27NotificationPolling=function(user){
+   if(poll){clearInterval(poll);poll=null;}
+   if(!user){roles.forEach(r=>setBadge(r,0));return;}
+   refreshBadges();poll=setInterval(refreshBadges,30000);
+ };
+ window.loadAK27Notifications=async function(role){
+   const status=$(role+'NotificationsStatus'),list=$(role+'NotificationsList');
+   if(!status||!list||!client)return;
+   status.textContent='Loading notifications...';list.replaceChildren();
+   const {data:{user},error:userError}=await client.auth.getUser();
+   if(userError||!user){status.textContent='Please sign in again.';return;}
+   const {data,error}=await client.from('ak27_notifications').select('id,event_type,title,body,entity_type,entity_id,is_read,created_at').eq('recipient_id',user.id).order('created_at',{ascending:false}).limit(50);
+   if(error){status.textContent='Could not load notifications: '+error.message;return;}
+   const rows=data||[],unread=rows.filter(n=>!n.is_read).length;
+   status.textContent=rows.length+' notification(s) · '+unread+' unread';
+   if(!rows.length){list.appendChild(node('div','No notifications yet. New service and purchase request updates will appear here.','empty'));setBadge(role,0);return;}
+   rows.forEach(item=>{
+     const card=node('article','', 'notification-card'+(item.is_read?'':' unread'));
+     const heading=node('h3',item.title),body=node('p',item.body),stamp=node('small',new Date(item.created_at).toLocaleString()),state=node('small',item.is_read?'Read':'Unread');
+     card.append(heading,body,stamp,state);
+     const action=node('button',item.entity_type==='service_request'?'Open service request':'Open purchase request');action.type='button';
+     action.addEventListener('click',async()=>{
+       if(!item.is_read){
+         const {error:readError}=await client.from('ak27_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('id',item.id);
+         if(readError){status.textContent='Could not mark notification as read: '+readError.message;return;}
+       }
+       await refreshBadges();
+       if(role==='professional'){showProfessionalView(true);showProfessionalSection('requests');}
+       else if(role==='farmer'){showFarmerView(true);showFarmerSection(item.entity_type==='purchase_request'?'purchaseRequests':'requests');}
+       else {showBuyerView(true);openMyPurchaseRequests();}
+     });
+     card.appendChild(action);list.appendChild(card);
+   });
+   setBadge(role,unread);
+ };
+ window.markAllAK27NotificationsRead=async function(role){
+   const status=$(role+'NotificationsStatus'),{data:{user},error:userError}=await client.auth.getUser();
+   if(userError||!user){if(status)status.textContent='Please sign in again.';return;}
+   const {error}=await client.from('ak27_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('recipient_id',user.id).eq('is_read',false);
+   if(error){if(status)status.textContent='Could not mark notifications read: '+error.message;return;}
+   await loadAK27Notifications(role);await refreshBadges();
+ };
+ window.openAK27Notifications=function(role){
+   if(role==='farmer'){showFarmerView(true);showFarmerSection('notifications');}
+   else if(role==='buyer'){showBuyerView(true);showBuyerSection('notifications');}
+   else {showProfessionalView(true);showProfessionalSection('notifications');}
+ };
+ function node(tag,value,className){const el=document.createElement(tag);if(value)el.textContent=value;if(className)el.className=className;return el;}
+ if(client){
+   client.auth.getSession().then(({data})=>window.startAK27NotificationPolling(data.session?.user||null));
+   client.auth.onAuthStateChange((_event,session)=>window.startAK27NotificationPolling(session?.user||null));
+ }
 })();
 </script>
 </body>

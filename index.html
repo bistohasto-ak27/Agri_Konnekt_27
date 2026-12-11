@@ -769,6 +769,19 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
   </form>
   <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('purchaseRequestDialog').close()">Cancel</button></div>
 </dialog>
+<dialog id="serviceRequestDialog" class="modal">
+  <h2>Request a professional service</h2>
+  <p id="serviceRequestSummary" class="status-note"></p>
+  <form id="serviceRequestForm" class="auth-form">
+    <div class="field"><label for="serviceRequestDescription">Describe the help you need *</label><textarea id="serviceRequestDescription" rows="4" maxlength="2000" required placeholder="Explain the animal health, livestock, agricultural or environmental health service required."></textarea></div>
+    <div class="field"><label for="serviceRequestLocation">Service location *</label><input id="serviceRequestLocation" maxlength="160" required placeholder="Village / town, district, province"></div>
+    <div class="field"><label for="serviceRequestDate">Preferred date (optional)</label><input id="serviceRequestDate" type="date"></div>
+    <p id="serviceRequestMessage" role="status" aria-live="polite" class="status-note"></p>
+    <button type="submit" id="serviceRequestSubmit">Send service request</button>
+  </form>
+  <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('serviceRequestDialog').close()">Cancel</button></div>
+</dialog>
+
 <dialog id="purchaseRequestsDialog" class="modal" style="max-width:760px">
   <h2>My Purchase Requests</h2><p id="myPurchaseRequestsMessage" role="status" style="color:var(--muted);margin-bottom:12px">Requests you have sent to sellers.</p>
   <div id="myPurchaseRequestsContainer" class="cards"></div>
@@ -1902,13 +1915,39 @@ async function loadServiceDirectory(){
  if(category&&!category.dataset.bound){category.addEventListener('change',render);category.dataset.bound='1';}
  render();
 }
+let ak27SelectedServiceForRequest=null;
 async function requestAK27Service(item){
- if(!ak27CurrentUser){alert('Please log in to request a professional service.');document.getElementById('authDialog').showModal();return;}
- const description=prompt('Describe the help you need:');if(!description||!description.trim())return;
- const location=prompt('Where is the service required?')||'';
- const {error}=await window.supabaseClient.from('service_requests').insert({requester_id:ak27CurrentUser.id,provider_id:item.provider_id,offering_id:item.id,description:description.trim(),location:location.trim()||null});
- if(error)alert('Could not send request: '+error.message);else alert('Service request sent to the verified professional.');
+ const client=window.supabaseClient;
+ if(!client){showInfo('Service request unavailable','<p>AK27 is not connected. Please refresh and try again.</p>');return;}
+ const {data:{user},error}=await client.auth.getUser();
+ if(error||!user){document.getElementById('authDialog').showModal();showAuthMode('login');return;}
+ if(!item?.id||!item?.provider_id){showInfo('Service unavailable','<p>This service could not be identified. Refresh the directory and try again.</p>');return;}
+ ak27CurrentUser=user;
+ ak27SelectedServiceForRequest=item;
+ document.getElementById('serviceRequestSummary').textContent=(item.title||'Professional service')+' · '+(item.service_providers?.business_name||'Verified AK27 professional');
+ document.getElementById('serviceRequestForm').reset();
+ document.getElementById('serviceRequestMessage').textContent='Your contact details are not displayed publicly. The provider will receive your request details.';
+ document.getElementById('serviceRequestDialog').showModal();
 }
+document.getElementById('serviceRequestForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const client=window.supabaseClient,button=document.getElementById('serviceRequestSubmit'),message=document.getElementById('serviceRequestMessage');
+ const item=ak27SelectedServiceForRequest,description=document.getElementById('serviceRequestDescription').value.trim(),location=document.getElementById('serviceRequestLocation').value.trim(),preferredDate=document.getElementById('serviceRequestDate').value||null;
+ if(!item||!description||!location)return;
+ button.disabled=true;button.textContent='Sending request...';message.textContent='Submitting your request securely...';
+ try{
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError||!user)throw userError||new Error('Your session has expired. Please log in again.');
+  const {error}=await client.from('service_requests').insert({requester_id:user.id,provider_id:item.provider_id,offering_id:item.id,description,location,preferred_date:preferredDate});
+  if(error)throw error;
+  document.getElementById('serviceRequestDialog').close();
+  document.getElementById('serviceRequestForm').reset();
+  ak27SelectedServiceForRequest=null;
+  showInfo('Service request sent','<p>Your request has been sent to the verified professional.</p><p>You can track its status under <b>My Requests</b>. The provider may accept, decline or respond before confirming an appointment.</p>');
+  if(document.getElementById('farmerRequests')&&!document.getElementById('farmerRequests').hidden)await loadMyServiceRequests();
+ }catch(error){message.textContent='Could not send request: '+(error.message||'Please try again.');}
+ finally{button.disabled=false;button.textContent='Send service request';}
+});
 async function loadMyServiceRequests(){
  const box=document.getElementById('myServiceRequests'),msg=document.getElementById('myServiceRequestsMessage');
  box.innerHTML='<div class="empty">Loading your requests...</div>';

@@ -782,6 +782,17 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
   <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('serviceRequestDialog').close()">Cancel</button></div>
 </dialog>
 
+<dialog id="professionalDeclineDialog" class="modal">
+  <h2>Decline service request</h2>
+  <p class="status-note">Provide a clear explanation or next step for the requester. This message will appear in their request history.</p>
+  <form id="professionalDeclineForm" class="auth-form">
+    <div class="field"><label for="professionalDeclineResponse">Message to requester (optional)</label><textarea id="professionalDeclineResponse" rows="4" maxlength="2000" placeholder="Explain why you cannot take this request or suggest an alternative."></textarea><small id="professionalDeclineCount">0 / 2,000 characters</small></div>
+    <p id="professionalDeclineMessage" role="status" aria-live="polite" class="status-note"></p>
+    <button type="submit" id="professionalDeclineSubmit">Confirm decline</button>
+  </form>
+  <div class="modal-actions"><button type="button" class="secondary" id="professionalDeclineCancel">Cancel</button></div>
+</dialog>
+
 <dialog id="purchaseRequestsDialog" class="modal" style="max-width:760px">
   <h2>My Purchase Requests</h2><p id="myPurchaseRequestsMessage" role="status" style="color:var(--muted);margin-bottom:12px">Requests you have sent to sellers.</p>
   <div id="myPurchaseRequestsContainer" class="cards"></div>
@@ -1863,7 +1874,7 @@ async function loadProfessionalRequests(){
    const actions=document.createElement('div');actions.className='purchase-request-actions';
    if(item.status==='pending'){
     const accept=document.createElement('button');accept.type='button';accept.textContent='Accept request';accept.onclick=()=>updateServiceRequest(item.id,'accepted');actions.appendChild(accept);
-    const decline=document.createElement('button');decline.type='button';decline.className='secondary';decline.textContent='Decline request';decline.onclick=()=>{const note=prompt('Optional message to the requester (maximum 2,000 characters):');if(note!==null&&note.length>2000){msg.textContent='Response is too long. Maximum 2,000 characters.';return;}updateServiceRequest(item.id,'declined',note===null?undefined:note.trim());};actions.appendChild(decline);
+    const decline=document.createElement('button');decline.type='button';decline.className='secondary';decline.textContent='Decline request';decline.onclick=()=>openProfessionalDeclineDialog(item.id);actions.appendChild(decline);
    }
    if(item.status==='accepted'){const done=document.createElement('button');done.type='button';done.textContent='Mark completed';done.onclick=()=>updateServiceRequest(item.id,'completed');actions.appendChild(done);}
    el.appendChild(actions);box.appendChild(el);
@@ -1871,12 +1882,40 @@ async function loadProfessionalRequests(){
  };
  if(search)search.oninput=render;if(filter)filter.onchange=render;render();
 }
+function openProfessionalDeclineDialog(requestId){
+ const dialog=document.getElementById('professionalDeclineDialog');
+ const form=document.getElementById('professionalDeclineForm');
+ const message=document.getElementById('professionalDeclineMessage');
+ dialog.dataset.requestId=requestId;
+ form.reset();message.textContent='';
+ document.getElementById('professionalDeclineCount').textContent='0 / 2,000 characters';
+ dialog.showModal();
+}
+document.getElementById('professionalDeclineResponse').addEventListener('input',event=>{
+ document.getElementById('professionalDeclineCount').textContent=event.target.value.length.toLocaleString()+' / 2,000 characters';
+});
+document.getElementById('professionalDeclineCancel').addEventListener('click',()=>document.getElementById('professionalDeclineDialog').close());
+document.getElementById('professionalDeclineForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const dialog=document.getElementById('professionalDeclineDialog'),button=document.getElementById('professionalDeclineSubmit'),message=document.getElementById('professionalDeclineMessage');
+ const requestId=dialog.dataset.requestId,response=document.getElementById('professionalDeclineResponse').value.trim();
+ if(!requestId){message.textContent='The selected request could not be identified. Close this dialog and try again.';return;}
+ button.disabled=true;button.textContent='Updating request...';message.textContent='Saving your response...';
+ try{
+  const saved=await updateServiceRequest(requestId,'declined',response);
+  if(saved){dialog.close();dialog.dataset.requestId='';}
+  else message.textContent='The request was not updated. Check the request list for details and try again.';
+ }catch(error){message.textContent='Could not update request: '+error.message;}
+ finally{button.disabled=false;button.textContent='Confirm decline';}
+});
 async function updateServiceRequest(id,status,response){
  const msg=document.getElementById('professionalRequestsMessage');
  const payload={status};if(response!==undefined)payload.provider_response=response||null;
  const {error}=await window.supabaseClient.from('service_requests').update(payload).eq('id',id).eq('provider_id',ak27ProviderProfile.id);
  msg.textContent=error?'Could not update request: '+error.message:'Request updated to '+status+'.';
- if(!error)await loadProfessionalRequests();
+ if(error)return false;
+ await loadProfessionalRequests();
+ return true;
 }
 async function loadServiceDirectory(){
  const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');

@@ -1763,13 +1763,27 @@ async function loadProfessionalInsights(){
  box.textContent='Loading your business insights...';
  const [services,requests]=await Promise.all([
   window.supabaseClient.from('service_offerings').select('id,is_active,is_featured,featured_until').eq('provider_id',ak27ProviderProfile.id),
-  window.supabaseClient.from('service_requests').select('id,status').eq('provider_id',ak27ProviderProfile.id)
+  window.supabaseClient.from('service_requests').select('id,status,description,location,preferred_date,provider_response,created_at,updated_at,service_offerings(title)').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false})
  ]);
  if(services.error||requests.error){box.textContent='Could not load insights: '+(services.error||requests.error).message;return;}
- const ss=services.data||[],rr=requests.data||[],total=rr.length,pending=rr.filter(x=>x.status==='pending').length,accepted=rr.filter(x=>x.status==='accepted').length,completed=rr.filter(x=>x.status==='completed').length,featured=ss.filter(x=>x.is_featured&&x.featured_until&&new Date(x.featured_until)>new Date()).length,rate=total?Math.round(completed/total*100):0;
- const declined=rr.filter(x=>x.status==='declined').length;const metrics=[['Total services',ss.length],['Published services',ss.filter(x=>x.is_active).length],['Featured services',featured],['Enquiries received',total],['Pending enquiries',pending],['Accepted enquiries',accepted],['Declined enquiries',declined],['Completed enquiries',completed],['Completion rate',rate+'%']];
- box.innerHTML=metrics.map(([label,value])=>'<article class="card"><p class="muted">'+label+'</p><h2>'+value+'</h2></article>').join('')+'<p class="status-note">Insights are calculated from service listings and enquiries recorded in AK27. Sales and revenue analytics will be added when transaction records are available.</p>';
+ const ss=services.data||[],rr=requests.data||[];window.ak27ProfessionalInsightsRows=rr;
+ const now=Date.now(),cutoff=now-30*24*60*60*1000,recent=rr.filter(x=>x.created_at&&new Date(x.created_at).getTime()>=cutoff);
+ const total=rr.length,pending=rr.filter(x=>x.status==='pending').length,accepted=rr.filter(x=>x.status==='accepted').length,declined=rr.filter(x=>x.status==='declined').length,completed=rr.filter(x=>x.status==='completed').length;
+ const featured=ss.filter(x=>x.is_featured&&x.featured_until&&new Date(x.featured_until)>new Date()).length;
+ const decided=accepted+declined,acceptanceRate=decided?Math.round(accepted/decided*100):0,completionRate=total?Math.round(completed/total*100):0;
+ const metrics=[['Total services',ss.length],['Published services',ss.filter(x=>x.is_active).length],['Currently promoted services',featured],['All-time enquiries',total],['New enquiries · last 30 days',recent.length],['Pending enquiries',pending],['Accepted enquiries',accepted],['Declined enquiries',declined],['Completed enquiries',completed],['Acceptance rate',acceptanceRate+'%'],['Completion rate',completionRate+'%']];
+ box.innerHTML='<div class="notification-toolbar"><span class="status-note">Service performance · last 30 days and lifetime</span><button type="button" id="exportProfessionalInsights" class="secondary">Download enquiry report (CSV)</button></div>'+metrics.map(([label,value])=>'<article class="card"><p class="muted">'+label+'</p><h2>'+value+'</h2></article>').join('')+'<p class="status-note">Acceptance rate = accepted ÷ accepted and declined enquiries. Completion rate = completed ÷ all enquiries. Sales and revenue analytics will be added when transaction records are available.</p>';
+ document.getElementById('exportProfessionalInsights').onclick=window.exportAK27ProfessionalInsights;
 }
+window.exportAK27ProfessionalInsights=function(){
+ if(!ak27ProfessionalPlusActive){alert('An active Professional Plus subscription is required.');return;}
+ const rows=window.ak27ProfessionalInsightsRows||[];
+ const columns=['Received at','Service','Status','Location','Preferred date','Request details','Professional response'];
+ const values=rows.map(x=>[x.created_at?new Date(x.created_at).toISOString():'',x.service_offerings?.title||'Service request',x.status||'',x.location||'',x.preferred_date||'',x.description||'',x.provider_response||'']);
+ const csv=[columns,...values].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+ const blob=new Blob(['\\uFEFF',csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='AK27-professional-enquiries-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+};
 
 async function loadProfessionalProfile(){
  const box=document.getElementById('professionalProfileMessage');

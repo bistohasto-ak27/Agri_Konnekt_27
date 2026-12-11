@@ -1431,9 +1431,12 @@ async function loadMyCredentialDocuments(){
  const box=document.getElementById('myCredentialDocuments'),history=document.getElementById('myVerificationHistory');
  if(!box||!ak27ProviderProfile?.id||!window.supabaseClient)return;
  const {data,error}=await window.supabaseClient.from('professional_documents').select('id,document_type,original_filename,review_status,review_note,created_at').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
- box.innerHTML='';if(error){box.textContent='Could not load documents: '+error.message;}else if(!data?.length){box.textContent='No documents uploaded yet.';}else data.forEach(d=>{const x=document.createElement('div');x.className='credential-item';x.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename+' · '+d.review_status+(d.review_note?' · Feedback: '+d.review_note:'');box.appendChild(x);});
+ box.innerHTML='';if(error){box.textContent='Could not load documents: '+error.message;}else if(!data?.length){box.textContent='No documents uploaded yet.';}else data.forEach(d=>{const x=document.createElement('div');x.className='credential-item';const title=document.createElement('b');title.textContent=d.document_type.replaceAll('_',' ')+' — '+d.original_filename;x.appendChild(title);const status=document.createElement('p');status.textContent='Status: '+d.review_status+(d.review_note?' · Feedback: '+d.review_note:'');x.appendChild(status);box.appendChild(x);});
  const {data:reviews,error:reviewError}=await window.supabaseClient.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',ak27ProviderProfile.id).order('created_at',{ascending:false});
- history.innerHTML='';if(reviewError){history.textContent='History unavailable: '+reviewError.message;}else if(!reviews?.length){history.textContent='No review decisions yet.';}else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+ history.innerHTML='';if(reviewError){history.textContent='History unavailable: '+reviewError.message;}else if(!reviews?.length){history.textContent='No professional verification decisions yet.';}else reviews.forEach(r=>{const x=document.createElement('div');x.className='credential-item';x.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');history.appendChild(x);});
+ const docHistory=document.createElement('div');docHistory.className='credential-box';const docHistoryTitle=document.createElement('b');docHistoryTitle.textContent='Credential review history';docHistory.appendChild(docHistoryTitle);const docHistoryList=document.createElement('div');docHistoryList.className='credential-list';docHistoryList.textContent='Loading credential decisions...';docHistory.appendChild(docHistoryList);el.appendChild(docHistory);
+ const {data:docReviews,error:docReviewsError}=await client.from('professional_document_reviews').select('document_id,previous_status,new_status,reason,created_at').in('document_id',(files||[]).map(d=>d.id)).order('created_at',{ascending:false});
+ docHistoryList.innerHTML='';if(docReviewsError)docHistoryList.textContent='Credential history unavailable: '+docReviewsError.message;else if(!docReviews?.length)docHistoryList.textContent='No credential review decisions recorded yet.';else docReviews.forEach(r=>{const row=document.createElement('div');row.className='credential-item';const doc=(files||[]).find(d=>d.id===r.document_id);row.textContent=(doc?.original_filename||'Credential')+' · '+r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');docHistoryList.appendChild(row);});
 }
 document.getElementById('credentialUploadForm').addEventListener('submit',async e=>{
  e.preventDefault();const msg=document.getElementById('credentialUploadMessage'),file=document.getElementById('credentialFile').files[0],button=document.getElementById('credentialUploadButton');
@@ -1584,7 +1587,11 @@ async function loadAdminProfessionals(){
      };actions.appendChild(b);
     }
    }
-   item.appendChild(actions);docBox.appendChild(item);
+   item.appendChild(actions);
+   const audit=document.createElement('div');audit.className='credential-list';audit.textContent='Loading review history...';item.appendChild(audit);
+   const {data:auditRows,error:auditError}=await client.from('professional_document_reviews').select('previous_status,new_status,reason,created_at').eq('document_id',d.id).order('created_at',{ascending:false});
+   audit.innerHTML='';if(auditError)audit.textContent='Review history unavailable: '+auditError.message;else if(!auditRows?.length)audit.textContent='No review decisions recorded yet.';else auditRows.forEach(r=>{const line=document.createElement('p');line.textContent=r.previous_status+' → '+r.new_status+' · '+new Date(r.created_at).toLocaleString()+(r.reason?' · '+r.reason:'');audit.appendChild(line);});
+   docBox.appendChild(item);
   });
   const history=document.createElement('div');history.className='credential-list';history.textContent='Loading verification history...';el.appendChild(history);
   const {data:reviews,error:reviewError}=await client.from('provider_verification_reviews').select('previous_status,new_status,reason,created_at').eq('provider_id',p.id).order('created_at',{ascending:false});
@@ -2174,6 +2181,7 @@ if (window.supabaseClient) {
  window.openAK27Notifications=function(role){
    if(role==='farmer'){showFarmerView(true);showFarmerSection('notifications');}
    else if(role==='buyer'){showBuyerView(true);showBuyerSection('notifications');}
+   else if(role==='admin'){showAdminView(true);showAdminSection('notifications');}
    else {showProfessionalView(true);showProfessionalSection('notifications');}
  };
  function node(tag,value,className){const el=document.createElement(tag);if(value)el.textContent=value;if(className)el.className=className;return el;}

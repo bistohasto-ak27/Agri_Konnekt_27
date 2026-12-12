@@ -143,3 +143,12 @@ A successful static-site deployment is necessary but not sufficient. Mark a rele
 - [ ] Ten multiple-permissive-policy performance warnings remain across listings, purchase requests, service offerings/providers, subscription events and professional-document/review tables. Do not consolidate until role-by-role behaviour and cross-user isolation tests are complete.
 - [ ] Leaked-password protection remains disabled on the current Supabase plan; enable it if/when the project plan supports the control.
 - [x] No database policy or function privileges were changed during this advisory review.
+
+
+### Notification read-state permission fix — 12 December 2026
+- [x] Audited `ak27_notifications` RLS: authenticated users can SELECT only rows where `recipient_id = auth.uid()`; UPDATE policy has both USING and WITH CHECK bound to the same recipient.
+- [x] Found a privilege gap: the RLS UPDATE policy existed, but the authenticated role lacked SQL UPDATE privilege, so in-app mark-read actions could fail even for a notification's recipient.
+- [x] Granted column-level UPDATE only on `is_read` and `read_at` to `authenticated`; no permission to change notification recipient, title, body, entity or event fields was granted.
+- [x] Verified after the grant: authenticated can update `is_read` and `read_at`; cannot update `title`; anon has no SELECT or INSERT access. RLS recipient isolation remains in force.
+- [ ] Test mark-one-read and mark-all-read using the existing Farmer, Buyer, Professional and Admin accounts; verify a second account cannot read or update another user's notification.
+- [ ] Verify notification destination routing with genuine request, credential, report, dispute and subscription events. Static code review alone is not end-to-end verification.

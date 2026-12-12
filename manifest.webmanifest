@@ -9,10 +9,10 @@
   "theme_color": "#063b2d",
   "icons": [
     {
-      "src": "./assets/ak27-logo-master.png?v=20261212-logo2",
+      "src": "./assets/ak27-logo-master.png?v=20261212-maskable",
       "sizes": "1254x1254",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

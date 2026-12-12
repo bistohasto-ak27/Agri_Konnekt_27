@@ -1405,7 +1405,7 @@ async function loadMyPurchaseRequests(user){
  const {data,error}=await window.supabaseClient.from('purchase_requests').select('id,quantity_requested,unit,unit_price,buyer_note,status,created_at,listings(title)').eq('buyer_id',user.id).order('created_at',{ascending:false});
  if(error){status.textContent='Could not load requests: '+error.message;return;}
  if(!data?.length){status.textContent='You have not submitted any purchase requests yet.';return;}
- const {data:events,eventError}=await window.supabaseClient.from('purchase_request_events').select('purchase_request_id,actor_id,event_type,from_status,to_status,created_at').in('purchase_request_id',data.map(item=>item.id)).order('created_at',{ascending:true});
+ const {data:events,error:eventError}=await window.supabaseClient.from('purchase_request_events').select('purchase_request_id,actor_id,event_type,from_status,to_status,created_at').in('purchase_request_id',data.map(item=>item.id)).order('created_at',{ascending:true});
  const {data:fulfilmentEvents, error:fulfilmentError}=await window.supabaseClient.from('purchase_fulfilment_events').select('purchase_request_id,actor_id,event_type,note,created_at').in('purchase_request_id',data.map(item=>item.id)).order('created_at',{ascending:true});
  const {data:myDisputes, error:disputeError}=await window.supabaseClient.from('purchase_disputes').select('purchase_request_id,status,admin_resolution,created_at').in('purchase_request_id',data.map(item=>item.id)).eq('opened_by',user.id);
  const disputeMap=new Map((myDisputes||[]).map(d=>[d.purchase_request_id,d]));
@@ -1429,7 +1429,7 @@ async function loadFarmerPurchaseRequests(){
  box.replaceChildren();message.textContent='Loading purchase requests...';const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user){message.textContent='Please sign in again.';return;}
  const {data,error}=await client.from('purchase_requests').select('id,quantity_requested,unit,unit_price,buyer_note,status,created_at,listings(title)').eq('seller_id',user.id).order('created_at',{ascending:false});
  if(error){message.textContent='Could not load purchase requests: '+error.message;return;}if(!data?.length){message.textContent='No purchase requests received yet.';return;}
- const {data:events,eventError}=await client.from('purchase_request_events').select('purchase_request_id,actor_id,event_type,from_status,to_status,created_at').in('purchase_request_id',data.map(item=>item.id)).order('created_at',{ascending:true});
+ const {data:events,error:eventError}=await client.from('purchase_request_events').select('purchase_request_id,actor_id,event_type,from_status,to_status,created_at').in('purchase_request_id',data.map(item=>item.id)).order('created_at',{ascending:true});
  const {data:fulfilmentEvents,error:fulfilmentError}=await client.from('purchase_fulfilment_events').select('purchase_request_id,actor_id,event_type,note,created_at').in('purchase_request_id',data.map(item=>item.id)).order('created_at',{ascending:true});
  const {data:myDisputes,error:disputeError}=await client.from('purchase_disputes').select('purchase_request_id,status,admin_resolution,created_at').in('purchase_request_id',data.map(item=>item.id)).eq('opened_by',user.id);
  const disputeMap=new Map((myDisputes||[]).map(d=>[d.purchase_request_id,d]));

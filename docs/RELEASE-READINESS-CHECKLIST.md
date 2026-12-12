@@ -99,7 +99,7 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 - [x] Offline navigation fallback remains available through the cached app shell. This is a code-review result, not proof of successful offline use on a physical device.
 - [x] Navigation cache isolation corrected in commit `40547aadf8371ab7daffb53c82fa454bd3c39adc` (cache v59): only the app root or `index.html` navigation can update the offline homepage cache; standalone pages such as Support cannot overwrite it. JavaScript syntax check passed. GitHub Pages deployment confirmed by successful build/deploy workflow `48988494988` for follow-up commit `2cf8afb271abe600c90b9e9f166eabcaec5bf8b8`; Android verification remains pending.
 - [x] Notification UI routing reviewed for Farmer, Buyer, Professional and Admin dashboards. Entity-specific destinations exist for service requests, purchase requests, payments/subscriptions, marketplace reports and transaction disputes; all other admin notifications fall back to professional credential review. End-to-end role testing remains outstanding.
-- [ ] Verify on Android that the installed app refreshes after the v60 deployment and that offline fallback works without exposing private or stale dynamic data.
+- [ ] Verify on Android that the installed app refreshes after the v61 deployment and that offline fallback works without exposing private or stale dynamic data.
 - [ ] Test every notification destination with genuine test events for each role; confirm the destination record is visible to the recipient and inaccessible to other roles.
 
 ## Mobile and PWA checks
@@ -119,4 +119,5 @@ A successful static-site deployment is necessary but not sufficient. Mark a rele
 ### Android launcher icon sizing correction
 - [x] Added `maskable` purpose alongside `any` for the full-resolution 1254x1254 AK27 master logo so Android can use the adaptive launcher-icon path rather than shrinking the non-maskable artwork into a white inset tile.
 - [x] Bumped the service-worker cache to v61 so the updated manifest is fetched.
+- [x] GitHub Pages deployment for commit `5bc3c020bca3a29a50277df450e4f4b78ee65a16` completed successfully (workflow `48992944689`); this confirms publication, not physical-device icon rendering.
 - [ ] Reinstall on a physical Android device and confirm the full logo and wording remain visible under the device icon mask; if any edge text is clipped, revise the maskable safe-area artwork.

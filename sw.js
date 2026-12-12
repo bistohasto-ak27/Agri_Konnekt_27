@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ak27-v58-cache';
+const CACHE_NAME = 'ak27-v59-cache';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './assets/ak27-logo.png', './assets/ak27-logo-master.png'];
 
 self.addEventListener('install', event => {
@@ -30,10 +30,17 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    const appRootPath = new URL('./', self.registration.scope).pathname;
+    const appIndexPath = new URL('./index.html', self.registration.scope).pathname;
+    const isAppShellNavigation =
+      url.pathname === appRootPath || url.pathname === appIndexPath;
+
     event.respondWith(
       fetch(request)
         .then(response => {
-          if (response && response.ok) {
+          // Only the AK27 app shell may update the offline homepage cache.
+          // Standalone pages such as Support must never overwrite index.html.
+          if (response && response.ok && isAppShellNavigation) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
           }

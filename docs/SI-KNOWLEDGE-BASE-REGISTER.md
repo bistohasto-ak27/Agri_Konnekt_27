@@ -5,7 +5,7 @@
 **Register version:** 0.1  
 **Review date:** 12 December 2026  
 **Jurisdiction priority:** Zimbabwe  
-**Status:** Curated source inventory and draft knowledge cards; editorial content table and admin review workflow implemented, but no cards have yet been seeded or published. Sources and draft cards still require subject-matter review.  
+**Status:** Curated source inventory and draft knowledge cards; editorial content table and admin review workflow implemented, and six initial draft cards have been seeded but none has been published. Sources and draft cards still require subject-matter review.  
 **Language priority:** 1. English, 2. Ndebele, 3. Shona. Do not advertise Ndebele or Shona as fully supported until competent reviewers approve domain-specific terminology and safety responses.
 
 ## 1. Purpose and governance
@@ -216,7 +216,7 @@ The AK27 website and Supabase database now include an administrator-managed edit
 - Administrators are identified through `public.admin_users`; only administrators can create or update editorial records.
 - The admin interface supports drafting, submission for review, recording the subject-matter reviewer's name and qualification/role, publication and archiving.
 - The database blocks publication unless reviewer details and review/publication metadata are present.
-- No content has been seeded or published through this workflow. Reviewer details are recorded as supplied and are not independently credential-verified.
+- Six initial draft cards have been seeded from the existing public preview; none has been published through this workflow. Reviewer details are recorded as supplied and are not independently credential-verified.
 - The six existing public-preview cards remain marked “Editorial review pending” and are not treated as approved content.
 
 ## 10. Implementation status and hard blockers

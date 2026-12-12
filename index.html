@@ -1393,10 +1393,23 @@ async function recordPurchaseFulfilmentEvent(requestId,eventType,button,side){
  const message=document.getElementById(side==='buyer'?'myPurchaseRequestsMessage':'farmerPurchaseRequestsMessage');
  const {data:{user},error:userError}=await client.auth.getUser();
  if(userError||!user){message.textContent='Please sign in again before updating fulfilment.';return;}
+ const isPaymentEvent=['buyer_payment_reported','seller_payment_received'].includes(eventType);
+ const promptText=eventType==='buyer_payment_reported'
+  ? 'Enter the payment method and transaction reference. Never enter a PIN, password or one-time code.'
+  : eventType==='seller_payment_received'
+   ? 'Enter the payment method/reference you checked before confirming receipt. Never enter a PIN, password or one-time code.'
+   : 'Optional: add a short note about this collection or delivery update.';
+ const entered=window.prompt(promptText,'');
+ if(entered===null)return;
+ const note=entered.trim();
+ if(isPaymentEvent&&note.length<4){message.textContent='Enter a payment method and transaction reference (at least 4 characters) before recording this update.';return;}
+ if(note.length>500){message.textContent='The note is too long. Use 500 characters or fewer.';return;}
  button.disabled=true;const old=button.textContent;button.textContent='Saving...';
- const {error}=await client.from('purchase_fulfilment_events').insert({purchase_request_id:requestId,actor_id:user.id,event_type:eventType});
+ const {error}=await client.from('purchase_fulfilment_events').insert({purchase_request_id:requestId,actor_id:user.id,event_type:eventType,note:note||null});
  if(error){message.textContent='Could not record update: '+error.message;button.disabled=false;button.textContent=old;return;}
- message.textContent='Fulfilment milestone recorded.';
+ message.textContent=isPaymentEvent
+  ? (eventType==='buyer_payment_reported'?'Your payment report and reference were recorded. This is not automatic payment verification.':'Your payment-received confirmation was recorded. AK27 has not independently verified the transfer.')
+  : 'Fulfilment milestone and note recorded.';
  if(side==='buyer')await loadMyPurchaseRequests(user);else await loadFarmerPurchaseRequests();
 }
 

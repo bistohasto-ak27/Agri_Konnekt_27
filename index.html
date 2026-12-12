@@ -316,6 +316,23 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
   }
 }
 
+
+/* SI Knowledge Centre — lightweight, offline-friendly curated preview */
+.si-centre{margin-top:34px;background:#f0f6ed;border:1px solid #d8e7d3;border-radius:20px;padding:20px}
+.si-centre-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.si-centre h2{margin:3px 0;color:var(--forest);font-size:1.55rem}
+.si-centre .si-intro{color:#526459;max-width:760px;margin:5px 0 14px}
+.si-tools{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:9px;margin:14px 0}
+.si-tools input,.si-tools select{min-width:0;width:100%;padding:12px;border:1px solid #cbdacb;border-radius:11px;background:#fff;color:var(--ink)}
+.si-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.si-card{background:#fff;border:1px solid #dce7dc;border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.si-card h3{margin:0;color:var(--forest);font-size:1.02rem}
+.si-card p{margin:0;color:#526459;font-size:.9rem}
+.si-meta{font-size:.75rem;color:#68786d}
+.si-status{display:inline-flex;align-self:flex-start;background:#fff4d8;color:#72561b;border:1px solid #ead8a5;border-radius:99px;padding:3px 8px;font-size:.7rem;font-weight:800}
+.si-card a{color:#1d6841;font-weight:750;font-size:.85rem}
+.si-notice{margin-top:13px;padding:11px;border-radius:10px;background:#fff8e4;border:1px solid #ecdfb7;color:#665522;font-size:.82rem}
+@media(max-width:540px){.si-tools,.si-grid{grid-template-columns:1fr}.si-centre{padding:15px}}
 </style>
 </head>
 
@@ -400,6 +417,36 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
 <button class="gold" onclick="document.getElementById('services').scrollIntoView()">Explore services</button>
 </article>
 </div>
+</section>
+
+<section class="si-centre" id="siKnowledgeCentre" aria-labelledby="siTitle">
+  <div class="si-centre-head">
+    <div>
+      <div class="kicker">AK27 intelligence · SI</div>
+      <h2 id="siTitle">SI Knowledge Centre</h2>
+      <p class="si-intro">A Zimbabwe-focused learning hub for agriculture, livestock, veterinary and environmental health. Search the curated preview below; each topic links to its source.</p>
+    </div>
+    <span class="tag">SI-A preview · No AI API required</span>
+  </div>
+  <div class="si-tools">
+    <input id="siSearch" type="search" maxlength="100" placeholder="Search crops, climate, pasture, One Health…" aria-label="Search SI knowledge">
+    <select id="siTopic" aria-label="Filter SI knowledge topic">
+      <option value="All">All topics</option>
+      <option value="Crops">Crops</option>
+      <option value="Weather & Climate">Weather &amp; Climate</option>
+      <option value="Livestock">Livestock</option>
+      <option value="One Health">One Health</option>
+      <option value="Environmental Health">Environmental Health</option>
+    </select>
+  </div>
+  <div class="si-grid" id="siCards" aria-live="polite">
+    <article class="si-card"><span class="si-status">Editorial review pending</span><h3>Zimbabwe's 2026/27 seasonal outlook</h3><p>Seasonal forecasts describe probabilities over a broad period. They are not farm-level or daily forecasts. Check the latest MSD bulletin before making time-sensitive decisions.</p><div class="si-meta">Weather &amp; Climate · MSD · 2026/27</div><a href="https://www.weatherzw.org.zw/products/seasonal-forecast/2026-2027-seasonal-forecast/" target="_blank" rel="noopener">Read official MSD outlook ↗</a></article>
+    <article class="si-card"><span class="si-status">Editorial review pending</span><h3>Crop varieties and drought-adaptation research</h3><p>DR&amp;SS conducts crop-breeding research, including sorghum and millet programmes. Research objectives do not prove that a variety is released, available or suitable for a particular field.</p><div class="si-meta">Crops · DR&amp;SS Crop Breeding Institute</div><a href="https://www.drss.gov.zw/index.php/examinations/specialist-services/crop-breeding" target="_blank" rel="noopener">Read DR&amp;SS research information ↗</a></article>
+    <article class="si-card"><span class="si-status">Editorial review pending</span><h3>Pasture, forage and rangeland research</h3><p>DR&amp;SS research covers pasture evaluation, veld management and forage conservation. A research summary is not a feed formula or a guarantee that a plant is safe for every animal.</p><div class="si-meta">Livestock · DR&amp;SS Rangeland and Pastures</div><a href="https://drss.gov.zw/index.php/150-rangeland-and-pastures/161-rangeland-and-pastures" target="_blank" rel="noopener">Read pasture research information ↗</a></article>
+    <article class="si-card"><span class="si-status">Editorial review pending</span><h3>One Health: people, animals and environment</h3><p>One Health recognises that human, animal, plant and environmental health are connected. SI will use this perspective to explain prevention and appropriate referral, not replace qualified professionals.</p><div class="si-meta">One Health · Zimbabwe National One Health Strategic Plan 2026–2030</div><a href="https://onehealthobservatory.org/resources/zimbabwe-national-one-health-strategic-plan" target="_blank" rel="noopener">Open national One Health resource ↗</a></article>
+  </div>
+  <p id="siEmpty" class="empty" hidden>No SI topics match that search. Try another keyword or topic.</p>
+  <div class="si-notice"><strong>Important:</strong> This is an early curated preview, not a generative AI assistant. Content is awaiting subject-matter review. It does not provide veterinary diagnosis or treatment, legal determinations, live weather forecasts or farm-specific instructions. Always check the linked source and consult a qualified professional where needed.</div>
 </section>
 
 <section class="section" id="marketplace">
@@ -1475,6 +1522,35 @@ document.getElementById('postForm').addEventListener('submit',e=>{
   showInfo('Demo listing saved','<p>Your demo listing is saved in this browser only. Farmer Dashboard listings are published separately through AK27 accounts.</p>');
 });
 document.getElementById('search').addEventListener('input',render);document.getElementById('filter').addEventListener('change',render);document.getElementById('year').textContent=new Date().getFullYear();render();
+</script>
+
+<!-- SI Knowledge Centre: static curated preview; no private data or model calls -->
+<script>
+(function(){
+  const input=document.getElementById('siSearch');
+  const topic=document.getElementById('siTopic');
+  const grid=document.getElementById('siCards');
+  const empty=document.getElementById('siEmpty');
+  if(!input||!topic||!grid||!empty)return;
+  const cards=Array.from(grid.querySelectorAll('.si-card'));
+  function filterSI(){
+    const q=input.value.trim().toLocaleLowerCase();
+    const selected=topic.value;
+    let visible=0;
+    cards.forEach(card=>{
+      const text=card.textContent.toLocaleLowerCase();
+      const topicText=card.querySelector('.si-meta')?.textContent||'';
+      const matchesText=!q||text.includes(q);
+      const matchesTopic=selected==='All'||topicText.includes(selected);
+      const show=matchesText&&matchesTopic;
+      card.hidden=!show;
+      if(show)visible++;
+    });
+    empty.hidden=visible!==0;
+  }
+  input.addEventListener('input',filterSI);
+  topic.addEventListener('change',filterSI);
+})();
 </script>
 
 <!-- Supabase library must load before your existing configuration file -->

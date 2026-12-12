@@ -93,6 +93,14 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 - [ ] Keep paid features in test/pending state until payment is independently verified.
 - [ ] Do not claim professional verification without accepted credentials and admin review.
 
+## Engineering review notes — 12 December 2026
+
+- [x] Service worker cache scope reviewed and narrowed in commit `86875ddb55fd64a26b4b6f0fa02b027bfb56ef12` (cache v58): app shell, same-origin static assets and manifest only; Supabase/API/third-party requests and other dynamic same-origin requests are not intercepted by the asset-cache handler.
+- [x] Offline navigation fallback remains available through the cached app shell. This is a code-review result, not proof of successful offline use on a physical device.
+- [x] Notification UI routing reviewed for Farmer, Buyer, Professional and Admin dashboards. Entity-specific destinations exist for service requests, purchase requests, payments/subscriptions, marketplace reports and transaction disputes; all other admin notifications fall back to professional credential review. End-to-end role testing remains outstanding.
+- [ ] Verify on Android that the installed app refreshes after the v58 deployment and that offline fallback works without exposing private or stale dynamic data.
+- [ ] Test every notification destination with genuine test events for each role; confirm the destination record is visible to the recipient and inaccessible to other roles.
+
 ## Mobile and PWA checks
 
 - [ ] Test on Android Chrome at narrow screen width: home, registration, login, all dashboards, forms, modals, tables and navigation.

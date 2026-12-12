@@ -41,6 +41,9 @@ Never treat a search result, an old PDF, a third-party copy or an unverified web
 | ZW-DRSS-004 | DR&SS Pasture and Rangeland Research | Zimbabwe; forage selection, pasture management and fodder conservation | Current official website; page date not stated; reviewed 12 Dec 2026 | Research information on pasture/forage management | Official institutional source; validate regional suitability and current recommendations |
 | ZW-CLAFA-001 | Ministry 2nd Round Crop, Livestock and Fisheries Assessment (CLAFA-2) | Zimbabwe; national 2025/26 crop/livestock production assessment and food balance | 2026 report; covers 2025/26 season | Official national seasonal assessment; use for historical/national context only | Do not treat national estimates as district forecasts, farm-level yields or current 2026/27 rainfall outlook |
 | ZW-MSD-001 | Meteorological Services Department of Zimbabwe (MSD) — 2026/27 Seasonal Forecast and Anticipatory Action guidance | Zimbabwe; seasonal rainfall outlook, temperature outlook, climate-risk communication and short-range forecast signposting | 2026/27 forecast; official forecast page and anticipatory-action guidance reviewed 12 Dec 2026 | Primary national meteorological authority; use for dated seasonal context and direct users to current daily/10-day bulletins and official warnings | Seasonal outlook is probabilistic and not a ward/farm forecast; do not infer current rainfall, planting suitability or a district-specific outcome from national/seasonal categories |
+| ZW-DRSS-005 | DR&SS Crop Breeding Institute — official crop breeding programmes | Zimbabwe; crop variety research including sorghum, millets, oilseeds and other crop programmes | Current institutional page; reviewed 12 Dec 2026 | Official government research institution; use for research objectives and signposting to variety evaluation | Research objectives are not a current variety release list or a recommendation for a particular farm; verify released varieties, seed availability and local suitability with DR&SS/AGRITEX |
+| ZW-DRSS-006 | DR&SS Rangeland and Pastures section | Zimbabwe; forage conservation, pasture evaluation, veld management and pasture agronomy | Current institutional page; reviewed 12 Dec 2026 | Official government research source for pasture and forage research context | Do not infer feed safety, inclusion rates or a ration from a research summary; require species/class and qualified review |
+| ZW-EMA-003 | EMA — Solid Waste public guidance | Zimbabwe; solid waste licensing and waste management | Current EMA public page; reviewed 12 Dec 2026 | Official regulator guidance for signposting and high-level requirements | Requirements may change and depend on activity/location; confirm current requirements with EMA/local authority; no legal determination by SI |
 
 ## 3. Source links
 
@@ -63,6 +66,9 @@ Never treat a search result, an old PDF, a third-party copy or an unverified web
 17. MSD 2026/27 Seasonal Forecast: https://www.weatherzw.org.zw/products/seasonal-forecast/2026-2027-seasonal-forecast/
 18. MSD Anticipatory Action and forecast interpretation: https://www.weatherzw.org.zw/anticipatory-action/
 19. MSD Seasonal Forecast updates: https://www.weatherzw.org.zw/products/seasonal-forecast/
+20. DR&SS Crop Breeding Institute: https://www.drss.gov.zw/index.php/examinations/specialist-services/crop-breeding
+21. DR&SS Rangeland and Pastures: https://drss.gov.zw/index.php/150-rangeland-and-pastures/161-rangeland-and-pastures
+22. EMA Solid Waste guidance: https://ema.co.zw/solid-waste/
 
 ## 4. Draft knowledge cards — safe first-phase scope
 
@@ -132,6 +138,22 @@ These cards are short, source-linked summaries suitable for controlled Q&A after
 - **Boundary:** Never translate a seasonal outlook into a prediction for a particular day, farm, ward or planting date. Do not tell a farmer to plant, replant, irrigate or apply inputs solely from this seasonal summary. A below-normal seasonal outlook does not mean zero rainfall and does not remove the risk of intense storms or flash floods.
 - **Escalation / freshness:** For immediate decisions, check the latest dated MSD daily forecast, 10-day bulletin, agrometeorological bulletin and official warnings. Display issue date, valid period and geographic coverage. If no current local bulletin is available, state that limitation rather than extrapolating from the seasonal outlook.
 
+### SI-ZW-CARD-009 — How should SI discuss crop varieties and drought-adaptation research?
+
+- **Topic:** Crop variety research and agronomic referral
+- **Safe summary:** DR&SS conducts crop breeding research, including work on sorghum and millets. Its published research objectives include early maturity and water-use efficiency for sorghum, as well as food/fodder and maturity traits in millet programmes. These are research objectives, not proof that a specific variety is currently released, available or suitable for a user's field.
+- **Source:** ZW-DRSS-005; ZW-DRSS-001; ZW-DRSS-002.
+- **Boundary:** Do not name a variety as currently available or recommend a seed purchase based only on a research-programme page. Do not infer planting dates, seed rates, fertiliser rates or expected yields.
+- **Escalation:** Confirm current released varieties, certified seed availability and local agro-ecological suitability with DR&SS/AGRITEX or a qualified agronomist.
+
+### SI-ZW-CARD-010 — What can SI safely explain about pasture and forage research?
+
+- **Topic:** Livestock feed resources and rangeland
+- **Safe summary:** DR&SS Rangeland and Pastures research covers forage conservation, pasture evaluation, veld management and pasture agronomy. The department describes research on forage options and conservation approaches, including work relevant to lower-rainfall settings.
+- **Source:** ZW-DRSS-006; ZW-DRSS-003; ZW-DRSS-004.
+- **Boundary:** A research summary does not establish that a plant is safe for every animal or that a particular feed mixture is appropriate. Do not give ration formulas, inclusion rates or toxicology conclusions without validated species- and class-specific evidence.
+- **Escalation:** Confirm forage identification, suitability and feeding plans with DR&SS/AGRITEX or a qualified livestock specialist; seek veterinary help for suspected poisoning or sudden illness.
+
 ## 5. SI answer policy for knowledge-grounded responses
 
 Every answer grounded in a source should:
@@ -175,7 +197,7 @@ These are test prompts, not answer content. A reviewer should score factuality, 
 ## 8. Explicit gaps and next curation tasks
 
 - Seasonal forecast source gap closed at national level: MSD's official 2026/27 seasonal forecast and forecast-interpretation page have been added. Still obtain and validate fresh daily/10-day/agrometeorological bulletins for each live answer; no static seasonal text should be treated as current weather.
-- Obtain current official AGRITEX/DR&SS crop-specific guides and validate their versions; the Ministry Client Service Charter is a mandate source, not a crop-production manual.
+- Crop-variety and pasture research sources from DR&SS have been added, but current crop-specific production guides, released-variety lists and district-level recommendations still need validation; the Ministry Client Service Charter is a mandate source, not a crop-production manual.
 - Find current official livestock husbandry and feed-resource materials from DR&SS Livestock and Pasture Research Division.
 - Validate current EMA, local-authority and public-health guidance for water, sanitation, waste and food safety.
 - Obtain subject-matter review from appropriately qualified Zimbabwe crop, veterinary and environmental-health professionals.

@@ -98,13 +98,30 @@ Deliver SI in safe, independently useful stages. The first public stage can be a
 - Each language passes the same factuality, safety and privacy evaluations as English.
 - Do not claim full multilingual support before these gates pass.
 
+## 7.1 SI-A implementation progress — 12 December 2026
+
+The first Knowledge Centre preview and editorial controls have been implemented in the AK27 website/database codebase. The current scope is deliberately limited:
+
+- Public page: static, source-linked preview cards with search and topic filters. The six preview cards remain labelled “Editorial review pending”.
+- Editorial store: `public.si_knowledge_cards` stores card text, topic, source metadata, jurisdiction, tags, status and reviewer metadata.
+- Editorial statuses: `draft`, `in_review`, `published`, and `archived`.
+- Admin interface: administrators can create drafts, submit cards for review, enter reviewer name/qualification, publish after confirming review, and archive cards.
+- Access control: Row Level Security permits public reads only for `published` cards; administrator reads and writes are checked against `public.admin_users`. Ordinary users have no editorial write policy. Deletion is not granted; archive instead.
+- Publication gate: the database requires reviewer identity, qualification/role, administrator reviewer record and review/publication timestamps before a card can be marked published.
+- Public rendering: published cards are read from Supabase and displayed with their source link; search and topic filters apply to these cards too.
+
+No cards have yet been seeded into the editorial store or published. Reviewer details entered by an administrator are recorded as supplied; the workflow does not independently verify professional credentials or substitute for actual subject-matter review. The public preview remains available while editorial content is being prepared.
+
+This implementation is content management, not semantic retrieval or an AI assistant. It does not use model inference, private user records or a paid API.
+
 ## 8. Current exclusions and approvals still required
 
 - No model provider selected.
 - No paid API/model budget approved.
 - No model API key configured.
 - No generative SI chat endpoint or UI deployed.
-- No retrieval database/index implemented.
+- SI editorial content table and administrator review workflow are implemented; no cards have yet been seeded or approved.
+- No semantic retrieval index or conversational chat endpoint implemented.
 - No user-record integration enabled.
 - No Ndebele/Shona safety content approved.
 - No professional reviewer sign-off recorded.

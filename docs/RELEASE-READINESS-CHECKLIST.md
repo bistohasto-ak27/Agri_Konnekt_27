@@ -127,3 +127,11 @@ A successful static-site deployment is necessary but not sufficient. Mark a rele
 - [x] Applied Supabase migration `allow_marketplace_moderation_notifications`; re-read both constraints and confirmed the two event types and entity types are now accepted.
 - [x] Confirmed the listing-report and purchase-dispute notification triggers remain installed.
 - [ ] Submit one controlled listing report and one eligible transaction dispute using separate existing test accounts; confirm each insert succeeds and an Admin notification routes to the correct queue. Do not fabricate a payment or professional-verification event.
+
+
+### Android launcher safe-area follow-up — 12 December 2026
+- [x] Added a dedicated 512x512 maskable SVG launcher asset at `assets/ak27-launcher-maskable.svg`. It embeds the existing full-resolution AK27 master PNG without editing its pixels or colours, places it on the existing cream brand background, and scales the complete circular artwork to 78% of the square canvas to preserve edge lettering within the Android maskable safe area.
+- [x] Manifest now declares the original 1254x1254 master PNG for `any` and the 512x512 SVG for `maskable`; service-worker cache version is v62 and includes the new asset.
+- [x] GitHub Pages deployment for commit `172b4fc95e6b848b59696fb7069d59fbcd4c496a` succeeded (workflow `48994240035`).
+- [ ] Physical Android reinstall and visual confirmation remain pending. The deployed configuration does not prove the icon renders correctly on every Android launcher.
+- [ ] Confirm that the maskable SVG is accepted by the target Samsung launcher. If not, prepare a PNG derivative from the same unchanged master artwork while retaining the same safe-area layout.

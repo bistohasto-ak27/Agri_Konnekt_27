@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ak27-v61-cache';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './assets/ak27-logo.png', './assets/ak27-logo-master.png'];
+const CACHE_NAME = 'ak27-v62-cache';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './assets/ak27-logo.png', './assets/ak27-logo-master.png', './assets/ak27-launcher-maskable.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -25,8 +25,6 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Keep Supabase, APIs, third-party resources and non-static same-origin
-  // requests outside the app cache. Private/dynamic responses must stay network-only.
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
@@ -38,8 +36,6 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          // Only the AK27 app shell may update the offline homepage cache.
-          // Standalone pages such as Support must never overwrite index.html.
           if (response && response.ok && isAppShellNavigation) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));

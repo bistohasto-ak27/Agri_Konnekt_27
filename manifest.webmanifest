@@ -9,10 +9,16 @@
   "theme_color": "#063b2d",
   "icons": [
     {
-      "src": "./assets/ak27-logo-master.png?v=20261212-maskable",
+      "src": "./assets/ak27-logo-master.png?v=20261212-icon62",
       "sizes": "1254x1254",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/ak27-launcher-maskable.svg?v=20261212-safezone62",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

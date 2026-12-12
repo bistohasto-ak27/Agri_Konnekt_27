@@ -3044,7 +3044,21 @@ async function loadPublishedSIKnowledge(){
   if(card.tags?.length)article.appendChild(ak27MessageNode('small','Tags: '+card.tags.join(', ')));
   box.appendChild(article);
  });
+ filterPublishedSIKnowledge();
 }
+function filterPublishedSIKnowledge(){
+ const query=document.getElementById('siSearch')?.value.trim().toLocaleLowerCase()||'';
+ const selected=document.getElementById('siTopic')?.value||'All';
+ const cards=document.querySelectorAll('#siPublishedCards .si-card');
+ cards.forEach(card=>{
+  const text=card.textContent.toLocaleLowerCase();
+  const meta=card.querySelector('.si-meta')?.textContent||'';
+  const topicMatch=selected==='All'||meta.includes(selected);
+  card.hidden=!(topicMatch&&(!query||text.includes(query)));
+ });
+}
+document.getElementById('siSearch')?.addEventListener('input',filterPublishedSIKnowledge);
+document.getElementById('siTopic')?.addEventListener('change',filterPublishedSIKnowledge);
 document.getElementById('siAdminStatusFilter')?.addEventListener('change',loadSIAdminCards);
 document.addEventListener('DOMContentLoaded',loadPublishedSIKnowledge);
 loadPublishedSIKnowledge();

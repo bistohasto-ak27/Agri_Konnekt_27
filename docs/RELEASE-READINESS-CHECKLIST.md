@@ -152,3 +152,12 @@ A successful static-site deployment is necessary but not sufficient. Mark a rele
 - [x] Verified after the grant: authenticated can update `is_read` and `read_at`; cannot update `title`; anon has no SELECT or INSERT access. RLS recipient isolation remains in force.
 - [ ] Test mark-one-read and mark-all-read using the existing Farmer, Buyer, Professional and Admin accounts; verify a second account cannot read or update another user's notification.
 - [ ] Verify notification destination routing with genuine request, credential, report, dispute and subscription events. Static code review alone is not end-to-end verification.
+
+
+### Purchase-request write-path hardening — 12 December 2026
+- [x] Reviewed purchase-request RLS, constraints and triggers. Existing row policies restricted allowed status transitions, but the authenticated role had no UPDATE privilege at all; direct status changes could therefore fail despite the policies.
+- [x] Granted authenticated users column-level UPDATE on `status` only. Verified table-level UPDATE remains false; UPDATE on `quantity_requested` and `buyer_id` remains false; anon UPDATE remains false.
+- [x] Added `protect_purchase_request_updates` BEFORE UPDATE trigger. It rejects changes to request identity, parties, listing, quantity, unit, unit price, buyer note and creation time. It enforces buyer pending→cancelled and seller pending→accepted/rejected or accepted→completed transitions for end-user sessions.
+- [x] Verified the trigger is enabled and the function uses an empty search_path. Existing RLS SELECT and UPDATE policies remain in place.
+- [ ] Run authenticated end-to-end tests using existing Buyer and Farmer/Seller accounts: buyer cancellation; seller accept/reject; seller completion; ensure stock is decremented exactly once on acceptance; verify attempts to alter immutable request fields fail.
+- [ ] Capture the direct database change in the repository's Supabase migration workflow before the next environment is provisioned. The live SQL change was applied and verified directly; no migration-history entry was created by this action.

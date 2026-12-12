@@ -110,7 +110,7 @@ The first Knowledge Centre preview and editorial controls have been implemented 
 - Publication gate: the database requires reviewer identity, qualification/role, administrator reviewer record and review/publication timestamps before a card can be marked published.
 - Public rendering: published cards are read from Supabase and displayed with their source link; search and topic filters apply to these cards too.
 
-No cards have yet been seeded into the editorial store or published. Reviewer details entered by an administrator are recorded as supplied; the workflow does not independently verify professional credentials or substitute for actual subject-matter review. The public preview remains available while editorial content is being prepared.
+Six initial draft cards have been seeded into the editorial store; none has been published. Reviewer details entered by an administrator are recorded as supplied; the workflow does not independently verify professional credentials or substitute for actual subject-matter review. The public preview remains available while editorial content is being prepared.
 
 This implementation is content management, not semantic retrieval or an AI assistant. It does not use model inference, private user records or a paid API.
 
@@ -120,7 +120,7 @@ This implementation is content management, not semantic retrieval or an AI assis
 - No paid API/model budget approved.
 - No model API key configured.
 - No generative SI chat endpoint or UI deployed.
-- SI editorial content table and administrator review workflow are implemented; no cards have yet been seeded or approved.
+- SI editorial content table and administrator review workflow are implemented; six initial drafts are stored, and none has been approved or published.
 - No semantic retrieval index or conversational chat endpoint implemented.
 - No user-record integration enabled.
 - No Ndebele/Shona safety content approved.

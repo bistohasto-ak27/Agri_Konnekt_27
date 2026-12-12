@@ -135,3 +135,11 @@ A successful static-site deployment is necessary but not sufficient. Mark a rele
 - [x] GitHub Pages deployment for commit `172b4fc95e6b848b59696fb7069d59fbcd4c496a` succeeded (workflow `48994240035`).
 - [ ] Physical Android reinstall and visual confirmation remain pending. The deployed configuration does not prove the icon renders correctly on every Android launcher.
 - [ ] Confirm that the maskable SVG is accepted by the target Samsung launcher. If not, prepare a PNG derivative from the same unchanged master artwork while retaining the same safe-area layout.
+
+
+### Supabase advisory review — 12 December 2026
+- [x] Rechecked current Supabase warning-level issues. Five SECURITY DEFINER RPCs are intentionally executable by authenticated users and each function body contains an authorization/ownership check; all five set an empty search_path and schema-qualify referenced objects. The three admin RPCs explicitly check membership in `admin_users`; the subscription request and payment-submission RPCs bind operations to `auth.uid()`. These warnings are documented, not blindly silenced by revoking required application access.
+- [ ] Retain targeted negative tests proving non-admin callers cannot invoke admin actions, users cannot submit payment references for another member's subscription, and payment references cannot activate subscriptions without trusted admin review.
+- [ ] Ten multiple-permissive-policy performance warnings remain across listings, purchase requests, service offerings/providers, subscription events and professional-document/review tables. Do not consolidate until role-by-role behaviour and cross-user isolation tests are complete.
+- [ ] Leaked-password protection remains disabled on the current Supabase plan; enable it if/when the project plan supports the control.
+- [x] No database policy or function privileges were changed during this advisory review.

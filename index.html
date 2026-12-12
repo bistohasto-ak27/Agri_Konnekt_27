@@ -3134,5 +3134,30 @@ document.addEventListener('DOMContentLoaded',loadPublishedSIKnowledge);
 loadPublishedSIKnowledge();
 </script>
 
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', async event => {
+    if (event.data?.type !== 'AK27_OPEN_NOTIFICATION') return;
+    const client = window.supabaseClient;
+    if (!client) return;
+    const { data: { user }, error } = await client.auth.getUser();
+    if (error || !user) return;
+    if (event.data.entity_type === 'listing_message') {
+      if (typeof window.openAK27Messages === 'function') window.openAK27Messages();
+      return;
+    }
+    const [{ data: roleData }, { data: adminData }] = await Promise.all([
+      client.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
+      client.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
+    ]);
+    const role = adminData ? 'admin' : roleData?.role;
+    if (role && typeof window.openAK27Notifications === 'function') {
+      window.openAK27Notifications(role);
+    }
+  });
+}
+</script>
+
 </body>
 </html>

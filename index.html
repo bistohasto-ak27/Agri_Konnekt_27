@@ -1391,8 +1391,7 @@ function renderPurchaseFulfilment(card,item,user,side,events,dispute){
 async function recordPurchaseFulfilmentEvent(requestId,eventType,button,side){
  const client=window.supabaseClient;
  const message=document.getElementById(side==='buyer'?'myPurchaseRequestsMessage':'farmerPurchaseRequestsMessage');
- const {data:{user},error:userError}=await client.auth.getUser();
- if(userError||!user){message.textContent='Please sign in again before updating fulfilment.';return;}
+ if(!client){message.textContent='Please sign in again before updating fulfilment.';return;}
  const isPaymentEvent=['buyer_payment_reported','seller_payment_received'].includes(eventType);
  const promptText=eventType==='buyer_payment_reported'
   ? 'Enter the payment method and transaction reference. Never enter a PIN, password or one-time code.'
@@ -1404,6 +1403,8 @@ async function recordPurchaseFulfilmentEvent(requestId,eventType,button,side){
  const note=entered.trim();
  if(isPaymentEvent&&note.length<4){message.textContent='Enter a payment method and transaction reference (at least 4 characters) before recording this update.';return;}
  if(note.length>500){message.textContent='The note is too long. Use 500 characters or fewer.';return;}
+ const {data:{user},error:userError}=await client.auth.getUser();
+ if(userError||!user){message.textContent='Please sign in again before updating fulfilment.';return;}
  button.disabled=true;const old=button.textContent;button.textContent='Saving...';
  const {error}=await client.from('purchase_fulfilment_events').insert({purchase_request_id:requestId,actor_id:user.id,event_type:eventType,note:note||null});
  if(error){message.textContent='Could not record update: '+error.message;button.disabled=false;button.textContent=old;return;}

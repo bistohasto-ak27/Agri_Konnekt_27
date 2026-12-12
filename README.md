@@ -39,6 +39,12 @@ Never put payment secret keys or Supabase service-role credentials in frontend c
 
 Subscription plans and a manual payment-reference/admin-review workflow exist. Payonify project **Agri_Konnekt 27** has been created, but merchant onboarding and live activation have not been confirmed. The provider dashboard was last observed in Test Mode. Secure server-side checkout, provider-verified and idempotent webhooks, reconciliation and live transaction tests remain outstanding. Test subscriptions are not proof of payment and must not be represented as real paid memberships.
 
+## SI — Super Intelligent (planned capability)
+
+SI is AK27's planned Zimbabwe-first agricultural and professional-services assistant. Its approved scope includes crop-production guidance, livestock husbandry and preventive animal-health information, veterinary and environmental-health/One Health guidance, discovery of public listings and verified services, AK27 platform help, and user-reviewed drafts. Language priority is English first, Ndebele second, Shona third, subject to competent review.
+
+The initial Zimbabwe source register and English evaluation baseline are maintained in [docs/SI-KNOWLEDGE-BASE-REGISTER.md](./docs/SI-KNOWLEDGE-BASE-REGISTER.md). This is documentation and source curation only: SI is **not yet implemented** in the live app. No chat UI, retrieval service, model gateway, API provider or paid inference has been activated. SI will not diagnose or prescribe, access another member's private data, or perform writes/payments/moderation/verification autonomously. Model calls require a secure authenticated server-side gateway and explicit provider/budget approval.
+
 ## Current release gates
 
 1. Complete payment-provider merchant onboarding and confirm live eligibility; keep paid checkout disabled until secure integration and verification are ready.

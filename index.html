@@ -3036,7 +3036,7 @@ async function archiveSIAdminCard(id){
 async function loadPublishedSIKnowledge(){
  const client=window.supabaseClient,wrap=document.getElementById('siPublishedWrap'),box=document.getElementById('siPublishedCards');
  if(!client||!wrap||!box)return;
- const {data,error}=await client.from('si_knowledge_cards').select('title,topic,summary,content,source_organisation,source_title,source_url,source_published_date,tags').eq('review_status','published').order('published_at',{ascending:false});
+ const {data,error}=await client.from('si_knowledge_cards').select('id,title,topic,summary,content,source_organisation,source_title,source_url,source_published_date,tags').eq('review_status','published').order('published_at',{ascending:false});
  if(error){console.warn('SI published cards unavailable:',error.message);return;}
  box.replaceChildren();if(!data?.length){wrap.hidden=true;return;}wrap.hidden=false;
  data.forEach(card=>{

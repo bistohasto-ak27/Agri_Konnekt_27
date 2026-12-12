@@ -1577,7 +1577,7 @@ document.getElementById('purchaseRequestForm').addEventListener('submit',async e
  }catch(error){message.textContent='Could not send request: '+(error.message||'Please try again.');}finally{button.disabled=false;button.textContent='Send purchase request';}
 });
 
-async async function openAK27ServiceDirectory(){
+async function openAK27ServiceDirectory(){
  const client=window.supabaseClient;
  if(!client){openAuth('login');return;}
  const {data:{user},error}=await client.auth.getUser();

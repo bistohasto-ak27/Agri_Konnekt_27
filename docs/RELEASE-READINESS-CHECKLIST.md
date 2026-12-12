@@ -114,3 +114,9 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 ## Launch decision
 
 A successful static-site deployment is necessary but not sufficient. Mark a release gate complete only after the relevant test has been performed and its result recorded. Outstanding professional verification, real payment onboarding, legal review and expert SI content review are launch blockers for the corresponding commercial or advice features.
+
+
+### Android launcher icon sizing correction
+- [x] Added `maskable` purpose alongside `any` for the full-resolution 1254x1254 AK27 master logo so Android can use the adaptive launcher-icon path rather than shrinking the non-maskable artwork into a white inset tile.
+- [x] Bumped the service-worker cache to v61 so the updated manifest is fetched.
+- [ ] Reinstall on a physical Android device and confirm the full logo and wording remain visible under the device icon mask; if any edge text is clipped, revise the maskable safe-area artwork.

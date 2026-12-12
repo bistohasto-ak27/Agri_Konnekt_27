@@ -45,8 +45,23 @@ Deno.serve(async (req: Request) => {
         endpoint.length > 2048 || p256dh.length > 200 || auth.length > 100) {
       return response({ error: "Invalid push subscription" }, 400);
     }
-    const { data: existing, error: findError } = await supabase.from("ak27_push_subscriptions")
-      .select("id").eq("endpoint", endpoint).eq("user_id", userId).maybeSingle();
+    // A browser push endpoint is unique per browser profile. When the same
+    // device switches AK27 accounts, transfer that endpoint to the currently
+    // authenticated user rather than attempting a duplicate insert.
+    let secretKey = "";
+    try {
+      secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || "";
+    } catch { /* invalid secret-key configuration */ }
+    if (!secretKey) secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (!secretKey) return response({ error: "Server device-registration key is not configured" }, 500);
+
+    // This privileged client is used only after the caller's JWT was validated
+    // above and only for this endpoint's ownership transfer/upsert.
+    const admin = createClient(supabaseUrl, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: existing, error: findError } = await admin.from("ak27_push_subscriptions")
+      .select("id").eq("endpoint", endpoint).maybeSingle();
     if (findError) return response({ error: "Could not check device registration" }, 500);
     const record = {
       user_id: userId, endpoint, p256dh, auth_secret: auth,
@@ -54,9 +69,12 @@ Deno.serve(async (req: Request) => {
       is_active: true, updated_at: new Date().toISOString(), last_seen_at: new Date().toISOString(),
     };
     const result = existing
-      ? await supabase.from("ak27_push_subscriptions").update(record).eq("id", existing.id).select("id").single()
-      : await supabase.from("ak27_push_subscriptions").insert(record).select("id").single();
-    if (result.error) return response({ error: "Device registration failed" }, 500);
+      ? await admin.from("ak27_push_subscriptions").update(record).eq("id", existing.id).select("id").single()
+      : await admin.from("ak27_push_subscriptions").insert(record).select("id").single();
+    if (result.error) {
+      console.error("AK27 push registration failed:", result.error.message);
+      return response({ error: "Device registration failed" }, 500);
+    }
     return response({ ok: true, device_id: result.data.id });
   }
 

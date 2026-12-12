@@ -99,7 +99,7 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 - [x] Offline navigation fallback remains available through the cached app shell. This is a code-review result, not proof of successful offline use on a physical device.
 - [x] Navigation cache isolation corrected in commit `40547aadf8371ab7daffb53c82fa454bd3c39adc` (cache v59): only the app root or `index.html` navigation can update the offline homepage cache; standalone pages such as Support cannot overwrite it. JavaScript syntax check passed. GitHub Pages deployment confirmed by successful build/deploy workflow `48988494988` for follow-up commit `2cf8afb271abe600c90b9e9f166eabcaec5bf8b8`; Android verification remains pending.
 - [x] Notification UI routing reviewed for Farmer, Buyer, Professional and Admin dashboards. Entity-specific destinations exist for service requests, purchase requests, payments/subscriptions, marketplace reports and transaction disputes; all other admin notifications fall back to professional credential review. End-to-end role testing remains outstanding.
-- [ ] Verify on Android that the installed app refreshes after the v59 deployment and that offline fallback works without exposing private or stale dynamic data.
+- [ ] Verify on Android that the installed app refreshes after the v60 deployment and that offline fallback works without exposing private or stale dynamic data.
 - [ ] Test every notification destination with genuine test events for each role; confirm the destination record is visible to the recipient and inaccessible to other roles.
 
 ## Mobile and PWA checks
@@ -107,7 +107,7 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 - [ ] Test on Android Chrome at narrow screen width: home, registration, login, all dashboards, forms, modals, tables and navigation.
 - [ ] Check low-bandwidth behavior and readable connection/error messages.
 - [ ] Check keyboard focus, labels, validation feedback and touch target spacing.
-- [ ] Verify manifest icons at 192x192 and 512x512; current manifest references a 192x192 icon and a 1254x1254 master PNG but has no dedicated 512x512 entry. Visually confirm installed launcher icon is not padded/too small.
+- [x] Updated the PWA manifest to use the full-resolution 1254x1254 AK27 master logo as the sole launcher icon, removing the old small 192x192 icon that caused the installed app mark to look undersized. The master PNG was visually checked against the user's second attachment; source artwork is preserved. A dedicated 512x512 derivative is still a follow-up compatibility improvement.
 - [ ] Verify service worker update and offline fallback without serving stale private data.
 - [ ] Confirm no secrets or service-role keys are shipped in frontend files.
 

@@ -348,6 +348,10 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
 #siPublishedWrap{margin-top:20px}
 #siPublishedWrap h3{color:var(--forest)}
 @media(max-width:620px){.si-admin-form{grid-template-columns:1fr}.si-admin-form label{grid-column:1/-1}.si-tools{grid-template-columns:1fr}}
+.legal-consent{padding:10px 12px;border:1px solid #dce7de;border-radius:10px;background:#f7faf7}
+.legal-consent label{display:flex;align-items:flex-start;gap:9px;font-size:.88rem;line-height:1.45;font-weight:500}
+.legal-consent input[type="checkbox"]{width:auto;min-width:18px;height:18px;margin:2px 0 0;accent-color:#176b3a}
+.legal-consent a{color:#176b3a;text-decoration:underline;font-weight:700}
 </style>
 </head>
 
@@ -1023,6 +1027,12 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
 <div class="field">
 <label for="regConfirm">Confirm password</label>
 <input id="regConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter password again">
+</div>
+<div class="legal-consent">
+<label for="legalConsent">
+<input id="legalConsent" type="checkbox" required>
+<span>I have read and agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms and Conditions</a> and acknowledge the <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+</label>
 </div>
 <button type="submit" id="registerSubmit">Create AK27 account</button>
 </form>
@@ -1782,7 +1792,10 @@ document.getElementById('registerForm').addEventListener('submit',async e=>{
           account_type:accountType,
           country:country,
           province:province,
-          district:district
+          district:district,
+          legal_terms_version:'1.0',
+          legal_privacy_version:'1.0',
+          legal_accepted_at:new Date().toISOString()
         }
       }
     });

@@ -91,3 +91,8 @@ These documents are working drafts and require legal review before commercial la
 ## Local development and GitHub Pages
 
 The current frontend is a static site hosted through GitHub Pages and uses Supabase for backend services. Keep GitHub Pages configured for the `main` branch and repository root unless deployment architecture is deliberately changed. Review current repository files before replacing or restructuring anything.
+
+
+### SI Knowledge Centre feedback
+
+Signed-in members can submit private feedback on published SI knowledge cards (inaccurate, outdated, unclear, broken source, or other). Feedback is visible to its reporter and AK27 administrators only. Administrators can triage feedback and record internal action notes; feedback is not a public comment system and does not permit member edits to SI content.

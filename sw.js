@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ak27-v53-cache';
+const CACHE_NAME = 'ak27-v54-cache';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './assets/ak27-logo.png', './assets/ak27-logo-master.png'];
 
 self.addEventListener('install', event => {

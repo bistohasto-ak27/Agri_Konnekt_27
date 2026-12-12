@@ -45,32 +45,16 @@ Deno.serve(async (req: Request) => {
         endpoint.length > 2048 || p256dh.length > 200 || auth.length > 100) {
       return response({ error: "Invalid push subscription" }, 400);
     }
-    // A browser push endpoint is unique per browser profile. When the same
-    // device switches AK27 accounts, transfer that endpoint to the currently
-    // authenticated user rather than attempting a duplicate insert.
-    let secretKey = "";
-    try {
-      secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || "";
-    } catch { /* invalid secret-key configuration */ }
-    if (!secretKey) secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-    if (!secretKey) return response({ error: "Server device-registration key is not configured" }, 500);
-
-    // This privileged client is used only after the caller's JWT was validated
-    // above and only for this endpoint's ownership transfer/upsert.
-    const admin = createClient(supabaseUrl, secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: existing, error: findError } = await admin.from("ak27_push_subscriptions")
-      .select("id").eq("endpoint", endpoint).maybeSingle();
-    if (findError) return response({ error: "Could not check device registration" }, 500);
+    // Keep one subscription per account and browser endpoint. A shared phone
+    // may be used to test multiple AK27 roles, without transferring ownership
+    // or requiring a privileged server key.
     const record = {
       user_id: userId, endpoint, p256dh, auth_secret: auth,
       user_agent: (req.headers.get("user-agent") || "").slice(0, 500),
       is_active: true, updated_at: new Date().toISOString(), last_seen_at: new Date().toISOString(),
     };
-    const result = existing
-      ? await admin.from("ak27_push_subscriptions").update(record).eq("id", existing.id).select("id").single()
-      : await admin.from("ak27_push_subscriptions").insert(record).select("id").single();
+    const result = await supabase.from("ak27_push_subscriptions")
+      .upsert(record, { onConflict: "user_id,endpoint" }).select("id").single();
     if (result.error) {
       console.error("AK27 push registration failed:", result.error.message);
       return response({ error: "Device registration failed" }, 500);

@@ -14,6 +14,7 @@ AK27 is not production-ready solely because GitHub Pages deploys successfully. A
 - [ ] Confirm consent checkbox blocks registration when unchecked on a fresh test registration (do not create duplicate accounts just for this check).
 - [ ] Confirm policy links open correctly on Android Chrome.
 - [ ] Confirm installed PWA refreshes to current version.
+- [x] Public Support Help Centre and feature FAQs added; GitHub Pages deployment confirmed for commit `b55c433f99905d70df7c0189e4a4b83e5979bbc4` (workflow `48965658734`).
 
 ## Role-based functional test matrix
 

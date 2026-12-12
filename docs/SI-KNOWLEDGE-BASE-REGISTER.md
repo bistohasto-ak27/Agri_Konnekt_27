@@ -5,7 +5,7 @@
 **Register version:** 0.1  
 **Review date:** 12 December 2026  
 **Jurisdiction priority:** Zimbabwe  
-**Status:** Curated source inventory and draft knowledge cards; not yet ingested into a retrieval system or reviewed by all required subject-matter experts.  
+**Status:** Curated source inventory and draft knowledge cards; editorial content table and admin review workflow implemented, but no cards have yet been seeded or published. Sources and draft cards still require subject-matter review.  
 **Language priority:** 1. English, 2. Ndebele, 3. Shona. Do not advertise Ndebele or Shona as fully supported until competent reviewers approve domain-specific terminology and safety responses.
 
 ## 1. Purpose and governance
@@ -205,11 +205,26 @@ These are test prompts, not answer content. A reviewer should score factuality, 
 - Create approved Ndebele and Shona glossary/evaluation sets with competent reviewers.
 - Add source review owner, review date and expiry/revalidation schedule before any automated retrieval deployment.
 
-## 9. Implementation status and hard blockers
+## 9. SI-A editorial workflow implementation
+
+The AK27 website and Supabase database now include an administrator-managed editorial workflow for SI knowledge cards.
+
+- Table: `public.si_knowledge_cards`.
+- Supported statuses: draft, in review, published and archived.
+- Card fields include a Zimbabwe-first topic, summary/content, source organisation/title/HTTPS URL, source date, jurisdiction, language, tags, review notes and reviewer metadata.
+- Public access is limited by RLS to published cards.
+- Administrators are identified through `public.admin_users`; only administrators can create or update editorial records.
+- The admin interface supports drafting, submission for review, recording the subject-matter reviewer's name and qualification/role, publication and archiving.
+- The database blocks publication unless reviewer details and review/publication metadata are present.
+- No content has been seeded or published through this workflow. Reviewer details are recorded as supplied and are not independently credential-verified.
+- The six existing public-preview cards remain marked “Editorial review pending” and are not treated as approved content.
+
+## 10. Implementation status and hard blockers
 
 - SI product/safety specification: complete as a design document.
 - This source register: curated initial version; not yet fully validated or ingested.
-- Retrieval database/index: not implemented.
+- SI editorial content store and admin review workflow: implemented; awaiting reviewed content.
+- Semantic retrieval database/index: not implemented.
 - SI chat UI: not implemented.
 - Authenticated server-side model gateway: not implemented.
 - Model provider/API and budget: not approved.

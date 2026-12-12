@@ -518,13 +518,13 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
 </div>
 
 <div class="service-grid">
-<article class="service"><div class="emoji">🐄</div><h3>Veterinary services</h3><p>Animal health consultations, vaccination, disease management, parasite control and reproductive health.</p><button onclick="enquire('Veterinary services')">Make an enquiry</button></article>
-<article class="service"><div class="emoji">🐂</div><h3>Livestock specialist services</h3><p>Dehorning, oxen taming and training, castration, animal handling and husbandry.</p><button onclick="enquire('Livestock specialist services')">Make an enquiry</button></article>
-<article class="service"><div class="emoji">🛡️</div><h3>Environmental Health Practitioners</h3><p>Water quality, farm sanitation, waste management, food hygiene, vector control and zoonotic disease prevention.</p><button onclick="enquire('Environmental Health services')">Make an enquiry</button></article>
-<article class="service"><div class="emoji">🌾</div><h3>Agricultural extension</h3><p>Crop production, soil and water management, climate-smart farming and farmer training.</p><button onclick="enquire('Agricultural extension services')">Make an enquiry</button></article>
+<article class="service"><div class="emoji">🐄</div><h3>Veterinary services</h3><p>Animal health consultations, vaccination, disease management, parasite control and reproductive health.</p><button onclick="openAK27ServiceDirectory()">Browse verified services</button></article>
+<article class="service"><div class="emoji">🐂</div><h3>Livestock specialist services</h3><p>Dehorning, oxen taming and training, castration, animal handling and husbandry.</p><button onclick="openAK27ServiceDirectory()">Browse verified services</button></article>
+<article class="service"><div class="emoji">🛡️</div><h3>Environmental Health Practitioners</h3><p>Water quality, farm sanitation, waste management, food hygiene, vector control and zoonotic disease prevention.</p><button onclick="openAK27ServiceDirectory()">Browse verified services</button></article>
+<article class="service"><div class="emoji">🌾</div><h3>Agricultural extension</h3><p>Crop production, soil and water management, climate-smart farming and farmer training.</p><button onclick="openAK27ServiceDirectory()">Browse verified services</button></article>
 </div>
 
-<div class="notice">Professional directory and enquiry buttons are demonstration interfaces. Provider registration, credential verification, booking and messaging require the future secure backend. Animal procedures must be performed by appropriately qualified and authorised personnel.</div>
+<div class="notice">The live service directory is available to signed-in Farmer accounts under Dashboard → Browse Services. Only verified professionals and active service offerings are displayed. Submit service requests through the directory. Animal procedures must be performed by appropriately qualified and authorised personnel.</div>
 </section>
 
 <section class="section" id="premium">
@@ -1577,8 +1577,17 @@ document.getElementById('purchaseRequestForm').addEventListener('submit',async e
  }catch(error){message.textContent='Could not send request: '+(error.message||'Please try again.');}finally{button.disabled=false;button.textContent='Send purchase request';}
 });
 
-function enquire(service){showInfo('Enquiry: '+service,'<p>This is a preview of the AK27 service enquiry journey.</p><p>Provider profiles, credential checks, booking requests and secure messaging will be connected after the shared database is implemented.</p>');}
-function planInfo(plan){showInfo(plan,'<p>Thank you for your interest in AK27 '+esc(plan)+'.</p><p>Membership is not active in this prototype. We will add subscription management and payment processing after the backend is ready. No payment is being requested now.</p>');}
+async function openAK27ServiceDirectory(){
+ const client=window.supabaseClient;
+ if(!client){openAuth('login');return;}
+ const {data:{user},error}=await client.auth.getUser();
+ if(error||!user){openAuth('login');return;}
+ const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(roleError){showInfo('Account check failed','<p>'+esc(roleError.message)+'</p>');return;}
+ if(role?.role!=='farmer'){showInfo('Farmer account required','<p>The live Browse Services directory is currently accessed from a Farmer dashboard. Sign in with your Farmer account to view verified providers and send service requests.</p>');return;}
+ showFarmerView(true);showFarmerSection('services');
+}
+function planInfo(plan){showInfo(plan,'<p>The Basic AK27 membership is free and provides access to core marketplace features. Premium Farmer and Professional Plus are optional paid plans; paid features require confirmed payment and account eligibility before activation.</p>');}
 document.getElementById('postForm').addEventListener('submit',e=>{
   e.preventDefault();
   const item={id:Date.now(),title:document.getElementById('title').value.trim(),category:document.getElementById('category').value,price:Number(document.getElementById('price').value),currency:'USD',location:document.getElementById('location').value.trim(),seller:document.getElementById('seller').value.trim(),description:document.getElementById('description').value.trim()};

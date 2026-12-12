@@ -39,11 +39,13 @@ Never put payment secret keys or Supabase service-role credentials in frontend c
 
 Subscription plans and a manual payment-reference/admin-review workflow exist. Payonify project **Agri_Konnekt 27** has been created, but merchant onboarding and live activation have not been confirmed. The provider dashboard was last observed in Test Mode. Secure server-side checkout, provider-verified and idempotent webhooks, reconciliation and live transaction tests remain outstanding. Test subscriptions are not proof of payment and must not be represented as real paid memberships.
 
-## SI — Super Intelligent (planned capability)
+## SI — Super Intelligent
 
-SI is AK27's planned Zimbabwe-first agricultural and professional-services assistant. Its approved scope includes crop-production guidance, livestock husbandry and preventive animal-health information, veterinary and environmental-health/One Health guidance, discovery of public listings and verified services, AK27 platform help, and user-reviewed drafts. Language priority is English first, Ndebele second, Shona third, subject to competent review.
+SI is AK27's Zimbabwe-first agricultural and professional-services intelligence initiative. The live-site preview provides a curated, searchable Knowledge Centre with source links and topic filters. Its six initial static cards remain clearly labelled **Editorial review pending**.
 
-The initial Zimbabwe source register and English evaluation baseline are maintained in [docs/SI-KNOWLEDGE-BASE-REGISTER.md](./docs/SI-KNOWLEDGE-BASE-REGISTER.md). This is documentation and source curation only: SI is **not yet implemented** in the live app. No chat UI, retrieval service, model gateway, API provider or paid inference has been activated. SI will not diagnose or prescribe, access another member's private data, or perform writes/payments/moderation/verification autonomously. Model calls require a secure authenticated server-side gateway and explicit provider/budget approval.
+A private Supabase editorial store and Admin dashboard workflow have now been implemented in the repository/database: administrators can draft cards, submit them for review, record reviewer identity and qualification, publish reviewed cards, and archive outdated material. Only published cards are readable publicly; editorial writes are restricted by Row Level Security to registered AK27 administrators. No cards have been inserted or published through this workflow yet. Admin-entered reviewer details are not independently credential-verified.
+
+The source register and implementation gates are maintained in [docs/SI-KNOWLEDGE-BASE-REGISTER.md](./docs/SI-KNOWLEDGE-BASE-REGISTER.md) and [docs/SI-IMPLEMENTATION-PLAN.md](./docs/SI-IMPLEMENTATION-PLAN.md). This is **not a conversational AI assistant**: no chat endpoint, model provider, retrieval index, API key or paid inference has been activated. SI will not diagnose or prescribe, access another member's private data, or perform writes/payments/moderation/verification autonomously. Any future model calls require a secure authenticated server-side gateway and explicit provider/budget approval.
 
 ## Current release gates
 

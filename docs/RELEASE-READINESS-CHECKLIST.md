@@ -1,0 +1,106 @@
+# AK27 Release Readiness and Role-Based QA Checklist
+
+Last updated: 12 December 2026
+
+## Release policy
+
+AK27 is not production-ready solely because GitHub Pages deploys successfully. A release requires the relevant application, database, payment, professional-verification, privacy, and mobile checks below. Never use fabricated credentials, payment confirmations, marketplace transactions, or moderation records to make a test appear successful.
+
+## Deployment baseline
+
+- [x] GitHub Pages workflow for commit `95159460ec6822b2f48c8a3c4322f6b3e6f9e8af` completed successfully.
+- [x] Registration form requires acknowledgement of Terms and Conditions and Privacy Policy.
+- [x] Registration stores terms/privacy version identifiers and an acceptance timestamp in Supabase auth user metadata.
+- [ ] Confirm consent checkbox blocks registration when unchecked on a fresh test registration (do not create duplicate accounts just for this check).
+- [ ] Confirm policy links open correctly on Android Chrome.
+- [ ] Confirm installed PWA refreshes to current version.
+
+## Role-based functional test matrix
+
+Run using existing test accounts. Do not change account roles to bypass authorization.
+
+### Anonymous visitor
+- [ ] Can view public home page and active public listings.
+- [ ] Cannot view private dashboards, messages, notifications, farm records, payment records, credentials, or SI feedback.
+- [ ] Cannot submit a service request, purchase request, listing report, dispute, or SI feedback without authentication.
+- [ ] Registration and login validation work; consent is mandatory for new registrations.
+
+### Farmer
+- [ ] Can create and manage own produce/livestock listings.
+- [ ] Can edit own listing and change availability only through permitted states.
+- [ ] Can browse active listings and verified professional services only.
+- [ ] Can submit a service request to an eligible verified provider.
+- [ ] Can view and cancel own pending service requests where permitted.
+- [ ] Can view own purchase requests and use private messaging with the transaction participant.
+- [ ] Can access only own farm records and own notifications.
+- [ ] Can submit one report per eligible listing and view only own report.
+- [ ] Can open a transaction dispute only as a participant in an eligible accepted/completed purchase.
+- [ ] Cannot access Admin, another farmer's records, another user's messages, or professional credential files.
+
+### Buyer
+- [ ] Can create purchase requests for active listings.
+- [ ] Cannot purchase own listing.
+- [ ] Can view own purchase requests and participant-only messages.
+- [ ] Can cancel only while the request is pending and permitted by current workflow.
+- [ ] Can open eligible transaction disputes and view only own dispute.
+- [ ] Cannot view seller-private records, admin queues, or another buyer's requests.
+
+### Professional
+- [ ] Can edit own professional profile and submit credential documents within file type/size limits.
+- [ ] Cannot mark own credentials accepted or self-verify.
+- [ ] Cannot publish service offerings before verification and activation.
+- [ ] Can manage own service requests only within allowed state transitions.
+- [ ] Can access only own profile, documents, business insights and notifications.
+- [ ] Cannot read another provider's credentials or private enquiries.
+
+### Admin
+- [ ] Can review professional credentials and provider status; verification requires accepted evidence.
+- [ ] Can moderate service offerings and marketplace listings.
+- [ ] Can review listing reports and transaction disputes.
+- [ ] Can review private SI feedback and change moderation status/internal notes.
+- [ ] Can review payment submissions without treating a user-entered reference as proof of payment.
+- [ ] Admin-only queues remain inaccessible to non-admin roles.
+
+## Database and security release gates
+
+- [x] RLS enabled on public application tables.
+- [x] Anonymous SELECT is limited to intended public plan/listing data.
+- [x] Missing foreign-key indexes and auth.uid() RLS initplan warnings addressed.
+- [x] SECURITY DEFINER RPC functions reviewed for locked search_path and expected authenticated grants.
+- [ ] Execute role-by-role tests against all overlapping permissive policies before any policy consolidation.
+- [ ] Confirm user A cannot read or update user B's records for each private table.
+- [ ] Confirm invalid state transitions fail at the database layer, not only in the UI.
+- [ ] Confirm accepted purchase request decrements tracked stock once, and failed acceptance does not change stock.
+- [ ] Confirm payment and subscription state changes require trusted admin/provider workflow.
+
+## SI Knowledge Centre release gates
+
+- [x] Six initial SI knowledge cards are stored as drafts.
+- [x] Admin editorial workflow and private feedback queue are deployed.
+- [x] Public card query includes the card ID needed for feedback linkage.
+- [ ] Qualified subject-matter reviewer checks each source, wording, geographic scope, and review date before publication.
+- [ ] Do not publish veterinary, crop, environmental-health or seasonal guidance before the appropriate review.
+- [ ] Keep SI-B generative assistant disabled until provider, budget, security architecture, evaluation and consent are approved.
+- [ ] Do not describe the current searchable Knowledge Centre as a conversational AI assistant.
+
+## Commercial and legal release gates
+
+- [ ] Zimbabwe-qualified legal review of Terms, Privacy and Refunds pages.
+- [ ] Confirm merchant onboarding, payment provider terms, settlement, fees, refunds and support process.
+- [ ] Test real payment end-to-end in provider-approved test mode before accepting live payments.
+- [ ] Confirm subscription activation, renewal, expiry, cancellation and failed-payment handling.
+- [ ] Keep paid features in test/pending state until payment is independently verified.
+- [ ] Do not claim professional verification without accepted credentials and admin review.
+
+## Mobile and PWA checks
+
+- [ ] Test on Android Chrome at narrow screen width: home, registration, login, all dashboards, forms, modals, tables and navigation.
+- [ ] Check low-bandwidth behavior and readable connection/error messages.
+- [ ] Check keyboard focus, labels, validation feedback and touch target spacing.
+- [ ] Verify manifest icons at 192x192 and 512x512; visually confirm installed launcher icon is not padded/too small.
+- [ ] Verify service worker update and offline fallback without serving stale private data.
+- [ ] Confirm no secrets or service-role keys are shipped in frontend files.
+
+## Launch decision
+
+A successful static-site deployment is necessary but not sufficient. Mark a release gate complete only after the relevant test has been performed and its result recorded. Outstanding professional verification, real payment onboarding, legal review and expert SI content review are launch blockers for the corresponding commercial or advice features.

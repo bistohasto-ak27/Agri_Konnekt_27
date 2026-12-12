@@ -121,3 +121,9 @@ A successful static-site deployment is necessary but not sufficient. Mark a rele
 - [x] Bumped the service-worker cache to v61 so the updated manifest is fetched.
 - [x] GitHub Pages deployment for commit `5bc3c020bca3a29a50277df450e4f4b78ee65a16` completed successfully (workflow `48992944689`); this confirms publication, not physical-device icon rendering.
 - [ ] Reinstall on a physical Android device and confirm the full logo and wording remain visible under the device icon mask; if any edge text is clipped, revise the maskable safe-area artwork.
+
+### Marketplace moderation notification constraint fix — 12 December 2026
+- [x] Corrected the notification table CHECK constraints to allow the existing marketplace listing-report and purchase-dispute event/entity types. Before this migration, the report/dispute notification triggers attempted values rejected by the table constraints, which could roll back the originating submission.
+- [x] Applied Supabase migration `allow_marketplace_moderation_notifications`; re-read both constraints and confirmed the two event types and entity types are now accepted.
+- [x] Confirmed the listing-report and purchase-dispute notification triggers remain installed.
+- [ ] Submit one controlled listing report and one eligible transaction dispute using separate existing test accounts; confirm each insert succeeds and an Admin notification routes to the correct queue. Do not fabricate a payment or professional-verification event.

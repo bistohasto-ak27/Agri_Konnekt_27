@@ -20,6 +20,7 @@ AK27 is a mobile-first agricultural marketplace and professional-services platfo
 ## Product modules
 
 - Public website, marketplace discovery and professional-services discovery.
+- Public AK27 Support Help Centre with expandable FAQs and troubleshooting guidance for account access, verification, purchases, notifications, Premium status and SI limitations.
 - Farmer dashboard: produce and livestock listings, service requests, purchase requests, private messages, notifications, profile and Premium Farmer tools.
 - Buyer dashboard: marketplace browsing, purchase requests, purchase tracking, private messages and notifications.
 - Professional dashboard: profile, service listings, service requests, business insights, messages, notifications and Professional Plus tools.

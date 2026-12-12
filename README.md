@@ -58,6 +58,15 @@ The initial Zimbabwe source register and English evaluation baseline are maintai
 
 The 22 December 2026 early-access target is conditional, not a promise of production readiness. If payment, credential, legal or critical security gates remain open, limit the release to a clearly labelled non-payment pilot or defer public access. The wider commercial launch remains a 2027 objective.
 
+## SI — Super Intelligent
+
+SI is planned as AK27's Zimbabwe-focused agricultural and professional-services assistant. The current work is documented in:
+
+- [SI Zimbabwe Knowledge Register](./docs/SI-KNOWLEDGE-BASE-REGISTER.md) — source inventory, draft knowledge cards, safety boundaries and English evaluation prompts.
+- [SI Secure Implementation Plan](./docs/SI-IMPLEMENTATION-PLAN.md) — no-cost Knowledge Centre stage, secure assistant architecture, consent rules and release gates.
+
+The source register and architecture are design/curation work, not a live AI assistant. No model provider, paid inference budget, API key, retrieval index or SI chat endpoint is approved or deployed. English is the initial language target; Ndebele and Shona remain gated on competent review.
+
 ## Legal and support pages
 
 - [Terms and Conditions](./terms.html)

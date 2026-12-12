@@ -161,3 +161,9 @@ A successful static-site deployment is necessary but not sufficient. Mark a rele
 - [x] Verified the trigger is enabled and the function uses an empty search_path. Existing RLS SELECT and UPDATE policies remain in place.
 - [ ] Run authenticated end-to-end tests using existing Buyer and Farmer/Seller accounts: buyer cancellation; seller accept/reject; seller completion; ensure stock is decremented exactly once on acceptance; verify attempts to alter immutable request fields fail.
 - [x] Added the reproducible SQL migration at `supabase/migrations/20261212160849_protect_purchase_request_updates.sql`; applied the migration to the live Supabase project and confirmed version `20261212160849` is recorded in migration history.
+
+
+### Post-migration advisor recheck — 12 December 2026
+- [x] Re-ran Supabase security/performance advisory checks after the purchase-request migration. The existing five SECURITY DEFINER warnings and leaked-password warning remain; no new SECURITY DEFINER function was introduced by this migration.
+- [x] The purchase-request multiple-permissive-UPDATE warning now lists the three intentionally separate buyer-cancel, seller-respond and seller-complete policies. They express distinct allowed transitions; do not merge without equivalent transition tests.
+- [ ] Formal negative/positive RLS tests and authenticated app-level status-change tests remain required. Supabase documentation recommends database tests that assert allowed and denied operations for anon and authenticated roles.

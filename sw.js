@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ak27-v57-cache';
+const CACHE_NAME = 'ak27-v58-cache';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './assets/ak27-logo.png', './assets/ak27-logo-master.png'];
 
 self.addEventListener('install', event => {
@@ -25,7 +25,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never intercept Supabase, other APIs, or third-party resources.
+  // Keep Supabase, APIs, third-party resources and non-static same-origin
+  // requests outside the app cache. Private/dynamic responses must stay network-only.
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
@@ -42,6 +43,12 @@ self.addEventListener('fetch', event => {
     );
     return;
   }
+
+  const isStaticAsset =
+    url.pathname.includes('/assets/') ||
+    url.pathname.endsWith('/manifest.webmanifest');
+
+  if (!isStaticAsset) return;
 
   event.respondWith(
     caches.match(request).then(cached => {

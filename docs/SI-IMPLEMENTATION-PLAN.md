@@ -127,3 +127,15 @@ This implementation is content management, not semantic retrieval or an AI assis
 - No professional reviewer sign-off recorded.
 
 **Current recommended implementation order:** complete source curation and expert review; build Stage A Knowledge Centre; test on mobile; then request provider/budget approval before implementing Stage B.
+
+
+## 7.2 SI-A feedback and content-quality loop — 12 December 2026
+
+- Signed-in members can submit one private feedback report per published card, using a bounded category and 10–2,000 character explanation.
+- The feedback table stores reporter, card, category, details, status and administrator review metadata. It is protected by RLS; members can read only their own submissions, while administrators can review all submissions.
+- Feedback can only be inserted for a card whose status is `published` at submission time. Members cannot edit or delete feedback after submission.
+- Administrators can filter the queue and mark feedback open, reviewing, actioned or dismissed, with an internal note.
+- Feedback is not displayed publicly and is not automatically treated as fact. An administrator must verify the report against the cited source and obtain subject-matter review before changing or republishing knowledge content.
+- No test feedback rows were created.
+
+This feedback loop is a quality-control mechanism, not a public discussion forum or a substitute for expert review.

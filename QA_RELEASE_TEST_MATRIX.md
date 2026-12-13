@@ -5,6 +5,10 @@ Last updated: 13 December 2026
 ## Purpose
 This matrix separates code/schema review from end-to-end product testing. A feature is not marked PASS until the stated test is completed in the live app using the intended account role and the result is recorded.
 
+## Latest authentication deployment
+- [x] Authentication startup recovery update committed as `4dcb2a6593181a60b2fbe5c892ce710bd913c4f3`; GitHub Pages workflow `49149489979` completed successfully on 13 December 2026.
+- [ ] Android Chrome login confirmation remains pending. Deployment success is not an authentication end-to-end PASS.
+
 ## Test environment and safety
 - App: https://bistohasto-ak27.github.io/Agri_Konnekt_27/
 - Use existing registered Farmer, Buyer, Professional and Admin accounts. Do not create duplicate accounts for this test.

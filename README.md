@@ -32,7 +32,7 @@ AK27 is a mobile-first agricultural marketplace and professional-services platfo
 
 ## Backend, privacy and security
 
-Supabase provides authentication, data storage and role-aware access. Sensitive records are protected with Row Level Security. User-submitted reports and transaction disputes have participant/admin access controls. Stock reservation is performed atomically when a pending purchase request is accepted. Notification delivery is currently in-app; native Android/browser push notifications are not confirmed as implemented.
+Supabase provides authentication, data storage and role-aware access. Sensitive records are protected with Row Level Security. User-submitted reports and transaction disputes have participant/admin access controls. Stock reservation is performed atomically when a pending purchase request is accepted. Web Push notifications are implemented through the service worker and an authenticated Supabase Edge Function. A test notification was reported successfully delivered to one registered Android/Chrome device; broader browser/device coverage still requires testing.
 
 Never put payment secret keys or Supabase service-role credentials in frontend code or commit them to this repository. Payment checkout and webhook processing must run server-side and verify provider signatures and transaction state before activating a paid entitlement.
 

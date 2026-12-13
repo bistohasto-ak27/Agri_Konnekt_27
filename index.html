@@ -2135,11 +2135,37 @@ function showFarmerView(showDashboard) {
   window.scrollTo(0, 0);
 }
 
+function createSIKnowledgeFeedback(card,client){
+ const feedback=document.createElement('details');feedback.className='si-feedback-panel';
+ const summary=document.createElement('summary');summary.textContent='Send private feedback';feedback.appendChild(summary);
+ const form=document.createElement('form');form.className='si-feedback-form';
+ const category=document.createElement('select');category.required=true;
+ [['inaccurate','Information may be inaccurate'],['outdated','Information may be outdated'],['unclear','Explanation is unclear'],['source_broken','Source link is broken'],['other','Other issue']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;category.appendChild(option);});
+ const details=document.createElement('textarea');details.required=true;details.minLength=10;details.maxLength=2000;details.rows=3;details.placeholder='Describe the issue (10–2,000 characters). Do not include private medical or account information.';
+ const send=document.createElement('button');send.type='submit';send.textContent='Submit feedback';
+ const status=document.createElement('p');status.setAttribute('role','status');
+ form.append(category,details,send,status);
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(!form.reportValidity())return;send.disabled=true;status.textContent='Submitting…';
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError||!user){status.textContent='Your sign-in session is unavailable. Please sign in again.';send.disabled=false;return;}
+  const {error}=await client.from('si_knowledge_feedback').insert({card_id:card.id,reporter_id:user.id,category:category.value,details:details.value.trim()});
+  if(error){status.textContent=error.code==='23505'?'You have already submitted feedback for this card.':'Could not submit feedback. Please try again later.';send.disabled=false;return;}
+  status.textContent='Feedback submitted privately to the AK27 review team.';details.value='';send.disabled=false;
+ });
+ feedback.appendChild(form);return feedback;
+}
+function appendSIKnowledgeSource(article,card){
+ article.appendChild(createSIKnowledgeFeedback(card,window.supabaseClient));
+ const sourceDate=card.source_published_date?' · Source date '+card.source_published_date:'';
+ if(card.source_organisation||card.source_published_date)article.appendChild(ak27MessageNode('div',siTopicLabel(card.topic)+' · '+(card.source_organisation||'Source')+sourceDate,'si-meta'));
+ if(card.source_url){const link=document.createElement('a');link.href=card.source_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open source: '+(card.source_title||'Reference');article.appendChild(link);}
+}
 async function loadRoleSIKnowledge(role){
  const box=document.getElementById(role+'SiCards'),status=document.getElementById(role+'SiStatus'),search=document.getElementById(role+'SiSearch'),topicSelect=document.getElementById(role+'SiTopic'),client=window.supabaseClient;
  if(!box||!status)return;box.replaceChildren();status.textContent='Loading reviewed knowledge…';
  if(!client){status.textContent='Knowledge service is temporarily unavailable. Refresh and try again.';return;}
- const {data,error}=await client.from('si_knowledge_cards').select('id,title,topic,summary,content,source_title,source_url,tags').eq('review_status','published').order('published_at',{ascending:false});
+ const {data,error}=await client.from('si_knowledge_cards').select('id,title,topic,summary,content,source_organisation,source_title,source_url,source_published_date,tags').eq('review_status','published').order('published_at',{ascending:false});
  if(error){status.textContent='Could not load published knowledge. Please try again later.';console.warn(role+' SI knowledge unavailable:',error.message);return;}
  if(!data?.length){status.textContent='No reviewed SI knowledge has been published yet. The editorial team is preparing verified material. Please check again later.';return;}
  const render=()=>{
@@ -2151,7 +2177,7 @@ async function loadRoleSIKnowledge(role){
    const article=document.createElement('article');article.className='si-card';
    article.appendChild(ak27MessageNode('span','Reviewed knowledge · '+siTopicLabel(card.topic),'si-status'));
    article.appendChild(ak27MessageNode('h3',card.title));article.appendChild(ak27MessageNode('p',card.summary));article.appendChild(ak27MessageNode('p',card.content));
-   if(card.source_url){const link=document.createElement('a');link.href=card.source_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open source: '+(card.source_title||'Reference');article.appendChild(link);}
+   appendSIKnowledgeSource(article,card);
    if(card.tags?.length)article.appendChild(ak27MessageNode('small','Tags: '+card.tags.join(', ')));
    box.appendChild(article);shown++;
   });
@@ -2177,7 +2203,7 @@ async function loadBuyerSIKnowledge(){
  if(!box||!status)return;
  box.replaceChildren();status.textContent='Loading reviewed knowledge…';
  if(!client){status.textContent='Knowledge service is temporarily unavailable. Refresh and try again.';return;}
- const {data,error}=await client.from('si_knowledge_cards').select('id,title,topic,summary,content,source_title,source_url,tags').eq('review_status','published').order('published_at',{ascending:false});
+ const {data,error}=await client.from('si_knowledge_cards').select('id,title,topic,summary,content,source_organisation,source_title,source_url,source_published_date,tags').eq('review_status','published').order('published_at',{ascending:false});
  if(error){status.textContent='Could not load published knowledge. Please try again later.';console.warn('Buyer SI knowledge unavailable:',error.message);return;}
  if(!data?.length){status.textContent='No reviewed SI knowledge has been published yet. The editorial team is preparing verified material. Please check again later.';return;}
  const render=()=>{
@@ -2192,7 +2218,7 @@ async function loadBuyerSIKnowledge(){
    article.appendChild(ak27MessageNode('h3',card.title));
    article.appendChild(ak27MessageNode('p',card.summary));
    article.appendChild(ak27MessageNode('p',card.content));
-   if(card.source_url){const link=document.createElement('a');link.href=card.source_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open source: '+(card.source_title||'Reference');article.appendChild(link);}
+   appendSIKnowledgeSource(article,card);
    if(card.tags?.length)article.appendChild(ak27MessageNode('small','Tags: '+card.tags.join(', ')));
    box.appendChild(article);shown++;
   });

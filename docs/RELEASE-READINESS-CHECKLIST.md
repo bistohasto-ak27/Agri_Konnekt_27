@@ -1,6 +1,6 @@
 # AK27 Release Readiness and Role-Based QA Checklist
 
-Last updated: 12 December 2026
+Last updated: 13 December 2026
 
 ## Release policy
 
@@ -15,6 +15,8 @@ AK27 is not production-ready solely because GitHub Pages deploys successfully. A
 - [ ] Confirm policy links open correctly on Android Chrome.
 - [ ] Confirm installed PWA refreshes to current version.
 - [x] Public Support Help Centre and feature FAQs added; GitHub Pages deployment confirmed for commit `b55c433f99905d70df7c0189e4a4b83e5979bbc4` (workflow `48965658734`).
+- [x] Browse Services category fallback deployed for commit `2bc686a53e00b68489eb109cb63ed3899acf781b`; phone-level regression test remains pending.
+- [x] SI Knowledge Centre search normalization deployed for commit `7254b3b13d109c6fa899a01187c8e65742061f77`; phone-level regression test remains pending.
 
 ## Role-based functional test matrix
 

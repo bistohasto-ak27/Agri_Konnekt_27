@@ -709,6 +709,7 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
     <button type="button" onclick="openAK27Notifications('buyer')">Notifications <span id="buyerNotificationBadge" class="notification-badge" hidden>0</span></button>
     <button type="button" onclick="openAK27Messages()">Messages</button>
     <button type="button" onclick="showBuyerSection('profile')">My Profile</button>
+    <button type="button" onclick="showBuyerSection('siKnowledge')">SI Knowledge Centre</button>
     <button type="button" onclick="showBuyerView(false)">Marketplace home</button>
     <button type="button" onclick="ak27Logout()">Logout</button>
   </aside>
@@ -742,6 +743,25 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
       <h2>My Profile</h2>
       <p id="buyerProfileEmail"></p>
       <p>Your registered account details are managed securely by AK27.</p>
+    </section>
+    <section id="buyerSiKnowledge" hidden>
+      <h2>SI Knowledge Centre</h2>
+      <p>Browse source-attributed AK27 knowledge reviewed and published for users. This is a curated knowledge service, not a conversational assistant.</p>
+      <div class="toolbar">
+        <input id="buyerSiSearch" type="search" maxlength="100" placeholder="Search published knowledge…" aria-label="Search published SI knowledge">
+        <select id="buyerSiTopic" aria-label="Filter published SI topics">
+          <option value="All">All topics</option>
+          <option value="Crops">Crops</option>
+          <option value="Weather & Climate">Weather &amp; Climate</option>
+          <option value="Livestock">Livestock</option>
+          <option value="One Health">One Health</option>
+          <option value="Environmental Health">Environmental Health</option>
+        </select>
+      </div>
+      <p id="buyerSiStatus" class="status-note" role="status">Loading reviewed knowledge…</p>
+      <div id="buyerSiCards" class="si-grid" aria-live="polite"></div>
+      <p class="notice">SI knowledge is educational and does not replace veterinary, environmental-health or other qualified professional advice. For urgent animal or public-health concerns, contact the appropriate local professional or authority.</p>
+      <button type="button" class="secondary" onclick="showBuyerSection('overview')">Back to dashboard</button>
     </section>
   </div>
 </section>
@@ -2107,8 +2127,39 @@ function showBuyerView(showDashboard) {
 
 
 function showBuyerSection(section) {
-  ['overview','profile','notifications'].forEach(name=>{const el=document.getElementById('buyer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
+  ['overview','profile','notifications','siKnowledge'].forEach(name=>{const el=document.getElementById('buyer'+name.charAt(0).toUpperCase()+name.slice(1));if(el)el.hidden=name!==section;});
   if(section==='notifications'&&typeof loadAK27Notifications==='function')loadAK27Notifications('buyer');
+  if(section==='siKnowledge')loadBuyerSIKnowledge();
+}
+async function loadBuyerSIKnowledge(){
+ const client=window.supabaseClient,box=document.getElementById('buyerSiCards'),status=document.getElementById('buyerSiStatus');
+ if(!box||!status)return;
+ box.replaceChildren();status.textContent='Loading reviewed knowledge…';
+ if(!client){status.textContent='Knowledge service is temporarily unavailable. Refresh and try again.';return;}
+ const {data,error}=await client.from('si_knowledge_cards').select('id,title,topic,summary,content,source_title,source_url,tags').eq('review_status','published').order('published_at',{ascending:false});
+ if(error){status.textContent='Could not load published knowledge. Please try again later.';console.warn('Buyer SI knowledge unavailable:',error.message);return;}
+ if(!data?.length){status.textContent='No reviewed SI knowledge has been published yet. The editorial team is preparing verified material. Please check again later.';return;}
+ const render=()=>{
+  const query=(document.getElementById('buyerSiSearch')?.value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+  const topic=document.getElementById('buyerSiTopic')?.value||'All';
+  const terms=query.split(/\\s+/).filter(Boolean);box.replaceChildren();let shown=0;
+  data.forEach(card=>{
+   const hay=[card.title,card.topic,card.summary,card.content,card.source_title,...(card.tags||[])].filter(Boolean).join(' ').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+   if((topic!=='All'&&siTopicLabel(card.topic)!==topic)||!terms.every(term=>hay.includes(term)))return;
+   const article=document.createElement('article');article.className='si-card';
+   article.appendChild(ak27MessageNode('span','Reviewed knowledge · '+siTopicLabel(card.topic),'si-status'));
+   article.appendChild(ak27MessageNode('h3',card.title));
+   article.appendChild(ak27MessageNode('p',card.summary));
+   article.appendChild(ak27MessageNode('p',card.content));
+   if(card.source_url){const link=document.createElement('a');link.href=card.source_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open source: '+(card.source_title||'Reference');article.appendChild(link);}
+   if(card.tags?.length)article.appendChild(ak27MessageNode('small','Tags: '+card.tags.join(', ')));
+   box.appendChild(article);shown++;
+  });
+  status.textContent=shown?shown+' reviewed knowledge card(s).': 'No published cards match this search. Try another keyword or topic.';
+ };
+ document.getElementById('buyerSiSearch')?.addEventListener('input',render);
+ document.getElementById('buyerSiTopic')?.addEventListener('change',render);
+ render();
 }
 function showProfessionalView(showDashboard) {
   document.body.classList.toggle('professional-mode',showDashboard);

@@ -2140,11 +2140,11 @@ async function loadBuyerSIKnowledge(){
  if(error){status.textContent='Could not load published knowledge. Please try again later.';console.warn('Buyer SI knowledge unavailable:',error.message);return;}
  if(!data?.length){status.textContent='No reviewed SI knowledge has been published yet. The editorial team is preparing verified material. Please check again later.';return;}
  const render=()=>{
-  const query=(document.getElementById('buyerSiSearch')?.value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+  const query=(document.getElementById('buyerSiSearch')?.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const topic=document.getElementById('buyerSiTopic')?.value||'All';
-  const terms=query.split(/\\s+/).filter(Boolean);box.replaceChildren();let shown=0;
+  const terms=query.split(/\s+/).filter(Boolean);box.replaceChildren();let shown=0;
   data.forEach(card=>{
-   const hay=[card.title,card.topic,card.summary,card.content,card.source_title,...(card.tags||[])].filter(Boolean).join(' ').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+   const hay=[card.title,card.topic,card.summary,card.content,card.source_title,...(card.tags||[])].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
    if((topic!=='All'&&siTopicLabel(card.topic)!==topic)||!terms.every(term=>hay.includes(term)))return;
    const article=document.createElement('article');article.className='si-card';
    article.appendChild(ak27MessageNode('span','Reviewed knowledge · '+siTopicLabel(card.topic),'si-status'));

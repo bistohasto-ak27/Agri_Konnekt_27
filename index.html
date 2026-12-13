@@ -1733,9 +1733,45 @@ document.getElementById('search').addEventListener('input',render);document.getE
 })();
 </script>
 
-<!-- Supabase library must load before your existing configuration file -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./superbase-config.js"></script>
+<!-- Load Supabase SDK with a fallback CDN, then load the existing AK27 project configuration. -->
+<script>
+window.ak27SupabaseReady = new Promise((resolve, reject) => {
+  const sdkSources = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+  ];
+  const loadConfig = () => {
+    if (window.supabaseClient) { resolve(window.supabaseClient); return; }
+    const config = document.createElement('script');
+    config.src = './superbase-config.js?v=20261213-auth-recovery';
+    config.onload = () => {
+      if (window.supabaseClient) resolve(window.supabaseClient);
+      else reject(new Error('AK27 Supabase configuration loaded but did not create a client.'));
+    };
+    config.onerror = () => reject(new Error('AK27 Supabase configuration file could not be loaded.'));
+    document.head.appendChild(config);
+  };
+  const loadSdk = index => {
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      loadConfig();
+      return;
+    }
+    if (index >= sdkSources.length) {
+      reject(new Error('Supabase library could not load from either CDN.'));
+      return;
+    }
+    const sdk = document.createElement('script');
+    sdk.src = sdkSources[index];
+    sdk.onload = () => {
+      if (window.supabase && typeof window.supabase.createClient === 'function') loadConfig();
+      else { sdk.remove(); loadSdk(index + 1); }
+    };
+    sdk.onerror = () => { sdk.remove(); loadSdk(index + 1); };
+    document.head.appendChild(sdk);
+  };
+  loadSdk(0);
+});
+</script>
 
 <!-- AK27 authentication -->
 <script>
@@ -2005,6 +2041,8 @@ async function logoutUser(){
 // INITIALISE SUPABASE AND CHECK SESSION
 async function initialiseAK27Auth(){
   try{
+    if(window.ak27SupabaseReady)await window.ak27SupabaseReady;
+
     if(!window.supabase){
       throw new Error('Supabase library did not load. Check your internet connection.');
     }
@@ -2021,11 +2059,14 @@ async function initialiseAK27Auth(){
 
     if(typeof window.loadPublicListings==='function')await window.loadPublicListings();
 
-    const {data,error}=await sb.auth.getSession();
-
-    if(error)throw error;
-
-    updateAccountDisplay(data.session?.user||null);
+    try{
+      const {data,error}=await sb.auth.getSession();
+      if(error)throw error;
+      updateAccountDisplay(data.session?.user||null);
+    }catch(sessionError){
+      console.warn('AK27 session check failed; authentication client remains available for login:',sessionError);
+      updateAccountDisplay(null);
+    }
 
     sb.auth.onAuthStateChange((event,session)=>{
       updateAccountDisplay(session?.user||null);

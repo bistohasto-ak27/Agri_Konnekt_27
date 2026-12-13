@@ -1,6 +1,6 @@
 # AK27 Release QA Test Matrix
 
-Last updated: 12 December 2026
+Last updated: 13 December 2026
 
 ## Purpose
 This matrix separates code/schema review from end-to-end product testing. A feature is not marked PASS until the stated test is completed in the live app using the intended account role and the result is recorded.
@@ -53,6 +53,8 @@ This matrix separates code/schema review from end-to-end product testing. A feat
 | REC-02 | Different user | Attempt to read another farmer's records | Access denied / no row returned | NOT RUN |
 | MSG-01 | Buyer/Seller | Send a message within a listing conversation | Only the two participants can read the conversation | NOT RUN |
 | MSG-02 | Unrelated user | Attempt to read another conversation | Access denied / no row returned | NOT RUN |
+| SVC-05 | Farmer/Buyer | Open Browse Services category filter with no active services | Known categories remain selectable; empty results are explained accurately | NOT RUN |
+| SI-01 | Any role | Search SI Knowledge Centre for `rain`, a multi-word query and a no-match query | Relevant card appears for matching terms; no-match state is clear; only approved/published content is visible | NOT RUN |
 | OFF-01 | Any role | Load app after first successful online visit, then briefly disconnect | Public app shell remains usable; private data is not exposed from cache | NOT RUN |
 | MOB-01 | Android | Install/open app and navigate core screens | No blocking layout, navigation or console/runtime errors | NOT RUN |
 
@@ -65,7 +67,7 @@ This matrix separates code/schema review from end-to-end product testing. A feat
 ## Release gates
 1. All AUTH, NOT, SVC, REQ, MKT, PREM, REC and MSG critical tests must be PASS or have an explicitly accepted, documented limitation.
 2. No unresolved critical/high severity access-control, payment, stock or data-loss defect.
-3. Confirm the latest GitHub Pages workflow deployment succeeded after the latest application-code commit.
+3. Confirm the latest GitHub Pages workflow deployment succeeded after the latest application-code commit. The Browse Services category fallback (`2bc686a`) and SI search normalization (`7254b3b`) deployments completed successfully on 13 December 2026; their phone-level tests remain NOT RUN.
 4. Confirm legal terms, privacy, refunds, support and payment disclosures have been reviewed for Zimbabwe operations.
 5. Payment production launch remains BLOCKED until merchant onboarding, secure server-side payment verification/webhooks, idempotency and end-to-end reconciliation are complete.
 6. SI Knowledge Centre content remains unpublished until subject-matter review and publication metadata are complete.

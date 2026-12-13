@@ -131,6 +131,16 @@ This implementation is content management, not semantic retrieval or an AI assis
 
 ## 7.2 SI-A feedback and content-quality loop — 12 December 2026
 
+## 7.3 Member dashboard rollout — 13 December 2026
+
+- Farmer, Buyer and Professional dashboards now expose the curated SI Knowledge Centre using a shared published-card query pattern.
+- Each member-role Knowledge Centre filters by topic and keyword and renders source metadata and source links.
+- Each published card includes a private feedback form with bounded categories and a 10–2,000 character explanation. Feedback is submitted to the existing RLS-protected `si_knowledge_feedback` table; members cannot use this path to edit or publish knowledge.
+- The member interface displays only cards whose review status is `published`. Draft and in-review material remains unavailable to member roles.
+- Code changes do not add a model API, paid service, database migration or access to private farm/provider records.
+- GitHub Pages workflow for the role dashboard rollout completed successfully for commit `75a26588f19f9fba5bf0ad681ad529152ad50fb4`. A subsequent UI enhancement adds the same feedback/source presentation to member dashboards; phone-level checks remain pending.
+- Remaining gates: test all three roles on Android, test one feedback submission and duplicate handling against an already published card, and obtain qualified subject-matter review before publishing any draft.
+
 - Signed-in members can submit one private feedback report per published card, using a bounded category and 10–2,000 character explanation.
 - The feedback table stores reporter, card, category, details, status and administrator review metadata. It is protected by RLS; members can read only their own submissions, while administrators can review all submissions.
 - Feedback can only be inserted for a card whose status is `published` at submission time. Members cannot edit or delete feedback after submission.

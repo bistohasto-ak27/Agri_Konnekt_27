@@ -2157,8 +2157,8 @@ async function loadBuyerSIKnowledge(){
   });
   status.textContent=shown?shown+' reviewed knowledge card(s).': 'No published cards match this search. Try another keyword or topic.';
  };
- document.getElementById('buyerSiSearch')?.addEventListener('input',render);
- document.getElementById('buyerSiTopic')?.addEventListener('change',render);
+ const searchInput=document.getElementById('buyerSiSearch');if(searchInput)searchInput.oninput=render;
+ const topicSelect=document.getElementById('buyerSiTopic');if(topicSelect)topicSelect.onchange=render;
  render();
 }
 function showProfessionalView(showDashboard) {

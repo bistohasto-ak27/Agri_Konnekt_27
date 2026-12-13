@@ -54,7 +54,10 @@ This matrix separates code/schema review from end-to-end product testing. A feat
 | MSG-01 | Buyer/Seller | Send a message within a listing conversation | Only the two participants can read the conversation | NOT RUN |
 | MSG-02 | Unrelated user | Attempt to read another conversation | Access denied / no row returned | NOT RUN |
 | SVC-05 | Farmer/Buyer | Open Browse Services category filter with no active services | Known categories remain selectable; empty results are explained accurately | NOT RUN |
-| SI-01 | Any role | Search SI Knowledge Centre for `rain`, a multi-word query and a no-match query | Relevant card appears for matching terms; no-match state is clear; only approved/published content is visible | NOT RUN |
+| SI-01 | Buyer | Open SI Knowledge Centre; search `rain`, a multi-word query and a no-match query | Published cards load; search/filter works; drafts remain hidden | NOT RUN |
+| SI-02 | Farmer | Open SI Knowledge Centre; search and filter published cards | Farmer can access the section; only published cards appear; no private farm records are exposed | NOT RUN |
+| SI-03 | Professional | Open SI Knowledge Centre; search and filter published cards | Professional can access the section; only published cards appear; no provider-private data is exposed | NOT RUN |
+| SI-04 | Admin | Confirm editorial review remains separate from member Knowledge Centre | Admin moderation tools remain available; unpublished drafts are not shown to member roles | NOT RUN |
 | OFF-01 | Any role | Load app after first successful online visit, then briefly disconnect | Public app shell remains usable; private data is not exposed from cache | NOT RUN |
 | MOB-01 | Android | Install/open app and navigate core screens | No blocking layout, navigation or console/runtime errors | NOT RUN |
 
@@ -67,7 +70,7 @@ This matrix separates code/schema review from end-to-end product testing. A feat
 ## Release gates
 1. All AUTH, NOT, SVC, REQ, MKT, PREM, REC and MSG critical tests must be PASS or have an explicitly accepted, documented limitation.
 2. No unresolved critical/high severity access-control, payment, stock or data-loss defect.
-3. Confirm the latest GitHub Pages workflow deployment succeeded after the latest application-code commit. The Browse Services category fallback (`2bc686a`) and SI search normalization (`7254b3b`) deployments completed successfully on 13 December 2026; their phone-level tests remain NOT RUN.
+3. Confirm the latest GitHub Pages workflow deployment succeeded after the latest application-code commit. The Browse Services category fallback (`2bc686a`) and SI search normalization (`7254b3b`) deployments completed successfully. Farmer, Buyer and Professional SI Knowledge Centre navigation is included in commit `75a2658` and its GitHub Pages workflow completed successfully on 13 December 2026; all role-based phone tests remain NOT RUN.
 4. Confirm legal terms, privacy, refunds, support and payment disclosures have been reviewed for Zimbabwe operations.
 5. Payment production launch remains BLOCKED until merchant onboarding, secure server-side payment verification/webhooks, idempotency and end-to-end reconciliation are complete.
 6. SI Knowledge Centre content remains unpublished until subject-matter review and publication metadata are complete.

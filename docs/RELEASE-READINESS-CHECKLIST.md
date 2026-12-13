@@ -17,6 +17,7 @@ AK27 is not production-ready solely because GitHub Pages deploys successfully. A
 - [x] Public Support Help Centre and feature FAQs added; GitHub Pages deployment confirmed for commit `b55c433f99905d70df7c0189e4a4b83e5979bbc4` (workflow `48965658734`).
 - [x] Browse Services category fallback deployed for commit `2bc686a53e00b68489eb109cb63ed3899acf781b`; phone-level regression test remains pending.
 - [x] SI Knowledge Centre search normalization deployed for commit `7254b3b13d109c6fa899a01187c8e65742061f77`; phone-level regression test remains pending.
+- [x] Farmer, Buyer and Professional dashboards now include the curated SI Knowledge Centre (commit `75a26588f19f9fba5bf0ad681ad529152ad50fb4`); GitHub Pages workflow `49140831089` completed successfully. Role-by-role Android checks remain pending.
 
 ## Role-based functional test matrix
 
@@ -36,6 +37,7 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 - [ ] Can view and cancel own pending service requests where permitted.
 - [ ] Can view own purchase requests and use private messaging with the transaction participant.
 - [ ] Can access only own farm records and own notifications.
+- [ ] Can open the SI Knowledge Centre and view only published, source-attributed cards.
 - [ ] Can submit one report per eligible listing and view only own report.
 - [ ] Can open a transaction dispute only as a participant in an eligible accepted/completed purchase.
 - [ ] Cannot access Admin, another farmer's records, another user's messages, or professional credential files.
@@ -44,6 +46,7 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 - [ ] Can create purchase requests for active listings.
 - [ ] Cannot purchase own listing.
 - [ ] Can view own purchase requests and participant-only messages.
+- [ ] Can open the SI Knowledge Centre and view only published, source-attributed cards.
 - [ ] Can cancel only while the request is pending and permitted by current workflow.
 - [ ] Can open eligible transaction disputes and view only own dispute.
 - [ ] Cannot view seller-private records, admin queues, or another buyer's requests.
@@ -54,6 +57,7 @@ Run using existing test accounts. Do not change account roles to bypass authoriz
 - [ ] Cannot publish service offerings before verification and activation.
 - [ ] Can manage own service requests only within allowed state transitions.
 - [ ] Can access only own profile, documents, business insights and notifications.
+- [ ] Can open the SI Knowledge Centre and view only published, source-attributed cards.
 - [ ] Cannot read another provider's credentials or private enquiries.
 
 ### Admin

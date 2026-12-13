@@ -2380,11 +2380,6 @@ async function updateServiceRequest(id,status,response){
 async function loadServiceDirectory(){
  const box=document.getElementById('serviceDirectory'),msg=document.getElementById('serviceDirectoryMessage');
  const search=document.getElementById('serviceDirectorySearch'),category=document.getElementById('serviceDirectoryCategory');
- box.innerHTML='<div class="empty">Loading verified services...</div>';
- const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,is_featured,featured_until,service_providers!inner(id,business_name,provider_type,service_area,verification_status,profile_tagline,years_experience,languages,website_url,business_phone)').eq('is_active',true).order('created_at',{ascending:false});
- if(error){msg.textContent=error.message;box.innerHTML='';return;}
- const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
- services.sort((a,b)=>Number(!!(b.is_featured&&b.featured_until&&new Date(b.featured_until)>new Date()))-Number(!!(a.is_featured&&a.featured_until&&new Date(a.featured_until)>new Date())));
  const categoryLabels={
   veterinary_care:'Veterinary care',
   dehorning:'Dehorning',
@@ -2399,13 +2394,23 @@ async function loadServiceDirectory(){
   other:'Other'
  };
  const knownCategories=Object.keys(categoryLabels);
- const categories=[...knownCategories,...[...new Set(services.map(x=>x.category).filter(Boolean))].filter(value=>!knownCategories.includes(value)).sort()];
  const selectedCategory=category?.value||'';
- if(category){
+ function populateCategories(extraCategories=[]){
+  if(!category)return;
+  const categories=[...knownCategories,...[...new Set(extraCategories.filter(Boolean))].filter(value=>!knownCategories.includes(value)).sort()];
   category.replaceChildren(new Option('All categories',''));
   categories.forEach(value=>category.add(new Option(categoryLabels[value]||value.replaceAll('_',' ').replace(/\\b\\w/g,char=>char.toUpperCase()),value)));
   category.value=categories.includes(selectedCategory)?selectedCategory:'';
  }
+ // Populate the category filter before the database request so it never remains
+ // stuck on "All categories" if the service query is delayed or returns an error.
+ populateCategories();
+ box.innerHTML='<div class="empty">Loading verified services...</div>';
+ const {data,error}=await window.supabaseClient.from('service_offerings').select('id,title,category,description,price,currency,provider_id,is_featured,featured_until,service_providers!inner(id,business_name,provider_type,service_area,verification_status,profile_tagline,years_experience,languages,website_url,business_phone)').eq('is_active',true).order('created_at',{ascending:false});
+ if(error){msg.textContent='Could not load services: '+error.message;box.innerHTML='';return;}
+ const services=(data||[]).filter(x=>x.service_providers?.verification_status==='verified');
+ services.sort((a,b)=>Number(!!(b.is_featured&&b.featured_until&&new Date(b.featured_until)>new Date()))-Number(!!(a.is_featured&&a.featured_until&&new Date(a.featured_until)>new Date())));
+ populateCategories(services.map(x=>x.category));
  function render(){
   const q=(search?.value||'').trim().toLowerCase(),cat=category?.value||'';
   const shown=services.filter(item=>{

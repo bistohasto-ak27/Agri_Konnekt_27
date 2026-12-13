@@ -58,6 +58,7 @@ This matrix separates code/schema review from end-to-end product testing. A feat
 | SI-02 | Farmer | Open SI Knowledge Centre; search and filter published cards | Farmer can access the section; only published cards appear; no private farm records are exposed | NOT RUN |
 | SI-03 | Professional | Open SI Knowledge Centre; search and filter published cards | Professional can access the section; only published cards appear; no provider-private data is exposed | NOT RUN |
 | SI-04 | Admin | Confirm editorial review remains separate from member Knowledge Centre | Admin moderation tools remain available; unpublished drafts are not shown to member roles | NOT RUN |
+| SI-05 | Signed-in member | Submit private feedback on one published SI card | Feedback is stored privately; duplicate submission is blocked; no public discussion or automatic content change occurs | NOT RUN |
 | OFF-01 | Any role | Load app after first successful online visit, then briefly disconnect | Public app shell remains usable; private data is not exposed from cache | NOT RUN |
 | MOB-01 | Android | Install/open app and navigate core screens | No blocking layout, navigation or console/runtime errors | NOT RUN |
 

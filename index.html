@@ -1668,17 +1668,15 @@ document.getElementById('search').addEventListener('input',render);document.getE
   const empty=document.getElementById('siEmpty');
   if(!input||!topic||!grid||!empty)return;
   const cards=Array.from(grid.querySelectorAll('.si-card'));
-  const normalize=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   function filterSI(){
     const query=normalize(input.value);
-    const terms=query?query.split(/\\s+/).filter(Boolean):[];
+    const terms=query?query.split(/\s+/).filter(Boolean):[];
     const selected=normalize(topic.value);
     let visible=0;
     cards.forEach(card=>{
       const text=normalize(card.textContent+' '+(card.dataset.searchTerms||''));
       const topicText=normalize(card.querySelector('.si-meta')?.textContent||'');
-      // Match every search word independently, so punctuation and word order
-      // do not prevent a relevant curated topic from appearing.
       const matchesText=terms.every(term=>text.includes(term));
       const matchesTopic=!selected||selected==='all'||topicText.includes(selected);
       const show=matchesText&&matchesTopic;

@@ -19,6 +19,13 @@ AK27 is not production-ready solely because GitHub Pages deploys successfully. A
 - [x] SI Knowledge Centre search normalization deployed for commit `7254b3b13d109c6fa899a01187c8e65742061f77`; phone-level regression test remains pending.
 - [x] Farmer, Buyer and Professional dashboards now include the curated SI Knowledge Centre (commit `75a26588f19f9fba5bf0ad681ad529152ad50fb4`); GitHub Pages workflow `49140831089` completed successfully. Role-by-role Android checks remain pending.
 
+## Latest authentication recovery deployment — 13 December 2026
+
+- [x] Updated frontend Supabase SDK loading to try a secondary CDN if the primary CDN fails, then load the existing Supabase configuration in sequence.
+- [x] Separated initial session lookup errors from client initialization so a temporary session/network failure does not discard an already-created authentication client.
+- [x] GitHub Pages workflow `49149489979` for commit `4dcb2a6593181a60b2fbe5c892ce710bd913c4f3` completed successfully.
+- [ ] Confirm login on Android Chrome with an existing account. Until the user confirms, authentication remains unverified end-to-end.
+
 ## Role-based functional test matrix
 
 Run using existing test accounts. Do not change account roles to bypass authorization.

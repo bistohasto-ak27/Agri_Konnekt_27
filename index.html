@@ -2701,7 +2701,7 @@ async function refreshAK27FarmerDashboard(user) {
  document.getElementById('myDashboardButton').classList.add('hidden');document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
  if(!user||!window.supabaseClient)return;
  const {data:adminRecord,error:adminError}=await window.supabaseClient.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
- if(adminError){console.error('AK27 admin check failed:',adminError);return;}
+ if(adminError){console.warn('AK27 admin check unavailable; continuing with the normal account-role check:',adminError);}
  if(adminRecord){ak27AdminId=user.id;ak27CurrentRole='admin';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='Admin dashboard';showAdminSection('overview');showAdminView(true);return;}
  const {data,error}=await window.supabaseClient.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
  if(error){console.error('AK27 role check failed:',error);return;}

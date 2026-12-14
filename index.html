@@ -380,6 +380,8 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
     <button type="button" class="secondary" id="loginButton" onclick="openAuth('login')">Login</button>
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
     <button type="button" class="secondary hidden" id="myDashboardButton" onclick="ak27CurrentRole==='admin'?showAdminView(true):(ak27CurrentRole==='buyer'?showBuyerView(true):(ak27CurrentRole==='professional'?showProfessionalView(true):showFarmerView(true)))">My dashboard</button>
+    <select id="ak27RoleSwitcher" class="secondary hidden" aria-label="Switch account role" onchange="ak27SwitchDashboardRole(this.value)" style="max-width:170px"><option value="">Switch role</option></select>
+    <button type="button" class="secondary hidden" id="ak27AddRoleButton" onclick="ak27OpenAddRoleDialog()">Add role</button>
     <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()" aria-label="Messages">Messages <span id="messagesBadge" hidden style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1">0</span></button>
     <button type="button" class="secondary hidden" id="myPurchaseRequestsButton" onclick="openMyPurchaseRequests()">My Purchases</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
@@ -953,6 +955,31 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
   <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('messagesDialog').close()">Close</button></div>
 </dialog>
 
+<dialog id="ak27AddRoleDialog" class="modal" style="max-width:440px;width:calc(100% - 28px)">
+  <form id="ak27AddRoleForm" onsubmit="ak27SubmitAdditionalRole(event)">
+    <h2>Add another AK27 role</h2>
+    <p>Add Farmer, Buyer or Professional access to this same account. Admin access cannot be requested here.</p>
+    <label for="ak27NewRole">Role</label>
+    <select id="ak27NewRole" required>
+      <option value="farmer">Farmer</option><option value="buyer">Buyer</option><option value="professional">Professional</option>
+    </select>
+    <div id="ak27ProfessionalTypeWrap" hidden style="margin-top:12px">
+      <label for="ak27NewProfessionalType">Professional category</label>
+      <select id="ak27NewProfessionalType">
+        <option value="veterinary">Veterinary</option>
+        <option value="environmental_health_practitioner">Environmental Health Practitioner</option>
+        <option value="agricultural_extension">Agricultural Extension</option>
+        <option value="livestock_specialist">Livestock Specialist</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <p id="ak27AddRoleStatus" role="status"></p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" onclick="document.getElementById('ak27AddRoleDialog').close()">Cancel</button>
+      <button type="submit" id="ak27AddRoleSubmit">Add role</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="purchaseRequestDialog" class="modal">
   <h2>Request to buy</h2><p id="purchaseListingSummary" style="color:var(--muted);margin-bottom:12px"></p>
   <form id="purchaseRequestForm" class="auth-form">
@@ -1331,9 +1358,9 @@ async function startPurchaseRequest(listing){
  const client=window.supabaseClient;if(!client){showInfo('Purchase request unavailable','<p>AK27 is not connected. Please refresh and try again.</p>');return;}
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){showInfo('Login required','<p>Log in with your Buyer account to request a purchase.</p>');openAuth('login');return;}
- const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ const {data:roleRows,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id);
  if(roleError){showInfo('Account check failed','<p>'+esc(roleError.message)+'</p>');return;}
- if(role?.role!=='buyer'){showInfo('Buyer account required','<p>Purchase requests are available to Buyer accounts. You can still contact the seller using Messages.</p>');return;}
+ if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='buyer')){showInfo('Buyer account required','<p>Purchase requests are available to Buyer accounts. You can still contact the seller using Messages.</p>');return;}
  if(!listing?.isLive||!listing.id||!listing.sellerId){showInfo('Active listing required','<p>Purchase requests are available only for active AK27 listings.</p>');return;}
  if(user.id===listing.sellerId){showInfo('Your listing','<p>You cannot request to buy your own listing.</p>');return;}
  ak27SelectedPurchaseListing=listing;const unit=listing.unit||'units',qty=document.getElementById('purchaseQuantity');
@@ -1346,8 +1373,8 @@ async function openMyPurchaseRequests(){
  const client=window.supabaseClient;if(!client){openAuth('login');return;}
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){openAuth('login');return;}
- const {data:role}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
- if(role?.role!=='buyer'){showInfo('Buyer account required','<p>My Purchases is available to Buyer accounts.</p>');return;}
+ const {data:roleRows}=await client.from('user_roles').select('role').eq('user_id',user.id);
+ if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='buyer')){showInfo('Buyer account required','<p>My Purchases is available to Buyer accounts.</p>');return;}
  document.getElementById('purchaseRequestsDialog').showModal();await loadMyPurchaseRequests(user);
 }
 async function openPurchaseDispute(requestId){
@@ -1677,7 +1704,7 @@ document.getElementById('backToConversations').addEventListener('click',async()=
 document.getElementById('purchaseRequestForm').addEventListener('submit',async event=>{
  event.preventDefault();const client=window.supabaseClient,button=document.getElementById('purchaseRequestSubmit'),message=document.getElementById('purchaseRequestMessage'),quantity=Number(document.getElementById('purchaseQuantity').value),note=document.getElementById('purchaseNote').value.trim();
  if(!ak27SelectedPurchaseListing||!Number.isFinite(quantity)||quantity<=0)return;button.disabled=true;button.textContent='Sending request...';
- try{const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw userError||new Error('Please sign in again.');const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(roleError)throw roleError;if(role?.role!=='buyer')throw new Error('A Buyer account is required.');
+ try{const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw userError||new Error('Please sign in again.');const {data:roleRows,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id);if(roleError)throw roleError;if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='buyer'))throw new Error('A Buyer account is required.');
  const listing=ak27SelectedPurchaseListing,{error}=await client.from('purchase_requests').insert({listing_id:listing.id,buyer_id:user.id,seller_id:listing.sellerId,quantity_requested:quantity,unit:listing.unit||'units',unit_price:Number(listing.price||0),buyer_note:note||null});
  if(error){if(error.code==='23505')throw new Error('You already have an open request for this listing. Check My Purchases.');throw error;}
  document.getElementById('purchaseRequestDialog').close();document.getElementById('purchaseRequestForm').reset();showInfo('Purchase request sent','<p>Your request has been sent to the seller and is pending their response.</p><p>No payment has been collected and this is not yet a confirmed sale.</p>');
@@ -1689,9 +1716,9 @@ async function openAK27ServiceDirectory(){
  if(!client){openAuth('login');return;}
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){openAuth('login');return;}
- const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ const {data:roleRows,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id);
  if(roleError){showInfo('Account check failed','<p>'+esc(roleError.message)+'</p>');return;}
- if(role?.role!=='farmer'){showInfo('Farmer account required','<p>The live Browse Services directory is currently accessed from a Farmer dashboard. Sign in with your Farmer account to view verified providers and send service requests.</p>');return;}
+ if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='farmer')){showInfo('Farmer account required','<p>The live Browse Services directory is currently accessed from a Farmer dashboard. Sign in with your Farmer account to view verified providers and send service requests.</p>');return;}
  showFarmerView(true);showFarmerSection('services');
 }
 function planInfo(plan){showInfo(plan,'<p>The Basic AK27 membership is free and provides access to core marketplace features. Premium Farmer and Professional Plus are optional paid plans; paid features require confirmed payment and account eligibility before activation.</p>');}
@@ -2182,12 +2209,14 @@ let ak27CurrentRole = null;
 let ak27ProfessionalId = null;
 let ak27AdminId = null;
 let ak27ProviderProfile = null;
+let ak27AvailableRoles = [];
+let ak27PreferredRole = null;
 let ak27ProfessionalPlusActive = false;
 let ak27ProfessionalRequestCache = [];
 
 function showFarmerView(showDashboard) {
   document.body.classList.toggle('farmer-mode', showDashboard);
-  document.body.classList.remove('buyer-mode','professional-mode');
+  document.body.classList.remove('buyer-mode','professional-mode','admin-mode');
   document.getElementById('myDashboardButton').classList.toggle('hidden', showDashboard || (!ak27FarmerId && !ak27BuyerId && !ak27ProfessionalId));
   window.scrollTo(0, 0);
 }
@@ -2698,15 +2727,72 @@ function normaliseAK27DashboardRole(value) {
   if(['agricultural_professional','veterinary_professional','environmental_health_practitioner','livestock_specialist'].includes(role))return 'professional';
   return null;
 }
-async function refreshAK27FarmerDashboard(user) {
+function ak27UpdateRoleSwitcher() {
+  const picker=document.getElementById('ak27RoleSwitcher');
+  if(!picker)return;
+  picker.replaceChildren();
+  const labels={farmer:'Farmer dashboard',buyer:'Buyer dashboard',professional:'Professional dashboard'};
+  ak27AvailableRoles.forEach(role=>{
+    const option=document.createElement('option');
+    option.value=role;option.textContent=labels[role]||role;
+    picker.appendChild(option);
+  });
+  picker.value=ak27CurrentRole||'';
+  picker.classList.toggle('hidden',ak27AvailableRoles.length<2||ak27CurrentRole==='admin');
+}
+function ak27OpenAddRoleDialog() {
+  const dialog=document.getElementById('ak27AddRoleDialog');
+  const roleSelect=document.getElementById('ak27NewRole');
+  const typeWrap=document.getElementById('ak27ProfessionalTypeWrap');
+  const status=document.getElementById('ak27AddRoleStatus');
+  if(!dialog||!roleSelect)return;
+  roleSelect.value='farmer';if(typeWrap)typeWrap.hidden=true;if(status)status.textContent='';
+  dialog.showModal();
+}
+document.getElementById('ak27NewRole')?.addEventListener('change',event=>{
+  const wrap=document.getElementById('ak27ProfessionalTypeWrap');
+  if(wrap)wrap.hidden=event.target.value!=='professional';
+});
+async function ak27SubmitAdditionalRole(event) {
+  event.preventDefault();
+  const client=window.supabaseClient,role=document.getElementById('ak27NewRole').value;
+  const professionalType=document.getElementById('ak27NewProfessionalType').value;
+  const status=document.getElementById('ak27AddRoleStatus'),button=document.getElementById('ak27AddRoleSubmit');
+  if(!client||!['farmer','buyer','professional'].includes(role)){if(status)status.textContent='Account service unavailable. Refresh and try again.';return;}
+  button.disabled=true;status.textContent='Adding role…';
+  try{
+    const {data:{user},error:userError}=await client.auth.getUser();
+    if(userError||!user)throw userError||new Error('Please sign in again.');
+    const {data,error}=await client.rpc('ak27_add_role',{p_role:role,p_professional_type:role==='professional'?professionalType:null});
+    if(error)throw error;
+    if(data===false){status.textContent='This account already has that role. No duplicate was created.';return;}
+    status.textContent=role==='professional'?'Professional role added. Your profile is pending verification; it is not automatically approved.':'Role added to this account.';
+    ak27PreferredRole=ak27CurrentRole||role;
+    await refreshAK27FarmerDashboard(user,true);
+    window.setTimeout(()=>document.getElementById('ak27AddRoleDialog')?.close(),650);
+  }catch(error){status.textContent='Could not add role: '+(error.message||'Please try again.');}
+  finally{button.disabled=false;}
+}
+async function ak27SwitchDashboardRole(role) {
+  if(!ak27AvailableRoles.includes(role)||!window.supabaseClient)return;
+  const {data,error}=await window.supabaseClient.auth.getUser();
+  if(error||!data?.user){alert('Your sign-in session is unavailable. Please sign in again.');return;}
+  ak27PreferredRole=role;
+  await refreshAK27FarmerDashboard(data.user);
+}
+async function refreshAK27FarmerDashboard(user,force=false) {
   const status=(message)=>{window.ak27DashboardDiagnostic=message;console.warn('AK27 dashboard:',message);};
-  if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
-  if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
-  if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
+  if(!force&&user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer'&&(!ak27PreferredRole||ak27PreferredRole==='farmer'))return;
+  if(!force&&user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer'&&(!ak27PreferredRole||ak27PreferredRole==='buyer'))return;
+  if(!force&&user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional'&&(!ak27PreferredRole||ak27PreferredRole==='professional'))return;
+  if(!user){ak27PreferredRole=null;ak27AvailableRoles=[];}
   ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
   document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
   const dashboardButton=document.getElementById('myDashboardButton');
+  const roleSwitcher=document.getElementById('ak27RoleSwitcher');
   if(dashboardButton)dashboardButton.classList.add('hidden');
+  if(roleSwitcher)roleSwitcher.classList.add('hidden');
+  document.getElementById('ak27AddRoleButton')?.classList.add('hidden');
   document.getElementById('myPurchaseRequestsButton')?.classList.add('hidden');
   if(!user||!window.supabaseClient){status('No authenticated user or Supabase client.');return;}
   try {
@@ -2715,50 +2801,58 @@ async function refreshAK27FarmerDashboard(user) {
     const {data:adminRecord,error:adminError}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
     if(adminError)status('Administrator lookup unavailable: '+adminError.message);
     if(adminRecord){
-      ak27AdminId=user.id;ak27CurrentRole='admin';
+      ak27AdminId=user.id;ak27CurrentRole='admin';ak27AvailableRoles=[];ak27PreferredRole='admin';
       dashboardButton?.classList.remove('hidden');
       if(dashboardButton)dashboardButton.textContent='Admin dashboard';
       showAdminSection('overview');showAdminView(true);status('Administrator dashboard loaded.');return;
     }
-    const {data:roleRecord,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
-    let role=normaliseAK27DashboardRole(roleRecord?.role);
+    // A member can hold several ordinary roles, so this query must return an array.
+    const {data:roleRows,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id);
+    const roles=[...new Set((roleRows||[]).map(row=>normaliseAK27DashboardRole(row.role)).filter(Boolean))];
     let roleSource='user_roles';
-    // If the role row is absent or unreadable, use the account type saved at sign-up
-    // only to select the UI. Supabase RLS remains the authority for every data operation.
-    if(!role){
-      role=normaliseAK27DashboardRole(user.user_metadata?.account_type);
-      roleSource='account metadata';
+    if(!roles.length){
+      const legacyRole=normaliseAK27DashboardRole(user.user_metadata?.account_type);
+      if(legacyRole){roles.push(legacyRole);roleSource='account metadata fallback';}
     }
-    if(!role){
+    if(roleError&&!roles.length)status('Role lookup failed: '+roleError.message);
+    if(!roles.length){
       const reason=roleError?.message||'No supported role was found for this account.';
       status('Signed in, but dashboard role could not be resolved. '+reason);
       if(typeof showInfo==='function')showInfo('Dashboard unavailable','<p>Your account is signed in, but AK27 could not identify its Farmer, Buyer or Professional role.</p><p>'+esc(reason)+'</p><p>Please contact AK27 support. Your account and data have not been changed.</p>');
       return;
     }
+    ak27AvailableRoles=roles;
+    if(roles.includes('farmer'))ak27FarmerId=user.id;
+    if(roles.includes('buyer'))ak27BuyerId=user.id;
+    if(roles.includes('professional'))ak27ProfessionalId=user.id;
+    const metadataRole=normaliseAK27DashboardRole(user.user_metadata?.account_type);
+    const role=roles.includes(ak27PreferredRole)?ak27PreferredRole:(roles.includes(metadataRole)?metadataRole:roles[0]);
+    ak27PreferredRole=role;ak27CurrentRole=role;
     if(role==='farmer'){
-      ak27FarmerId=user.id;ak27CurrentRole='farmer';
       dashboardButton?.classList.remove('hidden');if(dashboardButton)dashboardButton.textContent='My dashboard';
       showFarmerSection('overview');showFarmerView(true);
     }else if(role==='buyer'){
-      ak27BuyerId=user.id;ak27CurrentRole='buyer';
       document.getElementById('myPurchaseRequestsButton')?.classList.remove('hidden');
       dashboardButton?.classList.remove('hidden');if(dashboardButton)dashboardButton.textContent='My dashboard';
       const email=document.getElementById('buyerProfileEmail');if(email)email.textContent=user.email||'Email not available';
       showBuyerSection('overview');showBuyerView(true);
     }else if(role==='professional'){
-      ak27ProfessionalId=user.id;ak27CurrentRole='professional';
       const {data:provider,error:providerError}=await client.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
       if(providerError||!provider){
+        ak27CurrentRole=null;
         status('Professional role found, but professional profile could not be loaded: '+(providerError?.message||'No provider profile exists.'));
         if(typeof showInfo==='function')showInfo('Professional profile unavailable','<p>Your account is recognised as a Professional, but its professional profile could not be loaded.</p><p>'+esc(providerError?.message||'No provider profile exists.')+'</p><p>Contact AK27 support; do not register another account.</p>');
         return;
       }
       ak27ProviderProfile=provider;await checkProfessionalPlusAccess();
-      document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
+      const notice=document.getElementById('professionalVerificationNotice');
+      if(notice)notice.textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
       dashboardButton?.classList.remove('hidden');if(dashboardButton)dashboardButton.textContent='My dashboard';
       showProfessionalSection('overview');showProfessionalView(true);
     }
-    status('Dashboard loaded using '+roleSource+'.');
+    ak27UpdateRoleSwitcher();
+    document.getElementById('ak27AddRoleButton')?.classList.remove('hidden');
+    status('Dashboard loaded using '+roleSource+'. Available roles: '+roles.join(', ')+'.');
   } catch(error) {
     status('Dashboard loading failed: '+(error?.message||String(error)));
     if(typeof showInfo==='function')showInfo('Dashboard loading failed','<p>AK27 could not finish loading your dashboard.</p><p>'+esc(error?.message||String(error))+'</p>');
@@ -3169,8 +3263,9 @@ async function refreshAK27FarmerDashboard(user) {
    const {data,error}=await client.from('ak27_notifications').select('is_read').eq('recipient_id',user.id).eq('is_read',false);
    if(error){console.warn('AK27 notification count unavailable:',error.message);return;}
    const count=(data||[]).length;
-   const [{data:roleData},{data:adminData}]=await Promise.all([client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle(),client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle()]);
-   roles.forEach(r=>setBadge(r,r==='admin'?Boolean(adminData)?count:0:r===roleData?.role?count:0));
+   const [{data:roleRows},{data:adminData}]=await Promise.all([client.from('user_roles').select('role').eq('user_id',user.id),client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle()]);
+   const heldRoles=(roleRows||[]).map(row=>normaliseAK27DashboardRole(row.role)).filter(Boolean);
+   roles.forEach(r=>setBadge(r,r==='admin'?Boolean(adminData)?count:0:heldRoles.includes(r)?count:0));
  }
  window.startAK27NotificationPolling=function(user){
    if(poll){clearInterval(poll);poll=null;}
@@ -3486,11 +3581,12 @@ if ('serviceWorker' in navigator) {
       if (typeof window.openAK27Messages === 'function') window.openAK27Messages();
       return;
     }
-    const [{ data: roleData }, { data: adminData }] = await Promise.all([
-      client.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
+    const [{ data: roleRows }, { data: adminData }] = await Promise.all([
+      client.from('user_roles').select('role').eq('user_id', user.id),
       client.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
     ]);
-    const role = adminData ? 'admin' : roleData?.role;
+    const heldRoles=(roleRows||[]).map(row=>normaliseAK27DashboardRole(row.role)).filter(Boolean);
+    const role = adminData ? 'admin' : (heldRoles.includes(ak27CurrentRole)?ak27CurrentRole:(heldRoles[0]||null));
     if (role && typeof window.openAK27Notifications === 'function') {
       window.openAK27Notifications(role);
     }

@@ -2765,24 +2765,38 @@ async function refreshAK27FarmerDashboard(user) {
   }
 }
 
-if (window.supabaseClient) {
-  /* Check the current login */
-  window.supabaseClient.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      console.error('AK27 session check failed:', error);
+/* Wait for the asynchronous Supabase configuration before attaching
+   dashboard session listeners. Without this wait, this script can run before
+   window.supabaseClient exists; authentication may then work while no
+   dashboard listener is ever registered. */
+(async function initialiseAK27DashboardSession(){
+  try {
+    if (window.ak27SupabaseReady) await window.ak27SupabaseReady;
+    const client = window.supabaseClient;
+    if (!client || !client.auth) {
+      window.ak27DashboardDiagnostic = 'Dashboard session listener could not start: Supabase client is unavailable.';
+      console.error('AK27 dashboard:', window.ak27DashboardDiagnostic);
+      const notice = document.getElementById('connectionStatus');
+      if (notice) { notice.hidden = false; notice.textContent = window.ak27DashboardDiagnostic + ' Refresh the page after checking your connection.'; }
       return;
     }
 
-    refreshAK27FarmerDashboard(data.session?.user || null);
-  });
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    await refreshAK27FarmerDashboard(data.session?.user || null);
 
-  /* Monitor login and logout */
-  window.supabaseClient.auth.onAuthStateChange((event, session) => {
-    setTimeout(() => {
-      refreshAK27FarmerDashboard(session?.user || null);
-    }, 0);
-  });
-}
+    client.auth.onAuthStateChange((event, session) => {
+      setTimeout(() => {
+        refreshAK27FarmerDashboard(session?.user || null);
+      }, 0);
+    });
+  } catch (error) {
+    window.ak27DashboardDiagnostic = 'Dashboard session initialisation failed: ' + (error?.message || String(error));
+    console.error('AK27 dashboard:', window.ak27DashboardDiagnostic);
+    const notice = document.getElementById('connectionStatus');
+    if (notice) { notice.hidden = false; notice.textContent = window.ak27DashboardDiagnostic; }
+  }
+})();
 </script>
 
 

@@ -381,6 +381,7 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
     <button type="button" class="register-btn" id="registerButton" onclick="openAuth('register')">Register</button>
     <button type="button" class="secondary hidden" id="myDashboardButton" onclick="ak27CurrentRole==='admin'?showAdminView(true):(ak27CurrentRole==='buyer'?showBuyerView(true):(ak27CurrentRole==='professional'?showProfessionalView(true):showFarmerView(true)))">My dashboard</button>
     <select id="ak27RoleSwitcher" class="secondary hidden" aria-label="Switch account role" onchange="ak27SwitchDashboardRole(this.value)" style="max-width:170px"><option value="">Switch role</option></select>
+    <button type="button" class="secondary hidden" id="ak27AddRoleButton" onclick="ak27OpenAddRoleDialog()">Add role</button>
     <button type="button" class="secondary hidden" id="messagesButton" onclick="openAK27Messages()" aria-label="Messages">Messages <span id="messagesBadge" hidden style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:4px;border-radius:999px;background:#c62828;color:#fff;font-size:11px;font-weight:700;line-height:1">0</span></button>
     <button type="button" class="secondary hidden" id="myPurchaseRequestsButton" onclick="openMyPurchaseRequests()">My Purchases</button>
     <button type="button" class="secondary hidden" id="logoutButton" onclick="logoutUser()">Logout</button>
@@ -954,6 +955,31 @@ header:after{content:"";position:absolute;right:-45px;bottom:-82px;width:310px;h
   <div class="modal-actions"><button type="button" class="secondary" onclick="document.getElementById('messagesDialog').close()">Close</button></div>
 </dialog>
 
+<dialog id="ak27AddRoleDialog" class="modal" style="max-width:440px;width:calc(100% - 28px)">
+  <form id="ak27AddRoleForm" onsubmit="ak27SubmitAdditionalRole(event)">
+    <h2>Add another AK27 role</h2>
+    <p>Add Farmer, Buyer or Professional access to this same account. Admin access cannot be requested here.</p>
+    <label for="ak27NewRole">Role</label>
+    <select id="ak27NewRole" required>
+      <option value="farmer">Farmer</option><option value="buyer">Buyer</option><option value="professional">Professional</option>
+    </select>
+    <div id="ak27ProfessionalTypeWrap" hidden style="margin-top:12px">
+      <label for="ak27NewProfessionalType">Professional category</label>
+      <select id="ak27NewProfessionalType">
+        <option value="veterinary">Veterinary</option>
+        <option value="environmental_health_practitioner">Environmental Health Practitioner</option>
+        <option value="agricultural_extension">Agricultural Extension</option>
+        <option value="livestock_specialist">Livestock Specialist</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <p id="ak27AddRoleStatus" role="status"></p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" onclick="document.getElementById('ak27AddRoleDialog').close()">Cancel</button>
+      <button type="submit" id="ak27AddRoleSubmit">Add role</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="purchaseRequestDialog" class="modal">
   <h2>Request to buy</h2><p id="purchaseListingSummary" style="color:var(--muted);margin-bottom:12px"></p>
   <form id="purchaseRequestForm" class="auth-form">
@@ -2714,6 +2740,39 @@ function ak27UpdateRoleSwitcher() {
   picker.value=ak27CurrentRole||'';
   picker.classList.toggle('hidden',ak27AvailableRoles.length<2||ak27CurrentRole==='admin');
 }
+function ak27OpenAddRoleDialog() {
+  const dialog=document.getElementById('ak27AddRoleDialog');
+  const roleSelect=document.getElementById('ak27NewRole');
+  const typeWrap=document.getElementById('ak27ProfessionalTypeWrap');
+  const status=document.getElementById('ak27AddRoleStatus');
+  if(!dialog||!roleSelect)return;
+  roleSelect.value='farmer';if(typeWrap)typeWrap.hidden=true;if(status)status.textContent='';
+  dialog.showModal();
+}
+document.getElementById('ak27NewRole')?.addEventListener('change',event=>{
+  const wrap=document.getElementById('ak27ProfessionalTypeWrap');
+  if(wrap)wrap.hidden=event.target.value!=='professional';
+});
+async function ak27SubmitAdditionalRole(event) {
+  event.preventDefault();
+  const client=window.supabaseClient,role=document.getElementById('ak27NewRole').value;
+  const professionalType=document.getElementById('ak27NewProfessionalType').value;
+  const status=document.getElementById('ak27AddRoleStatus'),button=document.getElementById('ak27AddRoleSubmit');
+  if(!client||!['farmer','buyer','professional'].includes(role)){if(status)status.textContent='Account service unavailable. Refresh and try again.';return;}
+  button.disabled=true;status.textContent='Adding role…';
+  try{
+    const {data:{user},error:userError}=await client.auth.getUser();
+    if(userError||!user)throw userError||new Error('Please sign in again.');
+    const {data,error}=await client.rpc('ak27_add_role',{p_role:role,p_professional_type:role==='professional'?professionalType:null});
+    if(error)throw error;
+    if(data===false){status.textContent='This account already has that role. No duplicate was created.';return;}
+    status.textContent=role==='professional'?'Professional role added. Your profile is pending verification; it is not automatically approved.':'Role added to this account.';
+    ak27PreferredRole=ak27CurrentRole||role;
+    await refreshAK27FarmerDashboard(user,true);
+    window.setTimeout(()=>document.getElementById('ak27AddRoleDialog')?.close(),650);
+  }catch(error){status.textContent='Could not add role: '+(error.message||'Please try again.');}
+  finally{button.disabled=false;}
+}
 async function ak27SwitchDashboardRole(role) {
   if(!ak27AvailableRoles.includes(role)||!window.supabaseClient)return;
   const {data,error}=await window.supabaseClient.auth.getUser();
@@ -2721,11 +2780,11 @@ async function ak27SwitchDashboardRole(role) {
   ak27PreferredRole=role;
   await refreshAK27FarmerDashboard(data.user);
 }
-async function refreshAK27FarmerDashboard(user) {
+async function refreshAK27FarmerDashboard(user,force=false) {
   const status=(message)=>{window.ak27DashboardDiagnostic=message;console.warn('AK27 dashboard:',message);};
-  if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer'&&(!ak27PreferredRole||ak27PreferredRole==='farmer'))return;
-  if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer'&&(!ak27PreferredRole||ak27PreferredRole==='buyer'))return;
-  if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional'&&(!ak27PreferredRole||ak27PreferredRole==='professional'))return;
+  if(!force&&user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer'&&(!ak27PreferredRole||ak27PreferredRole==='farmer'))return;
+  if(!force&&user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer'&&(!ak27PreferredRole||ak27PreferredRole==='buyer'))return;
+  if(!force&&user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional'&&(!ak27PreferredRole||ak27PreferredRole==='professional'))return;
   if(!user){ak27PreferredRole=null;ak27AvailableRoles=[];}
   ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
   document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
@@ -2733,6 +2792,7 @@ async function refreshAK27FarmerDashboard(user) {
   const roleSwitcher=document.getElementById('ak27RoleSwitcher');
   if(dashboardButton)dashboardButton.classList.add('hidden');
   if(roleSwitcher)roleSwitcher.classList.add('hidden');
+  document.getElementById('ak27AddRoleButton')?.classList.add('hidden');
   document.getElementById('myPurchaseRequestsButton')?.classList.add('hidden');
   if(!user||!window.supabaseClient){status('No authenticated user or Supabase client.');return;}
   try {
@@ -2791,6 +2851,7 @@ async function refreshAK27FarmerDashboard(user) {
       showProfessionalSection('overview');showProfessionalView(true);
     }
     ak27UpdateRoleSwitcher();
+    document.getElementById('ak27AddRoleButton')?.classList.remove('hidden');
     status('Dashboard loaded using '+roleSource+'. Available roles: '+roles.join(', ')+'.');
   } catch(error) {
     status('Dashboard loading failed: '+(error?.message||String(error)));

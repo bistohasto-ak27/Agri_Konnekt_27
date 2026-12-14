@@ -1435,7 +1435,15 @@ async function reviewPurchaseDispute(id,next,button){
  status.textContent='Dispute status updated.';await loadAdminPurchaseDisputes();
 }
 document.addEventListener('change',event=>{if(event.target?.id==='adminPurchaseDisputeFilter')loadAdminPurchaseDisputes();});
-async function clientPaymentReportStatus(requestId,side,line,wrap){\n const client=window.supabaseClient;if(!client)return;\n const {data,error}=await client.from('ak27_marketplace_payment_reports').select('status,payment_method,payment_reference,amount,currency,admin_note,created_at').eq('purchase_request_id',requestId).maybeSingle();\n if(error){line.textContent='Payment verification status is temporarily unavailable.';return;}\n if(data){line.textContent='Payment report: '+data.status+' · '+data.currency+' '+Number(data.amount).toFixed(2)+' · '+data.payment_method.replaceAll('_',' ')+' · Reference '+data.payment_reference+(data.admin_note?' · Admin note: '+data.admin_note:'');return;}\n line.textContent='No marketplace payment reference has been submitted.';\n if(side==='buyer'){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Submit payment reference for verification';b.addEventListener('click',()=>submitMarketplacePaymentReport(requestId,b));wrap.appendChild(b);}\n}\nasync function submitMarketplacePaymentReport(requestId,button){
+async function clientPaymentReportStatus(requestId,side,line,wrap){
+ const client=window.supabaseClient;if(!client)return;
+ const {data,error}=await client.from('ak27_marketplace_payment_reports').select('status,payment_method,payment_reference,amount,currency,admin_note,created_at').eq('purchase_request_id',requestId).maybeSingle();
+ if(error){line.textContent='Payment verification status is temporarily unavailable.';return;}
+ if(data){line.textContent='Payment report: '+data.status+' · '+data.currency+' '+Number(data.amount).toFixed(2)+' · '+data.payment_method.replaceAll('_',' ')+' · Reference '+data.payment_reference+(data.admin_note?' · Admin note: '+data.admin_note:'');return;}
+ line.textContent='No marketplace payment reference has been submitted.';
+ if(side==='buyer'){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Submit payment reference for verification';b.addEventListener('click',()=>submitMarketplacePaymentReport(requestId,b));wrap.appendChild(b);}
+}
+async function submitMarketplacePaymentReport(requestId,button){
  const client=window.supabaseClient;
  const method=window.prompt('Payment method: mobile_money, bank_transfer, cash, or other','mobile_money');if(method===null)return;
  const allowed=['mobile_money','bank_transfer','cash','other'];if(!allowed.includes(method.trim().toLowerCase())){alert('Enter one of: mobile_money, bank_transfer, cash, other.');return;}

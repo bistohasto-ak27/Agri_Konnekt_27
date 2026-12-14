@@ -1332,9 +1332,9 @@ async function startPurchaseRequest(listing){
  const client=window.supabaseClient;if(!client){showInfo('Purchase request unavailable','<p>AK27 is not connected. Please refresh and try again.</p>');return;}
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){showInfo('Login required','<p>Log in with your Buyer account to request a purchase.</p>');openAuth('login');return;}
- const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ const {data:roleRows,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id);
  if(roleError){showInfo('Account check failed','<p>'+esc(roleError.message)+'</p>');return;}
- if(role?.role!=='buyer'){showInfo('Buyer account required','<p>Purchase requests are available to Buyer accounts. You can still contact the seller using Messages.</p>');return;}
+ if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='buyer')){showInfo('Buyer account required','<p>Purchase requests are available to Buyer accounts. You can still contact the seller using Messages.</p>');return;}
  if(!listing?.isLive||!listing.id||!listing.sellerId){showInfo('Active listing required','<p>Purchase requests are available only for active AK27 listings.</p>');return;}
  if(user.id===listing.sellerId){showInfo('Your listing','<p>You cannot request to buy your own listing.</p>');return;}
  ak27SelectedPurchaseListing=listing;const unit=listing.unit||'units',qty=document.getElementById('purchaseQuantity');
@@ -1347,8 +1347,8 @@ async function openMyPurchaseRequests(){
  const client=window.supabaseClient;if(!client){openAuth('login');return;}
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){openAuth('login');return;}
- const {data:role}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
- if(role?.role!=='buyer'){showInfo('Buyer account required','<p>My Purchases is available to Buyer accounts.</p>');return;}
+ const {data:roleRows}=await client.from('user_roles').select('role').eq('user_id',user.id);
+ if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='buyer')){showInfo('Buyer account required','<p>My Purchases is available to Buyer accounts.</p>');return;}
  document.getElementById('purchaseRequestsDialog').showModal();await loadMyPurchaseRequests(user);
 }
 async function openPurchaseDispute(requestId){
@@ -1678,7 +1678,7 @@ document.getElementById('backToConversations').addEventListener('click',async()=
 document.getElementById('purchaseRequestForm').addEventListener('submit',async event=>{
  event.preventDefault();const client=window.supabaseClient,button=document.getElementById('purchaseRequestSubmit'),message=document.getElementById('purchaseRequestMessage'),quantity=Number(document.getElementById('purchaseQuantity').value),note=document.getElementById('purchaseNote').value.trim();
  if(!ak27SelectedPurchaseListing||!Number.isFinite(quantity)||quantity<=0)return;button.disabled=true;button.textContent='Sending request...';
- try{const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw userError||new Error('Please sign in again.');const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(roleError)throw roleError;if(role?.role!=='buyer')throw new Error('A Buyer account is required.');
+ try{const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw userError||new Error('Please sign in again.');const {data:roleRows,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id);if(roleError)throw roleError;if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='buyer'))throw new Error('A Buyer account is required.');
  const listing=ak27SelectedPurchaseListing,{error}=await client.from('purchase_requests').insert({listing_id:listing.id,buyer_id:user.id,seller_id:listing.sellerId,quantity_requested:quantity,unit:listing.unit||'units',unit_price:Number(listing.price||0),buyer_note:note||null});
  if(error){if(error.code==='23505')throw new Error('You already have an open request for this listing. Check My Purchases.');throw error;}
  document.getElementById('purchaseRequestDialog').close();document.getElementById('purchaseRequestForm').reset();showInfo('Purchase request sent','<p>Your request has been sent to the seller and is pending their response.</p><p>No payment has been collected and this is not yet a confirmed sale.</p>');
@@ -1690,9 +1690,9 @@ async function openAK27ServiceDirectory(){
  if(!client){openAuth('login');return;}
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){openAuth('login');return;}
- const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ const {data:roleRows,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id);
  if(roleError){showInfo('Account check failed','<p>'+esc(roleError.message)+'</p>');return;}
- if(role?.role!=='farmer'){showInfo('Farmer account required','<p>The live Browse Services directory is currently accessed from a Farmer dashboard. Sign in with your Farmer account to view verified providers and send service requests.</p>');return;}
+ if(!(roleRows||[]).some(row=>normaliseAK27DashboardRole(row.role)==='farmer')){showInfo('Farmer account required','<p>The live Browse Services directory is currently accessed from a Farmer dashboard. Sign in with your Farmer account to view verified providers and send service requests.</p>');return;}
  showFarmerView(true);showFarmerSection('services');
 }
 function planInfo(plan){showInfo(plan,'<p>The Basic AK27 membership is free and provides access to core marketplace features. Premium Farmer and Professional Plus are optional paid plans; paid features require confirmed payment and account eligibility before activation.</p>');}
@@ -3202,8 +3202,9 @@ async function refreshAK27FarmerDashboard(user) {
    const {data,error}=await client.from('ak27_notifications').select('is_read').eq('recipient_id',user.id).eq('is_read',false);
    if(error){console.warn('AK27 notification count unavailable:',error.message);return;}
    const count=(data||[]).length;
-   const [{data:roleData},{data:adminData}]=await Promise.all([client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle(),client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle()]);
-   roles.forEach(r=>setBadge(r,r==='admin'?Boolean(adminData)?count:0:r===roleData?.role?count:0));
+   const [{data:roleRows},{data:adminData}]=await Promise.all([client.from('user_roles').select('role').eq('user_id',user.id),client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle()]);
+   const heldRoles=(roleRows||[]).map(row=>normaliseAK27DashboardRole(row.role)).filter(Boolean);
+   roles.forEach(r=>setBadge(r,r==='admin'?Boolean(adminData)?count:0:heldRoles.includes(r)?count:0));
  }
  window.startAK27NotificationPolling=function(user){
    if(poll){clearInterval(poll);poll=null;}
@@ -3519,11 +3520,12 @@ if ('serviceWorker' in navigator) {
       if (typeof window.openAK27Messages === 'function') window.openAK27Messages();
       return;
     }
-    const [{ data: roleData }, { data: adminData }] = await Promise.all([
-      client.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
+    const [{ data: roleRows }, { data: adminData }] = await Promise.all([
+      client.from('user_roles').select('role').eq('user_id', user.id),
       client.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
     ]);
-    const role = adminData ? 'admin' : roleData?.role;
+    const heldRoles=(roleRows||[]).map(row=>normaliseAK27DashboardRole(row.role)).filter(Boolean);
+    const role = adminData ? 'admin' : (heldRoles.includes(ak27CurrentRole)?ak27CurrentRole:(heldRoles[0]||null));
     if (role && typeof window.openAK27Notifications === 'function') {
       window.openAK27Notifications(role);
     }

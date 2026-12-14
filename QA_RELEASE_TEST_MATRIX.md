@@ -1,13 +1,13 @@
 # AK27 Release QA Test Matrix
 
-Last updated: 13 December 2026
+Last updated: 14 December 2026
 
 ## Purpose
 This matrix separates code/schema review from end-to-end product testing. A feature is not marked PASS until the stated test is completed in the live app using the intended account role and the result is recorded.
 
 ## Latest authentication deployment
 - [x] Authentication startup recovery update committed as `4dcb2a6593181a60b2fbe5c892ce710bd913c4f3`; GitHub Pages workflow `49149489979` completed successfully on 13 December 2026.
-- [ ] Android Chrome login confirmation remains pending. Deployment success is not an authentication end-to-end PASS.
+- [x] User-confirmed Android Chrome sign-in and dashboard visibility for Farmer, Buyer, Professional and Admin on 14 December 2026. This confirms dashboard access, not every dashboard feature.
 
 ## Test environment and safety
 - App: https://bistohasto-ak27.github.io/Agri_Konnekt_27/
@@ -27,10 +27,10 @@ This matrix separates code/schema review from end-to-end product testing. A feat
 
 | ID | Role | Test | Expected result | Status |
 |---|---|---|---|---|
-| AUTH-01 | Farmer | Sign in and open dashboard | Farmer dashboard only; no admin controls | NOT RUN |
-| AUTH-02 | Buyer | Sign in and open dashboard | Buyer dashboard only; no admin controls | NOT RUN |
-| AUTH-03 | Professional | Sign in and open dashboard | Professional dashboard only; provider tools limited to own profile/services | NOT RUN |
-| AUTH-04 | Admin | Sign in and open dashboard | Admin moderation tools available only to admin | NOT RUN |
+| AUTH-01 | Farmer | Sign in and open dashboard | Farmer dashboard only; no admin controls | PASS |
+| AUTH-02 | Buyer | Sign in and open dashboard | Buyer dashboard only; no admin controls | PASS |
+| AUTH-03 | Professional | Sign in and open dashboard | Professional dashboard only; provider tools limited to own profile/services | PASS |
+| AUTH-04 | Admin | Sign in and open dashboard | Admin moderation tools available only to admin | PASS |
 | NOT-01 | Each role | Open notifications | Only notifications addressed to the signed-in user appear | NOT RUN |
 | NOT-02 | Each role | Mark one notification read | Only selected notification changes to read | NOT RUN |
 | NOT-03 | Each role | Mark all notifications read | All and only the signed-in user's notifications become read | NOT RUN |

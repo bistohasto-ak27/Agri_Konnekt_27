@@ -2692,30 +2692,77 @@ async function showFarmerSection(section) {
   if(section==='siKnowledge')loadRoleSIKnowledge('farmer');
 }
 async function ak27Logout(){if(!window.supabaseClient){alert('Authentication is unavailable. Please refresh the page.');return;}const {error}=await window.supabaseClient.auth.signOut();if(error){alert(error.message);return;}refreshAK27FarmerDashboard(null);alert('You have been logged out.');}
+function normaliseAK27DashboardRole(value) {
+  const role=String(value||'').trim().toLowerCase();
+  if(role==='farmer'||role==='buyer'||role==='professional')return role;
+  if(['agricultural_professional','veterinary_professional','environmental_health_practitioner','livestock_specialist'].includes(role))return 'professional';
+  return null;
+}
 async function refreshAK27FarmerDashboard(user) {
- if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
- if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
- if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
- ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
- document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
- document.getElementById('myDashboardButton').classList.add('hidden');document.getElementById('myPurchaseRequestsButton').classList.add('hidden');
- if(!user||!window.supabaseClient)return;
- const {data:adminRecord,error:adminError}=await window.supabaseClient.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
- if(adminError){console.warn('AK27 admin check unavailable; continuing with the normal account-role check:',adminError);}
- if(adminRecord){ak27AdminId=user.id;ak27CurrentRole='admin';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='Admin dashboard';showAdminSection('overview');showAdminView(true);return;}
- const {data,error}=await window.supabaseClient.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
- if(error){console.error('AK27 role check failed:',error);return;}
- if(data?.role==='farmer'){
-  ak27FarmerId=user.id;ak27CurrentRole='farmer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showFarmerSection('overview');showFarmerView(true);
- }else if(data?.role==='buyer'){
-  document.getElementById('myPurchaseRequestsButton').classList.remove('hidden');ak27BuyerId=user.id;ak27CurrentRole='buyer';document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';document.getElementById('buyerProfileEmail').textContent=user.email||'Email not available';showBuyerSection('overview');showBuyerView(true);
- }else if(data?.role==='professional'){
-  ak27ProfessionalId=user.id;ak27CurrentRole='professional';
-  const {data:provider,error:providerError}=await window.supabaseClient.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
-  if(providerError||!provider){console.error('AK27 professional profile unavailable:',providerError);return;}
-  ak27ProviderProfile=provider;await checkProfessionalPlusAccess();document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
-  document.getElementById('myDashboardButton').classList.remove('hidden');document.getElementById('myDashboardButton').textContent='My dashboard';showProfessionalSection('overview');showProfessionalView(true);
- }
+  const status=(message)=>{window.ak27DashboardDiagnostic=message;console.warn('AK27 dashboard:',message);};
+  if(user&&user.id===ak27FarmerId&&ak27CurrentRole==='farmer')return;
+  if(user&&user.id===ak27BuyerId&&ak27CurrentRole==='buyer')return;
+  if(user&&user.id===ak27ProfessionalId&&ak27CurrentRole==='professional')return;
+  ak27FarmerId=null;ak27BuyerId=null;ak27ProfessionalId=null;ak27AdminId=null;ak27ProviderProfile=null;ak27CurrentRole=null;
+  document.body.classList.remove('farmer-mode','buyer-mode','professional-mode','admin-mode');
+  const dashboardButton=document.getElementById('myDashboardButton');
+  if(dashboardButton)dashboardButton.classList.add('hidden');
+  document.getElementById('myPurchaseRequestsButton')?.classList.add('hidden');
+  if(!user||!window.supabaseClient){status('No authenticated user or Supabase client.');return;}
+  try {
+    const client=window.supabaseClient;
+    // Admin access is granted only by the protected admin_users table, never by user metadata.
+    const {data:adminRecord,error:adminError}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(adminError)status('Administrator lookup unavailable: '+adminError.message);
+    if(adminRecord){
+      ak27AdminId=user.id;ak27CurrentRole='admin';
+      dashboardButton?.classList.remove('hidden');
+      if(dashboardButton)dashboardButton.textContent='Admin dashboard';
+      showAdminSection('overview');showAdminView(true);status('Administrator dashboard loaded.');return;
+    }
+    const {data:roleRecord,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+    let role=normaliseAK27DashboardRole(roleRecord?.role);
+    let roleSource='user_roles';
+    // If the role row is absent or unreadable, use the account type saved at sign-up
+    // only to select the UI. Supabase RLS remains the authority for every data operation.
+    if(!role){
+      role=normaliseAK27DashboardRole(user.user_metadata?.account_type);
+      roleSource='account metadata';
+    }
+    if(!role){
+      const reason=roleError?.message||'No supported role was found for this account.';
+      status('Signed in, but dashboard role could not be resolved. '+reason);
+      if(typeof showInfo==='function')showInfo('Dashboard unavailable','<p>Your account is signed in, but AK27 could not identify its Farmer, Buyer or Professional role.</p><p>'+esc(reason)+'</p><p>Please contact AK27 support. Your account and data have not been changed.</p>');
+      return;
+    }
+    if(role==='farmer'){
+      ak27FarmerId=user.id;ak27CurrentRole='farmer';
+      dashboardButton?.classList.remove('hidden');if(dashboardButton)dashboardButton.textContent='My dashboard';
+      showFarmerSection('overview');showFarmerView(true);
+    }else if(role==='buyer'){
+      ak27BuyerId=user.id;ak27CurrentRole='buyer';
+      document.getElementById('myPurchaseRequestsButton')?.classList.remove('hidden');
+      dashboardButton?.classList.remove('hidden');if(dashboardButton)dashboardButton.textContent='My dashboard';
+      const email=document.getElementById('buyerProfileEmail');if(email)email.textContent=user.email||'Email not available';
+      showBuyerSection('overview');showBuyerView(true);
+    }else if(role==='professional'){
+      ak27ProfessionalId=user.id;ak27CurrentRole='professional';
+      const {data:provider,error:providerError}=await client.from('service_providers').select('*').eq('user_id',user.id).maybeSingle();
+      if(providerError||!provider){
+        status('Professional role found, but professional profile could not be loaded: '+(providerError?.message||'No provider profile exists.'));
+        if(typeof showInfo==='function')showInfo('Professional profile unavailable','<p>Your account is recognised as a Professional, but its professional profile could not be loaded.</p><p>'+esc(providerError?.message||'No provider profile exists.')+'</p><p>Contact AK27 support; do not register another account.</p>');
+        return;
+      }
+      ak27ProviderProfile=provider;await checkProfessionalPlusAccess();
+      document.getElementById('professionalVerificationNotice').textContent=provider.verification_status==='verified'?'Your professional profile is verified. You can publish services.':'Your profile is pending verification. You can prepare service listings, but they will not be visible publicly until AK27 verifies your credentials.';
+      dashboardButton?.classList.remove('hidden');if(dashboardButton)dashboardButton.textContent='My dashboard';
+      showProfessionalSection('overview');showProfessionalView(true);
+    }
+    status('Dashboard loaded using '+roleSource+'.');
+  } catch(error) {
+    status('Dashboard loading failed: '+(error?.message||String(error)));
+    if(typeof showInfo==='function')showInfo('Dashboard loading failed','<p>AK27 could not finish loading your dashboard.</p><p>'+esc(error?.message||String(error))+'</p>');
+  }
 }
 
 if (window.supabaseClient) {

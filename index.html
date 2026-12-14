@@ -1733,44 +1733,48 @@ document.getElementById('search').addEventListener('input',render);document.getE
 })();
 </script>
 
-<!-- Load Supabase SDK with a fallback CDN, then load the existing AK27 project configuration. -->
+<!-- Load Supabase as an ES module from two CDNs, then load the unchanged AK27 project configuration. -->
 <script>
-window.ak27SupabaseReady = new Promise((resolve, reject) => {
-  const sdkSources = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+window.ak27SupabaseReady = (async () => {
+  const moduleSources = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+    'https://esm.sh/@supabase/supabase-js@2'
   ];
-  const loadConfig = () => {
-    if (window.supabaseClient) { resolve(window.supabaseClient); return; }
-    const config = document.createElement('script');
-    config.src = './superbase-config.js?v=20261213-auth-recovery';
-    config.onload = () => {
-      if (window.supabaseClient) resolve(window.supabaseClient);
-      else reject(new Error('AK27 Supabase configuration loaded but did not create a client.'));
-    };
-    config.onerror = () => reject(new Error('AK27 Supabase configuration file could not be loaded.'));
-    document.head.appendChild(config);
-  };
-  const loadSdk = index => {
-    if (window.supabase && typeof window.supabase.createClient === 'function') {
-      loadConfig();
-      return;
+  let sdkModule = null;
+  let lastError = null;
+
+  for (const source of moduleSources) {
+    try {
+      sdkModule = await import(source);
+      if (sdkModule && typeof sdkModule.createClient === 'function') break;
+      sdkModule = null;
+      throw new Error('The downloaded Supabase module did not expose createClient.');
+    } catch (error) {
+      lastError = error;
+      console.warn('AK27 could not load Supabase module from ' + source, error);
     }
-    if (index >= sdkSources.length) {
-      reject(new Error('Supabase library could not load from either CDN.'));
-      return;
-    }
-    const sdk = document.createElement('script');
-    sdk.src = sdkSources[index];
-    sdk.onload = () => {
-      if (window.supabase && typeof window.supabase.createClient === 'function') loadConfig();
-      else { sdk.remove(); loadSdk(index + 1); }
-    };
-    sdk.onerror = () => { sdk.remove(); loadSdk(index + 1); };
-    document.head.appendChild(sdk);
-  };
-  loadSdk(0);
-});
+  }
+
+  if (!sdkModule) {
+    throw new Error('Supabase library could not load from either module CDN: ' + (lastError?.message || 'unknown error'));
+  }
+
+  window.supabase = sdkModule;
+  if (!window.supabaseClient) {
+    await new Promise((resolve, reject) => {
+      const config = document.createElement('script');
+      config.src = './superbase-config.js?v=20261214-esm-loader';
+      config.onload = () => window.supabaseClient
+        ? resolve()
+        : reject(new Error('AK27 Supabase configuration loaded but did not create a client.'));
+      config.onerror = () => reject(new Error('AK27 Supabase configuration file could not be loaded.'));
+      document.head.appendChild(config);
+    });
+  }
+
+  if (!window.supabaseClient) throw new Error('AK27 Supabase client was not created.');
+  return window.supabaseClient;
+})();
 </script>
 
 <!-- AK27 authentication -->

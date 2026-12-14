@@ -1814,7 +1814,8 @@ function showAuthMode(mode){
 
 function openAuth(mode){
   if(!sb){
-    alert('The AK27 authentication service has not loaded. Please check your Supabase configuration file.');
+    const detail=window.ak27AuthDiagnostic||'The authentication client is not ready yet.';
+    alert('AK27 authentication diagnostic: '+detail);
     return;
   }
 
@@ -2044,6 +2045,7 @@ async function logoutUser(){
 
 // INITIALISE SUPABASE AND CHECK SESSION
 async function initialiseAK27Auth(){
+  window.ak27AuthDiagnostic='Loading Supabase library and project configuration…';
   try{
     if(window.ak27SupabaseReady)await window.ak27SupabaseReady;
 
@@ -2083,9 +2085,11 @@ async function initialiseAK27Auth(){
       }
     });
 
+    window.ak27AuthDiagnostic='READY';
     console.log('AK27 Supabase authentication initialised.');
 
   }catch(error){
+    window.ak27AuthDiagnostic=(error && error.message) ? error.message : String(error);
     console.error('AK27 authentication initialisation error:',error);
     sb=null;
   }

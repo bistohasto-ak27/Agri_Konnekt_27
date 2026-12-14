@@ -2773,11 +2773,25 @@ async function ak27SubmitAdditionalRole(event) {
   }catch(error){status.textContent='Could not add role: '+(error.message||'Please try again.');}
   finally{button.disabled=false;}
 }
+function ak27RolePreferenceKey(userId) {
+  return 'ak27PreferredDashboardRole:'+String(userId||'');
+}
+function ak27SavePreferredRole(userId,role) {
+  if(!userId||!['farmer','buyer','professional'].includes(role))return;
+  try{localStorage.setItem(ak27RolePreferenceKey(userId),role);}catch(error){console.warn('AK27 could not save dashboard preference:',error);}
+}
+function ak27ReadPreferredRole(userId,roles) {
+  try{
+    const saved=localStorage.getItem(ak27RolePreferenceKey(userId));
+    return roles.includes(saved)?saved:null;
+  }catch(error){console.warn('AK27 could not read dashboard preference:',error);return null;}
+}
 async function ak27SwitchDashboardRole(role) {
   if(!ak27AvailableRoles.includes(role)||!window.supabaseClient)return;
   const {data,error}=await window.supabaseClient.auth.getUser();
   if(error||!data?.user){alert('Your sign-in session is unavailable. Please sign in again.');return;}
   ak27PreferredRole=role;
+  ak27SavePreferredRole(data.user.id,role);
   await refreshAK27FarmerDashboard(data.user);
 }
 async function refreshAK27FarmerDashboard(user,force=false) {
@@ -2826,7 +2840,8 @@ async function refreshAK27FarmerDashboard(user,force=false) {
     if(roles.includes('buyer'))ak27BuyerId=user.id;
     if(roles.includes('professional'))ak27ProfessionalId=user.id;
     const metadataRole=normaliseAK27DashboardRole(user.user_metadata?.account_type);
-    const role=roles.includes(ak27PreferredRole)?ak27PreferredRole:(roles.includes(metadataRole)?metadataRole:roles[0]);
+    const savedRole=ak27ReadPreferredRole(user.id,roles);
+    const role=roles.includes(ak27PreferredRole)?ak27PreferredRole:(savedRole|| (roles.includes(metadataRole)?metadataRole:roles[0]));
     ak27PreferredRole=role;ak27CurrentRole=role;
     if(role==='farmer'){
       dashboardButton?.classList.remove('hidden');if(dashboardButton)dashboardButton.textContent='My dashboard';

@@ -2078,6 +2078,14 @@ async function logoutUser(){
   alert('You have logged out of AK27.');
 }
 
+// PASSWORD RECOVERY UI
+function showAK27PasswordRecovery(){
+  recoveryMode=true;
+  if(!authDialog.open)authDialog.showModal();
+  showAuthMode('update');
+  showAuthMessage('Password recovery verified. Enter and confirm your new password.');
+}
+
 // INITIALISE SUPABASE AND CHECK SESSION
 async function initialiseAK27Auth(){
   window.ak27AuthDiagnostic='Loading Supabase library and project configuration…';
@@ -2098,27 +2106,39 @@ async function initialiseAK27Auth(){
 
     sb=window.supabaseClient;
 
-    if(typeof window.loadPublicListings==='function')await window.loadPublicListings();
+    // Capture the recovery marker before Supabase processes or clears the URL hash.
+    const recoveryHash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+    const recoveryQuery=new URLSearchParams(window.location.search);
+    const recoveryLinkDetected=
+      recoveryHash.get('type')==='recovery' ||
+      recoveryQuery.get('type')==='recovery';
+
+    // Subscribe immediately. Waiting for listings or getSession can miss the
+    // PASSWORD_RECOVERY event emitted while Supabase processes the email link.
+    sb.auth.onAuthStateChange((event,session)=>{
+      if(event==='PASSWORD_RECOVERY'){
+        showAK27PasswordRecovery();
+        return;
+      }
+      updateAccountDisplay(session?.user||null);
+    });
 
     try{
       const {data,error}=await sb.auth.getSession();
       if(error)throw error;
       updateAccountDisplay(data.session?.user||null);
+      // Some SDK/client initialization paths process the recovery URL before
+      // an auth listener can observe the event. The URL marker plus session
+      // provides a safe fallback and keeps the password form visible.
+      if(recoveryLinkDetected&&data.session){
+        showAK27PasswordRecovery();
+      }
     }catch(sessionError){
       console.warn('AK27 session check failed; authentication client remains available for login:',sessionError);
       updateAccountDisplay(null);
     }
 
-    sb.auth.onAuthStateChange((event,session)=>{
-      updateAccountDisplay(session?.user||null);
-
-      if(event==='PASSWORD_RECOVERY'){
-        recoveryMode=true;
-        if(!authDialog.open)authDialog.showModal();
-        showAuthMode('update');
-        showAuthMessage('Enter your new password.');
-      }
-    });
+    if(typeof window.loadPublicListings==='function')await window.loadPublicListings();
 
     window.ak27AuthDiagnostic='READY';
     console.log('AK27 Supabase authentication initialised.');

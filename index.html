@@ -3157,12 +3157,15 @@ async function refreshAK27FarmerDashboard(user,force=false) {
   document.body.classList.add('admin-mode');document.body.classList.remove('farmer-mode','buyer-mode','professional-mode');await loadAdminFinance();
  };
  async function loadAdminFinance(){
-  const box=document.getElementById('adminPaymentsList'),subsBox=document.getElementById('adminSubscriptionsList');if(!box||!subsBox||!client)return;
+  const box=document.getElementById('adminPaymentsList'),subsBox=document.getElementById('adminSubscriptionsList');
+  if(!box||!subsBox)return;
+  const db=window.supabaseClient;
+  if(!db){box.textContent='Database connection unavailable. Refresh the page and try again.';subsBox.textContent='Database connection unavailable.';return;}
   box.textContent='Loading payment records...';subsBox.textContent='Loading subscriptions...';
   const [subs,pays,events]=await Promise.all([
-   client.from('ak27_subscriptions').select('id,user_id,plan_id,status,price,currency,billing_interval,created_at,current_period_start,current_period_end,updated_at').order('created_at',{ascending:false}),
-   client.from('ak27_payment_records').select('id,subscription_id,user_id,amount,currency,payment_method,payment_reference,status,payer_note,admin_note,reviewed_at,created_at').order('created_at',{ascending:false}),
-   client.from('ak27_subscription_events').select('subscription_id,event_type,old_status,new_status,note,created_at').order('created_at',{ascending:false})
+   db.from('ak27_subscriptions').select('id,user_id,plan_id,status,price,currency,billing_interval,created_at,current_period_start,current_period_end,updated_at').order('created_at',{ascending:false}),
+   db.from('ak27_payment_records').select('id,subscription_id,user_id,amount,currency,payment_method,payment_reference,status,payer_note,admin_note,reviewed_at,created_at').order('created_at',{ascending:false}),
+   db.from('ak27_subscription_events').select('subscription_id,event_type,old_status,new_status,note,created_at').order('created_at',{ascending:false})
   ]);
   if(subs.error||pays.error||events.error){const err=subs.error||pays.error||events.error;box.textContent='Could not load billing data: '+err.message;subsBox.textContent='Billing data unavailable.';return;}
   const allSubs=subs.data||[],allPays=pays.data||[],allEvents=events.data||[],now=Date.now(),week=now+7*86400000;
@@ -3202,7 +3205,7 @@ async function refreshAK27FarmerDashboard(user,force=false) {
    if(p.admin_note){const note=document.createElement('p');note.textContent='Administrator note: '+p.admin_note+(p.reviewed_at?' · Reviewed '+new Date(p.reviewed_at).toLocaleString():'');card.appendChild(note);}
    if(p.status==='submitted'){
     const actions=document.createElement('div');actions.className='credential-actions';
-    ['confirmed','rejected'].forEach(status=>{const b=document.createElement('button');b.type='button';b.textContent=status==='confirmed'?'Confirm payment':'Reject payment';b.className=status==='rejected'?'secondary':'';b.onclick=async()=>{const note=prompt(status==='rejected'?'Enter rejection reason:':'Optional reconciliation note:');if(status==='rejected'&&(!note||!note.trim())){alert('A rejection reason is required.');return;}b.disabled=true;const {error}=await client.rpc('ak27_admin_review_payment',{p_payment_id:p.id,p_status:status,p_note:note||null});if(error){alert(error.message);b.disabled=false;return;}await loadAdminFinance();};actions.appendChild(b);});
+    ['confirmed','rejected'].forEach(status=>{const b=document.createElement('button');b.type='button';b.textContent=status==='confirmed'?'Confirm payment':'Reject payment';b.className=status==='rejected'?'secondary':'';b.onclick=async()=>{const note=prompt(status==='rejected'?'Enter rejection reason:':'Optional reconciliation note:');if(status==='rejected'&&(!note||!note.trim())){alert('A rejection reason is required.');return;}b.disabled=true;const {error}=await db.rpc('ak27_admin_review_payment',{p_payment_id:p.id,p_status:status,p_note:note||null});if(error){alert(error.message);b.disabled=false;return;}await loadAdminFinance();};actions.appendChild(b);});
     card.appendChild(actions);
    }
    box.appendChild(card);
